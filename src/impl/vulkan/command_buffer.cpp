@@ -1,0 +1,276 @@
+#include <stdexcept>
+#include <iostream>
+
+#include "command_buffer.hpp"
+#include "pipeline.hpp"
+#include "swapchain.hpp"
+#include "render_pass.hpp"
+#include "buffer.hpp"
+#include "descriptor_set.hpp"
+
+namespace ngal::vulkan {
+
+CommandBuffer::CommandBuffer(
+	Device* device,
+	const CreateInfo& info,
+	const VkCommandPool& pool
+) :
+	p_device(device),
+	m_vk_device(device->vk_object()),
+	m_pool(pool),
+	m_one_time(info.one_time)
+{
+	m_buffers.resize(info.count);
+	allocate_buffers();
+}
+
+CommandBuffer::~CommandBuffer()
+{
+	vkFreeCommandBuffers(
+		m_vk_device,
+		m_pool,
+		static_cast<uint32_t>(m_buffers.size()),
+		m_buffers.data()
+	);
+}
+
+void CommandBuffer::allocate_buffers()
+{
+	VkCommandBufferAllocateInfo alloc_info = {};
+	alloc_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+	alloc_info.commandPool = m_pool;
+	alloc_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+	alloc_info.commandBufferCount = m_buffers.size();
+
+	int res = vkAllocateCommandBuffers(
+		m_vk_device, &alloc_info,
+		m_buffers.data()
+	);
+	if (res != VK_SUCCESS) {
+		throw std::runtime_error("Failed to allocate command buffers!");
+	}
+}
+
+void CommandBuffer::begin()
+{
+	for (auto& buffer : m_buffers) {
+		VkCommandBufferBeginInfo begin_info = {};
+		begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+		if (m_one_time)
+			begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+		else
+			begin_info.flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT;
+		begin_info.pInheritanceInfo = nullptr;
+
+		int res = vkBeginCommandBuffer(buffer, &begin_info);
+		if (res != VK_SUCCESS) {
+			throw std::runtime_error("Failed to begin recording command buffer!");
+		}
+	}
+}
+
+void CommandBuffer::end()
+{
+	for (auto& buffer : m_buffers) {
+		if (vkEndCommandBuffer(buffer) != VK_SUCCESS) {
+			throw std::runtime_error("Failed to record command buffer!");
+		}
+	}
+}
+
+void CommandBuffer::begin_render_pass(const RenderPassInfo& info)
+{
+	auto swapchain = static_cast<Swapchain*>(info.swapchain);
+	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
+		VkRenderPassBeginInfo render_pass_info = {};
+		render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+		render_pass_info.renderPass
+			= static_cast<RenderPass*>(info.render_pass)->vk_object();
+		render_pass_info.framebuffer = swapchain->framebuffer(i);
+		render_pass_info.renderArea.offset = {0, 0};
+		render_pass_info.renderArea.extent = swapchain->vk_extent();
+		VkClearValue clear_color = {
+			info.clear_color.r,
+			info.clear_color.b,
+			info.clear_color.g,
+			info.clear_color.a
+		};
+		render_pass_info.clearValueCount = 1;
+		render_pass_info.pClearValues = &clear_color;
+
+		vkCmdBeginRenderPass(
+			m_buffers[i],
+			&render_pass_info,
+			VK_SUBPASS_CONTENTS_INLINE
+		);
+	}
+}
+
+void CommandBuffer::end_render_pass()
+{
+	for (auto& buffer : m_buffers) {
+		vkCmdEndRenderPass(buffer);
+	}
+}
+
+void CommandBuffer::bind_pipeline(IPipeline* pipeline)
+{
+	for (auto& buffer : m_buffers) {
+		vkCmdBindPipeline(
+			buffer,
+			VK_PIPELINE_BIND_POINT_GRAPHICS,
+			static_cast<Pipeline*>(pipeline)->vk_object()
+		);
+	}
+}
+
+void CommandBuffer::copy_buffer(IBuffer* src, IBuffer* dest, uint32_t size)
+{
+	VkBufferCopy copy_region = {};
+	copy_region.srcOffset = 0;
+	copy_region.dstOffset = 0;
+	copy_region.size = size;
+	for (auto& buffer : m_buffers) {
+		vkCmdCopyBuffer(
+			buffer,
+			static_cast<Buffer*>(src)->vk_object(),
+			static_cast<Buffer*>(dest)->vk_object(),
+			1, &copy_region
+		);
+	}
+}
+
+void CommandBuffer::bind_index_buffer(
+	IBuffer* index_buffer, IndexType type, uint32_t offset)
+{
+	VkIndexType vk_type;
+	switch (type) {
+		case IndexType::UInt16:
+			vk_type = VK_INDEX_TYPE_UINT16;
+			break;
+		case IndexType::UInt32:
+			vk_type = VK_INDEX_TYPE_UINT32;
+			break;
+	}
+
+	for (auto& buffer : m_buffers) {
+		vkCmdBindIndexBuffer(
+			buffer,
+			static_cast<Buffer*>(index_buffer)->vk_object(),
+			offset, vk_type
+		);
+	}
+}
+
+void CommandBuffer::bind_vertex_buffer(
+	IBuffer* vertex_buffer, uint32_t offset)
+{
+	for (auto& buffer : m_buffers) {
+		VkBuffer vertex_buffers[] = {
+			static_cast<Buffer*>(vertex_buffer)->vk_object()
+		};
+		VkDeviceSize offsets[] = {offset};
+		vkCmdBindVertexBuffers(buffer, 0, 1, vertex_buffers, offsets);
+	}
+}
+
+void CommandBuffer::bind_descriptor_sets(
+	IPipeline* pipeline, size_t count, IDescriptorSet** sets)
+{
+	// Pipeline layout.
+	VkPipelineLayout layout
+		= static_cast<Pipeline*>(pipeline)->pipeline_layout();
+
+	// Vulkan sets vector.
+	std::vector<VkDescriptorSet> vk_sets(count);
+	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
+
+		// Get each set of current image.
+		for (uint32_t j = 0; j < count; ++j) {
+			vk_sets[j] = static_cast<DescriptorSet*>(sets[j])->vk_object(i);
+		}
+
+		// Bind the sets.
+		vkCmdBindDescriptorSets(
+			m_buffers[i],
+			VK_PIPELINE_BIND_POINT_GRAPHICS,
+			layout,
+			0, count, vk_sets.data(),
+			0, nullptr
+		);
+	}
+}
+
+void CommandBuffer::set_viewport(Viewport viewport)
+{
+	VkViewport vk_viewport;
+	vk_viewport.x = viewport.x;
+	vk_viewport.y = viewport.y;
+	vk_viewport.width = viewport.w;
+	vk_viewport.height = viewport.h;
+	vk_viewport.minDepth = 0.0f;
+	vk_viewport.maxDepth = 1.0f;
+
+	for (auto& buffer : m_buffers) {
+		vkCmdSetViewport(
+			buffer,
+			0, 1,
+			&vk_viewport
+		);
+	}
+}
+
+void CommandBuffer::set_scissor(Rect2D scissor)
+{
+	VkRect2D vk_scissor;
+	vk_scissor.offset.x = scissor.offset.x;
+	vk_scissor.offset.y = scissor.offset.y;
+	vk_scissor.extent.width = scissor.extent.w;
+	vk_scissor.extent.height = scissor.extent.h;
+
+	for (auto& buffer : m_buffers) {
+		vkCmdSetScissor(
+			buffer,
+			0, 1,
+			&vk_scissor
+		);
+	}
+}
+
+void CommandBuffer::draw(
+	uint32_t vertex_count,
+	uint32_t instance_count,
+	uint32_t first_vertex,
+	uint32_t first_instance)
+{
+	for (auto& buffer : m_buffers) {
+		vkCmdDraw(
+			buffer,
+			vertex_count,
+			instance_count,
+			first_vertex,
+			first_instance
+		);
+	}
+}
+
+void CommandBuffer::draw_indexed(
+	uint32_t index_count,
+	uint32_t instance_count,
+	uint32_t first_index,
+	uint32_t vertex_offset,
+	uint32_t first_instance)
+{
+	for (auto& buffer : m_buffers) {
+		vkCmdDrawIndexed(
+			buffer,
+			index_count,
+			instance_count,
+			first_index,
+			vertex_offset,
+			first_instance
+		);
+	}
+}
+
+}

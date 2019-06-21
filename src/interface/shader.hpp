@@ -1,0 +1,40 @@
+#pragma once
+
+#include <string>
+
+namespace ngal {
+
+enum class SourceLang {
+	GLSL, HLSL
+};
+
+
+class IShaderModule {
+public:
+	struct CreateInfo {
+		SourceLang src_lang;
+	};
+
+	virtual ~IShaderModule() {}
+	virtual void load(const std::string& path) = 0;
+};
+
+struct ShaderStage {
+	enum Stage {
+		Vert = 0x00000001,
+		Tesc = 0x00000002,
+		Tese = 0x00000004,
+		Geom = 0x00000008,
+		Frag = 0x00000010,
+		Comp = 0x00000020
+	};
+
+	IShaderModule* module;
+	Stage stage;
+	std::string entry;
+
+	ShaderStage(IShaderModule* module, Stage stage, const std::string &entry)
+		: module(module), stage(stage), entry(entry) {}
+};
+
+}

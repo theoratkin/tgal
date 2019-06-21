@@ -1,0 +1,460 @@
+#include <stdexcept>
+#include <iostream>
+#include <vector>
+#include <chrono>
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+
+#define GLM_FORCE_RADIANS
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include "interface/instance.hpp"
+#include "interface/physical_device.hpp"
+#include "interface/device.hpp"
+#include "interface/swapchain.hpp"
+#include "interface/pipeline.hpp"
+#include "interface/command_buffer.hpp"
+
+#include "interface/descriptor_set_layout.hpp"
+#include "interface/descriptor_pool.hpp"
+#include "interface/descriptor_set.hpp"
+
+#include "impl/vulkan/instance.hpp"
+
+using namespace ngal;
+
+struct Vertex {
+	glm::vec2 pos;
+	glm::vec3 color;
+	glm::vec2 tex_coord;
+};
+
+struct UniformBufferObject {
+	alignas(16) glm::mat4 model;
+	alignas(16) glm::mat4 view;
+	alignas(16) glm::mat4 proj;
+};
+
+
+class Application {
+public:
+	/* Initialization */
+
+	void initialize()
+	{
+		IInstance::CreateInfo create_info;
+
+		// App info.
+		create_info.application_name    = "NGal Test";
+		create_info.application_version = Version(0, 1, 0);
+		create_info.engine_name         = "NGal Test Engine";
+		create_info.engine_version      = Version(0, 1, 0);
+
+		// Window info.
+		create_info.window.title  = "NGal Test";
+		create_info.window.width  = 1024;
+		create_info.window.height = 768;
+		create_info.window.x      = SDL_WINDOWPOS_CENTERED;
+		create_info.window.y      = SDL_WINDOWPOS_CENTERED;
+
+		// Instance.
+		instance = new ngal::vulkan::Instance();
+		instance->initialize(create_info);
+
+		// Physical device.
+		physical_dev = instance->pick_physical_device();
+		// Logical device.
+		device = physical_dev->create_device();
+	}
+
+	void create_swapchain()
+	{
+		// Swapchain.
+		ISwapchain::CreateInfo swapchain_info;
+		swapchain_info.window = instance->window();
+		swapchain = device->create_swapchain(swapchain_info);
+
+		// Render pass.
+		IRenderPass::CreateInfo render_pass_info;
+		render_pass_info.swapchain = swapchain;
+		render_pass = device->create_render_pass(render_pass_info);
+		
+		// Create framebuffers.
+		swapchain->create_framebuffers(render_pass);
+	}
+
+	void recreate_swapchain()
+	{
+		// TODO: Handle window minimization.
+
+		device->wait_idle();
+		cleanup_swapchain();
+
+		create_swapchain();
+		create_uniform_buffer();
+		create_descriptor_set();
+		record_commands();
+	}
+
+
+	void create_descriptor_set_layout()
+	{
+		IDescriptorSetLayout::CreateInfo info;
+
+		info.descriptors = {
+			// MVP matrices.
+			{0, 1, DescriptorType::UniformBuffer, ShaderStage::Vert},
+			// Image sampler.
+			{1, 1, DescriptorType::CombinedImageSampler, ShaderStage::Frag}
+		};
+
+		descriptor_set_layout = device->create_descriptor_set_layout(info);
+	}
+
+	void create_pipeline()
+	{
+		IPipeline::CreateInfo pipeline_info;
+
+		// Shaders.
+		IShaderModule::CreateInfo shader_info;
+		shader_info.src_lang = SourceLang::GLSL;
+		IShaderModule* vert_shader = device->create_shader_module(shader_info);
+		vert_shader->load("shader/shader.vert");
+		IShaderModule* frag_shader = device->create_shader_module(shader_info);
+		frag_shader->load("shader/shader.frag");
+
+		pipeline_info.stages = {
+			ShaderStage(vert_shader, ShaderStage::Vert, "main"),
+			ShaderStage(frag_shader, ShaderStage::Frag, "main")
+		};
+
+		// Vertex input.
+		VertexInput vertex;
+		// Binding descripton.
+		vertex.bindings = {{0, sizeof(Vertex), VertexInput::Rate::Vertex}};
+		// Attributes.
+		vertex.attributes = {
+			// Position.
+			{0, 0, Format::RG32SF, offsetof(Vertex, pos)},
+			// Color.
+			{0, 1, Format::RGB32SF, offsetof(Vertex, color)},
+			// Texture coordinates.
+			{0, 2, Format::RG32SF, offsetof(Vertex, tex_coord)}
+		};
+		pipeline_info.vertex_input = vertex;
+
+		// Input assembly.
+		InputAssembly input_assembly;
+		input_assembly.topology = PrimitiveTopology::TriangleList;
+		input_assembly.primitive_restart = false;
+		pipeline_info.input_assembly = input_assembly;
+
+		// Rasterization.
+		Rasterization rasterization;
+		rasterization.polygon_mode = Rasterization::PolygonMode::Fill;
+		rasterization.cull_mode = Rasterization::CullMode::None;
+
+		pipeline_info.rasterization = rasterization;
+
+		// Pipeline layout.
+		pipeline_info.layout.layout = descriptor_set_layout;
+
+		// Render pass.
+		pipeline_info.render_pass = render_pass;
+
+		// Creating a pipeline.
+		pipeline = device->create_pipeline(pipeline_info);
+
+		// Freeing the shaders.
+		delete vert_shader;
+		delete frag_shader;
+	}
+
+
+	void create_index_buffer()
+	{
+		IBuffer::CreateInfo buffer_info;
+		buffer_info.usage = BufferUsage::IndexBuffer;
+		buffer_info.access = MemoryAccess::GpuOnly;
+		buffer_info.size = sizeof(indices[0]) * indices.size();
+		buffer_info.data = indices.data();
+
+		index_buffer = device->create_buffer(buffer_info);
+	}
+
+	void create_vertex_buffer()
+	{
+		IBuffer::CreateInfo buffer_info;
+		buffer_info.usage = BufferUsage::VertexBuffer;
+		buffer_info.access = MemoryAccess::GpuOnly;
+		buffer_info.size = sizeof(vertices[0]) * vertices.size();
+		buffer_info.data = vertices.data();
+
+		vertex_buffer = device->create_buffer(buffer_info);
+	}
+
+
+	void create_uniform_buffer()
+	{
+		IBuffer::CreateInfo buffer_info;
+		buffer_info.size = sizeof(UniformBufferObject);
+		buffer_info.usage = BufferUsage::UniformBuffer;
+		buffer_info.access = MemoryAccess::CpuOnly;
+		buffer_info.count = swapchain->images_count();
+
+		uniform_buffer = device->create_buffer(buffer_info);
+	}
+
+	void load_texture(const std::string& path)
+	{
+		// Loading image.
+		SDL_Surface* surface = IMG_Load(path.c_str());
+		if (!surface) {
+			throw std::runtime_error(std::string("Couldn't load texture: ") + IMG_GetError());
+		}
+
+		// Creating texture.
+		IImage::CreateInfo info;
+		info.width = surface->w;
+		info.height = surface->h;
+		info.format = Format::RGBA8UN;
+		info.data = surface->pixels;
+		info.usage = ImageUsage::Sampled;
+		info.access = MemoryAccess::GpuOnly;
+
+		texture = device->create_image(info);
+
+		// Surface is no longer needed.
+		SDL_FreeSurface(surface);
+	}
+
+	void create_descriptor_set()
+	{
+		IDescriptorPool::CreateInfo pool_info;
+		pool_info.layout = descriptor_set_layout;
+		pool_info.count = swapchain->images_count();
+		descriptor_pool = device->create_descriptor_pool(pool_info);
+
+		// Buffer info.
+		auto buffer_info = DescriptorBufferInfo(
+			uniform_buffer, 0, sizeof(UniformBufferObject)
+		);
+		// Image info.
+		DescriptorImageInfo image_info;
+		image_info.image = texture;
+
+		IDescriptorSet::CreateInfo set_info;
+		set_info.writes.push_back(DescriptorWrite(buffer_info));
+		set_info.writes.push_back(DescriptorWrite(image_info));
+
+		descriptor_set = descriptor_pool->create_descriptor_set(set_info);
+	}
+
+
+	void record_commands()
+	{
+		ICommandBuffer::CreateInfo command_buffer_info;
+		command_buffer_info.count = swapchain->images_count();
+
+		// Create commands buffer.
+		commands = device->create_command_buffer(command_buffer_info);
+
+		// Begin commands.
+		commands->begin();
+
+		// Render pass info.
+		RenderPassInfo render_pass_info;
+		render_pass_info.render_pass = render_pass;
+		render_pass_info.swapchain = swapchain;
+		render_pass_info.clear_color = Color();
+		// Begin render pass.
+		commands->begin_render_pass(render_pass_info);
+
+		// Bind graphics pipeline.
+		commands->bind_pipeline(pipeline);
+
+		// Index buffer.
+		commands->bind_index_buffer(index_buffer, IndexType::UInt16, 0);
+		// Vertex buffer.
+		commands->bind_vertex_buffer(vertex_buffer, 0);
+
+		// Bind descriptor sets.
+		commands->bind_descriptor_sets(pipeline, 1, &descriptor_set);
+
+		// Viewport & scissors.
+		commands->set_viewport(Viewport(0, 0, swapchain->extent()));
+		commands->set_scissor(Rect2D(0, 0, swapchain->extent()));
+
+		// Drawing.
+		commands->draw_indexed(indices.size(), 1, 0, 0, 0);
+
+		// End.
+		commands->end_render_pass();
+		commands->end();
+	}
+
+	/* Main loop */
+
+	void main_loop()
+	{
+		while (!exit_requested) {
+			poll_events();
+			draw_frame();
+		}
+	}
+
+	void update_uniform_buffer(uint32_t current_image)
+	{
+		static auto start_time = std::chrono::high_resolution_clock::now();
+
+		auto current_time = std::chrono::high_resolution_clock::now();
+		float time = std::chrono::duration<float, std::chrono::seconds::period>(current_time - start_time).count();
+
+		UniformBufferObject ubo = {};
+		ubo.model = glm::rotate(
+			glm::mat4(1.0f),
+			time * glm::radians(90.0f),
+			glm::vec3(0.0f, 0.0f, 1.0f)
+		);
+		ubo.view = glm::lookAt(
+			glm::vec3(2.0f, 2.0f, 2.0f),
+			glm::vec3(0.0f, 0.0f, 0.0f),
+			glm::vec3(0.0f, 0.0f, 1.0f)
+		);
+		ubo.proj = glm::perspective(
+			glm::radians(45.0f),
+			swapchain->extent().w / static_cast<float>(swapchain->extent().h),
+			0.1f, 10.0f
+		);
+
+		ubo.proj[1][1] *= -1;
+
+		void* data;
+		uniform_buffer->map(current_image, &data);
+		memcpy(data, &ubo, sizeof(ubo));
+		uniform_buffer->unmap(current_image);
+	}
+
+	void draw_frame()
+	{
+		if (!swapchain->acquire_next_image()) {
+			recreate_swapchain();
+			return;
+		}
+		update_uniform_buffer(swapchain->current_image_index());
+		swapchain->draw(commands);
+		if (!swapchain->present()) {
+			recreate_swapchain();
+		}
+	}
+
+	void poll_events()
+	{
+		SDL_Event event;
+		while (SDL_PollEvent(&event)) {
+			if (event.type == SDL_QUIT)
+				exit_requested = true;
+			if (event.type == SDL_KEYDOWN) {
+				switch (event.key.keysym.sym) {
+					case SDLK_q:
+					case SDLK_ESCAPE:
+						exit_requested = true;
+						break;
+					default: break;
+				}
+			}
+		}
+	}
+
+	/* Cleanup */
+
+	void cleanup_swapchain()
+	{
+		swapchain->destroy_framebuffers();
+
+		delete commands;
+		delete render_pass;
+		delete swapchain;
+
+		delete uniform_buffer;
+
+		delete descriptor_pool;
+	}
+
+	void cleanup()
+	{
+		device->wait_idle();
+
+		cleanup_swapchain();
+
+		delete pipeline;
+		delete descriptor_set_layout;
+		delete texture;
+		delete index_buffer;
+		delete vertex_buffer;
+		delete device;
+		delete instance;
+	}
+
+	/* Fields */
+
+private:
+	bool exit_requested = false;
+
+	const std::vector<Vertex> vertices = {
+		{{-0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
+		{{ 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
+		{{ 0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
+		{{-0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}}
+	};
+
+	const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
+
+	IInstance* instance;
+	IPhysicalDevice* physical_dev;
+	IDevice* device;
+	ISwapchain* swapchain;
+	IRenderPass* render_pass;
+	IDescriptorSetLayout* descriptor_set_layout;
+	IPipeline* pipeline;
+	ICommandBuffer* commands;
+
+	IBuffer* index_buffer;
+	IBuffer* vertex_buffer;
+	IDescriptorPool* descriptor_pool;
+	IDescriptorSet* descriptor_set;
+	IBuffer* uniform_buffer;
+
+	IImage* texture;
+};
+
+/* Main */
+
+int main()
+{
+	Application app;
+
+	try {
+		app.initialize();
+		app.create_swapchain();
+		app.create_descriptor_set_layout();
+		app.create_pipeline();
+		app.create_index_buffer();
+		app.create_vertex_buffer();
+		app.create_uniform_buffer();
+		app.load_texture("./texture/statue.png");
+		app.create_descriptor_set();
+		app.record_commands();
+		app.main_loop();
+	}
+	catch (const std::exception& e) {
+		std::cerr << "Exception: " << e.what() << std::endl;
+		return EXIT_FAILURE;
+	}
+
+	app.cleanup();
+
+	return EXIT_SUCCESS;
+}
