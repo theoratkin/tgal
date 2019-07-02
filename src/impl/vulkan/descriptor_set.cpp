@@ -7,7 +7,8 @@
 #include "buffer.hpp"
 #include "image.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 DescriptorSet::DescriptorSet(
 	Device* device,
@@ -73,4 +74,4 @@ void DescriptorSet::create_writes(
 	);
 }
 
-}
+}}

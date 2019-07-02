@@ -5,7 +5,8 @@
 #include "render_pass.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Swapchain::Swapchain(
 	Device* device,
@@ -220,4 +221,4 @@ bool Swapchain::present()
 	return !need_recreate;
 }
 
-}
+}}

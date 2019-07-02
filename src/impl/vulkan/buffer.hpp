@@ -5,7 +5,8 @@
 #include "interface/buffer.hpp"
 #include "vk_mem_alloc.h"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Device;
 
@@ -58,4 +59,4 @@ private:
 	uint32_t m_buffers_count;
 };
 
-}
+}}

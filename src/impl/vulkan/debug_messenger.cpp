@@ -4,7 +4,8 @@
 
 #include "debug_messenger.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 VkResult CreateDebugUtilsMessengerEXT(
 	VkInstance instance,
@@ -187,4 +188,4 @@ int DebugMessenger::severity_color_index(MessageSeverity severity)
 	return -1;
 }
 
-} // Namespace
+}} // Namespace

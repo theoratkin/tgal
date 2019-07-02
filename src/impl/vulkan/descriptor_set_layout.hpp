@@ -3,7 +3,8 @@
 #include <vulkan/vulkan.h>
 #include "interface/descriptor_set_layout.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Device;
 
@@ -26,4 +27,4 @@ private:
 	std::vector<Descriptor> m_descriptors;
 };
 
-}
+}}

@@ -4,7 +4,8 @@
 #include "command_buffer.hpp"
 #include "utils.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Image::Image(Device* device, const CreateInfo& info)
 	: p_device(device),
@@ -250,4 +251,4 @@ void Image::create_sampler()
 	}
 }
 
-}
+}}

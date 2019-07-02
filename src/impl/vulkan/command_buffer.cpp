@@ -8,7 +8,8 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 CommandBuffer::CommandBuffer(
 	Device* device,
@@ -273,4 +274,4 @@ void CommandBuffer::draw_indexed(
 	}
 }
 
-}
+}}

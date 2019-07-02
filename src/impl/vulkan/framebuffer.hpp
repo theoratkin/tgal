@@ -1,7 +1,8 @@
 #include <vulkan/vulkan.hpp>
 #include "interface/framebuffer.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Device;
 
@@ -18,4 +19,4 @@ private:
 	VkDevice m_vk_device;
 };
 
-}
+}}

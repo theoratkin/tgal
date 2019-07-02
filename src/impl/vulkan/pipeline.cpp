@@ -8,7 +8,8 @@
 #include "descriptor_set_layout.hpp"
 #include "utils.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Pipeline::Pipeline(Device* device, CreateInfo info)
 	: p_device(device), m_vk_device(device->vk_object())
@@ -417,4 +418,4 @@ VkPrimitiveTopology Pipeline::get_vk_topology(PrimitiveTopology topology)
 	return VK_PRIMITIVE_TOPOLOGY_MAX_ENUM;
 }
 
-}
+}}

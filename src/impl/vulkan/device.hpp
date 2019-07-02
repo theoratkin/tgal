@@ -10,7 +10,8 @@
 
 #include "vk_mem_alloc.h"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class PhysicalDevice;
 class CommandBuffer;
@@ -92,4 +93,4 @@ private:
 	VmaAllocator m_allocator;
 };
 
-}
+}}

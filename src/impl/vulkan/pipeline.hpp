@@ -4,7 +4,8 @@
 #include "interface/pipeline.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Pipeline : public IPipeline {
 public:
@@ -57,4 +58,4 @@ private:
 	VkPipelineLayout m_layout;
 };
 
-}
+}}

@@ -9,7 +9,8 @@
 #include "interface/shader.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class ShaderModule : public IShaderModule {
 public:
@@ -142,4 +143,4 @@ private:
 	}};
 };
 
-}
+}}

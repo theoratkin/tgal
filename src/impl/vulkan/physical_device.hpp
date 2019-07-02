@@ -5,7 +5,8 @@
 
 #include "interface/physical_device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class PhysicalDeviceSelector;
 
@@ -41,4 +42,4 @@ private:
 	QueueFamilyIndices m_queue_families;
 };
 
-}
+}}

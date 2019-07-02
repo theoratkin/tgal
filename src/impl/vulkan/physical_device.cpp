@@ -7,7 +7,8 @@
 #include "physical_device_selector.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 PhysicalDevice::PhysicalDevice(
 	PhysicalDeviceSelector* selector,
@@ -75,4 +76,4 @@ IDevice* PhysicalDevice::create_device()
 	return new Device(this, device, graphics_queue, present_queue);
 }
 
-}
+}}

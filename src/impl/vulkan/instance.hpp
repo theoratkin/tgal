@@ -13,7 +13,8 @@
 #include "device.hpp"
 #include "swapchain.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Instance : public IInstance {
 public:
@@ -73,4 +74,4 @@ private:
 	};
 };
 
-}
+}}

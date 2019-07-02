@@ -5,7 +5,8 @@
 #include "interface/render_pass.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class RenderPass : public IRenderPass {
 public:
@@ -19,4 +20,4 @@ private:
 	VkRenderPass m_render_pass;
 };
 
-}
+}}

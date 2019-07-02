@@ -5,7 +5,8 @@
 
 #include "interface/swapchain.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Device;
 class SwapchainCreator;
@@ -91,4 +92,4 @@ private:
 	bool m_framebuffer_resized = false;
 };
 
-}
+}}

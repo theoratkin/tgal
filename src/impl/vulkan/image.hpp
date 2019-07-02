@@ -6,7 +6,8 @@
 #include "interface/image.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Image : public IImage {
 public:
@@ -49,4 +50,4 @@ private:
 	VkSampler m_sampler;
 };
 
-}
+}}

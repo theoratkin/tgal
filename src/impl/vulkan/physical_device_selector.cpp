@@ -7,7 +7,8 @@
 #include "instance.hpp"
 #include "swapchain_creator.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 PhysicalDeviceSelector::PhysicalDeviceSelector(
 	Instance* instance
@@ -136,4 +137,4 @@ QueueFamilyIndices PhysicalDeviceSelector::find_queue_families(
 	return indices;
 }
 
-}
+}}

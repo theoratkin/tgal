@@ -6,7 +6,8 @@
 
 #include "physical_device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Instance;
 
@@ -34,4 +35,4 @@ private:
 
 };
 
-}
+}}

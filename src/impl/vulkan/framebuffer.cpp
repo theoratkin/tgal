@@ -1,6 +1,7 @@
 #include "framebuffer.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Framebuffer::Framebuffer(Device* device, const CreateInfo& info)
 {
@@ -38,4 +39,4 @@ VkFramebuffer Framebuffer::create_framebuffer(const CreateInfo& info)
 #endif
 }
 
-}
+}}

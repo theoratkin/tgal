@@ -4,7 +4,8 @@
 
 #include "shader.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 bool ShaderModule::glslang_initialized = false;
 
@@ -210,4 +211,4 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
 	return spirv;
 }
 
-}
+}}

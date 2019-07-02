@@ -11,7 +11,8 @@
 #define MAKE_VERSION(VERSION) \
 	VK_MAKE_VERSION(VERSION.major, VERSION.minor, VERSION.patch)
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Instance::Instance()
 {
@@ -223,4 +224,4 @@ void Instance::create_debug_messenger()
 	p_debug_messenger = new DebugMessenger(m_instance, info);
 }
 
-}
+}}

@@ -4,7 +4,8 @@
 #include "device.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Buffer::Buffer(Device* device, const CreateInfo& info) :
 	p_device(device),
@@ -183,4 +184,4 @@ VkBufferUsageFlagBits Buffer::get_vk_usage(BufferUsage usage) const noexcept
 	return static_cast<VkBufferUsageFlagBits>(usage);
 }
 
-}
+}}

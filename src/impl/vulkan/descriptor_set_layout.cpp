@@ -4,7 +4,8 @@
 #include "descriptor_set_layout.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 DescriptorSetLayout::DescriptorSetLayout(
 	Device* device,
@@ -52,4 +53,4 @@ DescriptorSetLayout::~DescriptorSetLayout()
 	vkDestroyDescriptorSetLayout(m_vk_device, m_descriptor_set_layout, nullptr);
 }
 
-}
+}}

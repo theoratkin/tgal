@@ -8,7 +8,8 @@
 #include "window.hpp"
 #include "swapchain.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Device;
 
@@ -48,4 +49,4 @@ private:
 	QueueFamilyIndices m_queue_families;
 };
 
-}
+}}

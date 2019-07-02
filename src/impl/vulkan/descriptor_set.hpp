@@ -3,7 +3,8 @@
 #include <vector>
 #include "interface/descriptor_set.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class DescriptorPool;
 
@@ -25,4 +26,4 @@ private:
 	std::vector<VkDescriptorSet> m_sets;
 };
 
-}
+}}

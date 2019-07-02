@@ -1,7 +1,8 @@
 #include "render_pass.hpp"
 #include "swapchain.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 RenderPass::RenderPass(Device* device, CreateInfo info)
 	: p_device(device)
@@ -57,4 +58,4 @@ RenderPass::~RenderPass()
 	vkDestroyRenderPass(p_device->vk_object(), m_render_pass, nullptr);
 }
 
-}
+}}

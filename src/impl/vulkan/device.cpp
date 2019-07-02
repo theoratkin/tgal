@@ -14,7 +14,8 @@
 #include "descriptor_pool.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Device::Device(
 	PhysicalDevice* physical_device_obj,
@@ -171,4 +172,4 @@ void Device::create_command_pools()
 	}
 }
 
-}
+}}

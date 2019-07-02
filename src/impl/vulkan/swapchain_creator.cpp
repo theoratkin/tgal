@@ -6,7 +6,8 @@
 #include "swapchain_creator.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 SwapchainCreator::SwapchainCreator(
 	Device* device
@@ -256,4 +257,4 @@ SwapchainSupportDetails SwapchainCreator::query_support(
 }
 
 
-}
+}}

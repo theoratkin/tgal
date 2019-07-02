@@ -8,7 +8,8 @@
 
 #include "enum_flag_operators.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 //! Message severity.
 enum class MessageSeverity {
@@ -105,4 +106,4 @@ private:
 	size_t m_duplicates_count = 1;
 };
 
-}
+}}

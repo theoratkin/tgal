@@ -4,7 +4,8 @@
 #include "interface/descriptor_pool.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class DescriptorPool : public IDescriptorPool {
 public:
@@ -22,4 +23,4 @@ private:
 	uint32_t m_count;
 };
 
-}
+}}

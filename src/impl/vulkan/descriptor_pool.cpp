@@ -3,7 +3,8 @@
 #include "descriptor_set_layout.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 DescriptorPool::DescriptorPool(Device* device, const CreateInfo& info) :
 	p_device(device),
@@ -62,4 +63,4 @@ IDescriptorSet* DescriptorPool::create_descriptor_set(
 	return new DescriptorSet(p_device, descriptor_sets, info);
 }
 
-}
+}}

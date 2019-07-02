@@ -3,7 +3,8 @@
 
 #include "window.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 Window::Window(const IWindow::CreateInfo& info)
 {
@@ -73,4 +74,4 @@ void Window::print_sdl_info()
 		   linked.major, linked.minor, linked.patch);
 }
 
-}
+}}

@@ -5,7 +5,8 @@
 #include "interface/command_buffer.hpp"
 #include "device.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class CommandBuffer : public ICommandBuffer {
 public:
@@ -67,4 +68,4 @@ private:
 	bool m_one_time;
 };
 
-}
+}}

@@ -5,7 +5,8 @@
 
 #include "interface/window.hpp"
 
-namespace ngal::vulkan {
+namespace ngal {
+namespace vulkan {
 
 class Window : public IWindow {
 public:
@@ -27,4 +28,4 @@ private:
 	VkInstance m_instance;
 };
 
-}
+}}
