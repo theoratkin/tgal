@@ -16,9 +16,9 @@ namespace ngal {
 
 /*! \brief Interface for logical devices.
  * 
- * Logical device represents a physical device with its own set of features,
- * extensions, queue families and validation layers. It is a context in 
- * which rendering pipelines operate.
+ * Logical device represents a subset of physical device with its own features,
+ * extensions, queue families and validation layers. It is a context in which
+ * rendering pipelines operate.
  *
  * This is an API-agnostic interface.
  */
