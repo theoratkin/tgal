@@ -1,12 +1,14 @@
 #pragma once
 
 #include <vector>
+#include <vulkan/vulkan.h>
 #include "interface/descriptor_set.hpp"
 
 namespace ngal {
 namespace vulkan {
 
 class DescriptorPool;
+class Device;
 
 class DescriptorSet : public IDescriptorSet {
 public:
