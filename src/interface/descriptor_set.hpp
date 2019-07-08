@@ -7,16 +7,16 @@
 namespace ngal {
 
 struct DescriptorBufferInfo {
-	IBuffer* buffer;
+	ngal::Buffer* buffer;
 	uint32_t offset;
 	uint32_t range;
 
-	DescriptorBufferInfo(IBuffer* buffer, uint32_t offset, uint32_t range)
+	DescriptorBufferInfo(ngal::Buffer* buffer, uint32_t offset, uint32_t range)
 		: buffer(buffer), offset(offset), range(range) {}
 };
 
 struct DescriptorImageInfo {
-	IImage* image;
+	ngal::Image* image;
 };
 
 struct DescriptorWrite {
@@ -29,12 +29,12 @@ struct DescriptorWrite {
 		: image_info(&image_info) {}
 };
 
-struct IDescriptorSet {
+struct DescriptorSet {
 	struct CreateInfo {
 		std::vector<DescriptorWrite> writes;
 	};
 
-	virtual ~IDescriptorSet() {}
+	virtual ~DescriptorSet() {}
 };
 
 }

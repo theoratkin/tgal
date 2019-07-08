@@ -3,7 +3,7 @@
 #include "descriptor_set_layout.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 DescriptorPool::DescriptorPool(Device* device, const CreateInfo& info) :
@@ -42,8 +42,8 @@ DescriptorPool::~DescriptorPool()
 	vkDestroyDescriptorPool(m_vk_device, m_descriptor_pool, nullptr);
 }
 
-IDescriptorSet* DescriptorPool::create_descriptor_set(
-	const IDescriptorSet::CreateInfo& info)
+ngal::DescriptorSet* DescriptorPool::create_descriptor_set(
+	const ngal::DescriptorSet::CreateInfo& info)
 {
 	auto layout = static_cast<DescriptorSetLayout*>(m_layout);
 	std::vector<VkDescriptorSetLayout> layouts(m_count, layout->vk_object());

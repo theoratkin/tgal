@@ -5,16 +5,16 @@
 
 namespace ngal {
 
-struct IDescriptorPool {
+struct DescriptorPool {
 	struct CreateInfo {
-		IDescriptorSetLayout* layout;
+		DescriptorSetLayout* layout;
 		uint32_t count;
 	};
 
-	virtual ~IDescriptorPool() {}
+	virtual ~DescriptorPool() {}
 
-	virtual IDescriptorSet* create_descriptor_set(
-		const IDescriptorSet::CreateInfo& info) = 0;
+	virtual DescriptorSet* create_descriptor_set(
+		const DescriptorSet::CreateInfo& info) = 0;
 };
 
 }

@@ -2,7 +2,7 @@
 
 namespace ngal {
 
-class IWindow {
+class Window {
 public:
 	struct CreateInfo {
 		const char* title;
@@ -10,7 +10,7 @@ public:
 		int x, y;
 	};
 
-	virtual ~IWindow() {}
+	virtual ~Window() {}
 };
 
 }

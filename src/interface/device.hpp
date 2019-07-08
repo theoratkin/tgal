@@ -22,52 +22,52 @@ namespace ngal {
  *
  * This is an API-agnostic interface.
  */
-class IDevice {
+class Device {
 public:
-	virtual ~IDevice() {}
+	virtual ~Device() {}
 
-	virtual ISwapchain* create_swapchain(
-		const ISwapchain::CreateInfo& info) = 0;
+	virtual Swapchain* create_swapchain(
+		const Swapchain::CreateInfo& info) = 0;
 	
-	virtual IShaderModule* create_shader_module(
-		const IShaderModule::CreateInfo& info) = 0;
+	virtual ShaderModule* create_shader_module(
+		const ShaderModule::CreateInfo& info) = 0;
 
-	virtual IRenderPass* create_render_pass(
-		const IRenderPass::CreateInfo& info) = 0;
+	virtual RenderPass* create_render_pass(
+		const RenderPass::CreateInfo& info) = 0;
 
-	virtual IFramebuffer* create_framebuffer(
-		const IFramebuffer::CreateInfo& info) = 0;
+	virtual Framebuffer* create_framebuffer(
+		const Framebuffer::CreateInfo& info) = 0;
 
-	virtual IDescriptorSetLayout* create_descriptor_set_layout(
-		const IDescriptorSetLayout::CreateInfo& info) = 0;
+	virtual DescriptorSetLayout* create_descriptor_set_layout(
+		const DescriptorSetLayout::CreateInfo& info) = 0;
 
-	virtual IDescriptorPool* create_descriptor_pool(
-		const IDescriptorPool::CreateInfo& info) = 0;
+	virtual DescriptorPool* create_descriptor_pool(
+		const DescriptorPool::CreateInfo& info) = 0;
 
-	virtual IPipeline* create_pipeline(
-		const IPipeline::CreateInfo& info) = 0;
+	virtual Pipeline* create_pipeline(
+		const Pipeline::CreateInfo& info) = 0;
 
-	virtual ICommandBuffer* create_command_buffer(
-		const ICommandBuffer::CreateInfo& info) = 0;
+	virtual CommandBuffer* create_command_buffer(
+		const CommandBuffer::CreateInfo& info) = 0;
 
-	virtual IBuffer* create_buffer(
-		const IBuffer::CreateInfo& info) = 0;
+	virtual Buffer* create_buffer(
+		const Buffer::CreateInfo& info) = 0;
 
-	virtual IImage* create_image(
-		const IImage::CreateInfo& info) = 0;
+	virtual Image* create_image(
+		const Image::CreateInfo& info) = 0;
 
 #if 0
-	virtual IImageView* create_image_view(
-		const IImageView::CreateInfo& info) = 0;
+	virtual ImageView* create_image_view(
+		const ImageView::CreateInfo& info) = 0;
 
-	virtual ISampler* create_sampler(
-		const ISampler::CreateInfo& info) = 0;
+	virtual Sampler* create_sampler(
+		const Sampler::CreateInfo& info) = 0;
 #endif
 
 	/* Device methods */
 
 	virtual void wait_idle() = 0;
-	virtual void submit_single_time_commands(ICommandBuffer* buffer) = 0;
+	virtual void submit_single_time_commands(CommandBuffer* buffer) = 0;
 };
 
 }

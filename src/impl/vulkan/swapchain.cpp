@@ -5,7 +5,7 @@
 #include "render_pass.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 Swapchain::Swapchain(
@@ -50,7 +50,7 @@ Swapchain::~Swapchain()
 	}
 }
 
-void Swapchain::create_framebuffers(IRenderPass* render_pass)
+void Swapchain::create_framebuffers(ngal::RenderPass* render_pass)
 {
 	m_framebuffers.resize(m_image_views.size());
 
@@ -161,7 +161,7 @@ bool Swapchain::acquire_next_image()
 	return true;
 }
 
-void Swapchain::draw(ICommandBuffer* commands)
+void Swapchain::draw(ngal::CommandBuffer* commands)
 {
 	VkSubmitInfo submit_info = {};
 	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;

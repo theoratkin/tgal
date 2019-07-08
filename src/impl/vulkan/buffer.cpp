@@ -4,7 +4,7 @@
 #include "device.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 Buffer::Buffer(Device* device, const CreateInfo& info) :
@@ -65,7 +65,7 @@ void Buffer::create_buffer(
 	Device* device,
 	uint32_t size,
 	VkBufferUsageFlagBits usage,
-	MemoryAccess access,
+	ngal::MemoryAccess access,
 	VkSharingMode sharing_mode,
 	VkBuffer* buffer,
 	VmaAllocation* alloc)
@@ -78,16 +78,16 @@ void Buffer::create_buffer(
 	
 	VmaAllocationCreateInfo alloc_info = {};
 	switch (access) {
-		case MemoryAccess::GpuOnly:
+		case ngal::MemoryAccess::GpuOnly:
 			alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
 			break;
-		case MemoryAccess::CpuOnly:
+		case ngal::MemoryAccess::CpuOnly:
 			alloc_info.usage = VMA_MEMORY_USAGE_CPU_ONLY;
 			break;
-		case MemoryAccess::CpuToGpu:
+		case ngal::MemoryAccess::CpuToGpu:
 			alloc_info.usage = VMA_MEMORY_USAGE_CPU_TO_GPU;
 			break;
-		case MemoryAccess::GpuToCpu:
+		case ngal::MemoryAccess::GpuToCpu:
 			alloc_info.usage = VMA_MEMORY_USAGE_GPU_TO_CPU;
 			break;
 		default:
@@ -115,7 +115,7 @@ void Buffer::create_staging_buffer(
 		device,
 		size,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-		MemoryAccess::CpuOnly,
+		ngal::MemoryAccess::CpuOnly,
 		VK_SHARING_MODE_EXCLUSIVE,
 		buffer,
 		alloc
@@ -130,9 +130,9 @@ void Buffer::create_staging_buffer(
 
 bool Buffer::need_staging_buffer(const CreateInfo& info) const noexcept
 {
-	return (static_cast<uint32_t>(info.usage & BufferUsage::IndexBuffer) ||
-		   static_cast<uint32_t>(info.usage & BufferUsage::VertexBuffer)) &&
-		   info.access != MemoryAccess::CpuOnly;
+	return (static_cast<uint32_t>(info.usage & ngal::BufferUsage::IndexBuffer) ||
+		   static_cast<uint32_t>(info.usage & ngal::BufferUsage::VertexBuffer)) &&
+		   info.access != ngal::MemoryAccess::CpuOnly;
 }
 
 void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
@@ -150,7 +150,7 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 
 	for (uint32_t i = 0; i < info.count; ++i) {
 		// Copying buffers.
-		ICommandBuffer::CreateInfo cmd_buffer_info;
+		ngal::CommandBuffer::CreateInfo cmd_buffer_info;
 		cmd_buffer_info.count = 1;
 		cmd_buffer_info.one_time = true;
 		CommandBuffer* single_time_cmd
@@ -179,7 +179,7 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 	vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
 }
 
-VkBufferUsageFlagBits Buffer::get_vk_usage(BufferUsage usage) const noexcept
+VkBufferUsageFlagBits Buffer::get_vk_usage(ngal::BufferUsage usage) const noexcept
 {
 	return static_cast<VkBufferUsageFlagBits>(usage);
 }

@@ -5,13 +5,13 @@
 
 #include "interface/swapchain.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class Device;
 class SwapchainCreator;
 
-class Swapchain : public ISwapchain {
+class Swapchain : public ngal::Swapchain {
 public:
 	Swapchain(
 		Device* device,
@@ -24,18 +24,18 @@ public:
 
 	/* Interface */
 
-	virtual Extent extent() const override
-	{ return Extent(m_extent.width, m_extent.height); }
+	virtual ngal::Extent extent() const override
+	{ return ngal::Extent(m_extent.width, m_extent.height); }
 	virtual uint32_t images_count() const override
 	{ return m_images.size(); }
 
-	virtual void create_framebuffers(IRenderPass* render_pass) override;
+	virtual void create_framebuffers(ngal::RenderPass* render_pass) override;
 	virtual void destroy_framebuffers() override;
 
 	// Rendering.
 
 	virtual bool acquire_next_image() override;
-	virtual void draw(ICommandBuffer* commands) override;
+	virtual void draw(ngal::CommandBuffer* commands) override;
 	virtual bool present() override;
 
 	virtual uint32_t current_image_index() const override

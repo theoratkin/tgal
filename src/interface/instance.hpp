@@ -7,7 +7,7 @@
 
 namespace ngal {
 
-class IInstance {
+class Instance {
 public:
 	struct CreateInfo {
 		// App info.
@@ -17,15 +17,15 @@ public:
 		Version     engine_version;
 
 		// Window info.
-		IWindow::CreateInfo window;
+		Window::CreateInfo window;
 	};
 
-	virtual ~IInstance() {}
+	virtual ~Instance() {}
 
 	virtual bool initialize(const CreateInfo& info) = 0;
-	virtual IPhysicalDevice* pick_physical_device() = 0;
+	virtual PhysicalDevice* pick_physical_device() = 0;
 
-	virtual IWindow* window() const = 0;
+	virtual Window* window() const = 0;
 };
 
 }

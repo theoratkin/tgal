@@ -1,7 +1,7 @@
 #include "render_pass.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 RenderPass::RenderPass(Device* device, CreateInfo info)

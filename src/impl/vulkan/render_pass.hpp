@@ -5,10 +5,10 @@
 #include "interface/render_pass.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class RenderPass : public IRenderPass {
+class RenderPass : public ngal::RenderPass {
 public:
 	RenderPass(Device* device, CreateInfo info);
 	~RenderPass();

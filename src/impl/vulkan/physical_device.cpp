@@ -7,7 +7,7 @@
 #include "physical_device_selector.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 PhysicalDevice::PhysicalDevice(
@@ -22,7 +22,7 @@ PhysicalDevice::PhysicalDevice(
 {
 }
 
-IDevice* PhysicalDevice::create_device()
+ngal::Device* PhysicalDevice::create_device()
 {
 	auto indices = p_selector->find_queue_families(m_physical_device);
 

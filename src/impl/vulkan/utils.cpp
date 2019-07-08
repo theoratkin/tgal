@@ -1,6 +1,8 @@
 #include "utils.hpp"
 
-namespace ngal {
+using namespace ngal;
+
+namespace ngal_impl {
 namespace vulkan {
 namespace utils {
 

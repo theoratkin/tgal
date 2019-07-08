@@ -16,7 +16,7 @@ enum class ImageUsage {
     FragmentDensityMap = 0x00000200
 }; DEFINE_ENUM_FLAG_OPERATORS(ImageUsage)
 
-class IImage {
+class Image {
 public:
 	struct CreateInfo {
 		uint32_t width;
@@ -27,7 +27,7 @@ public:
 		MemoryAccess access;
 	};
 
-	virtual ~IImage() {}
+	virtual ~Image() {}
 };
 
 }

@@ -41,12 +41,12 @@ struct Descriptor {
 	{}
 };
 
-struct IDescriptorSetLayout {
+struct DescriptorSetLayout {
 	struct CreateInfo {
 		std::vector<Descriptor> descriptors;
 	};
 
-	virtual ~IDescriptorSetLayout() {}
+	virtual ~DescriptorSetLayout() {}
 
 	virtual uint32_t descriptors_count() const = 0;
 	virtual Descriptor descriptor(uint32_t index) const = 0;

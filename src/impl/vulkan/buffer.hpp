@@ -5,12 +5,12 @@
 #include "interface/buffer.hpp"
 #include "vk_mem_alloc.h"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class Device;
 
-class Buffer : public IBuffer {
+class Buffer : public ngal::Buffer {
 public:
 	Buffer(Device* device, const CreateInfo& info);
 	~Buffer();
@@ -26,7 +26,7 @@ public:
 		Device* device,
 		uint32_t size,
 		VkBufferUsageFlagBits usage,
-		MemoryAccess access,
+		ngal::MemoryAccess access,
 		VkSharingMode sharing_mode,
 		VkBuffer* buffer,
 		VmaAllocation* alloc
@@ -46,7 +46,7 @@ private:
 
 	void create_staging_buffer_and_copy_from_it(const CreateInfo& info);
 
-	VkBufferUsageFlagBits get_vk_usage(BufferUsage usage) const noexcept;
+	VkBufferUsageFlagBits get_vk_usage(ngal::BufferUsage usage) const noexcept;
 
 private:
 	Device* p_device;

@@ -5,14 +5,14 @@
 namespace ngal {
 
 // Represents a single or multiple identical frambuffers.
-class IFramebuffer {
+class Framebuffer {
 public:
 	struct CreateInfo {
-		IRenderPass* render_pass;
+		RenderPass* render_pass;
 		uint32_t width, height;
 	};
 
-	virtual ~IFramebuffer() {}
+	virtual ~Framebuffer() {}
 };
 
 }

@@ -4,7 +4,7 @@
 #include "command_buffer.hpp"
 #include "utils.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 Image::Image(Device* device, const CreateInfo& info)
@@ -78,7 +78,7 @@ void Image::create_image(
 	uint32_t width, uint32_t height,
 	VkFormat format,
 	VkImageUsageFlagBits usage,
-	MemoryAccess access,
+	ngal::MemoryAccess access,
 	VkImage* image, VmaAllocation* alloc)
 {
 	VkImageCreateInfo image_info = {};
@@ -98,16 +98,16 @@ void Image::create_image(
 
 	VmaAllocationCreateInfo alloc_info = {};
 	switch (access) {
-		case MemoryAccess::GpuOnly:
+		case ngal::MemoryAccess::GpuOnly:
 			alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
 			break;
-		case MemoryAccess::CpuOnly:
+		case ngal::MemoryAccess::CpuOnly:
 			alloc_info.usage = VMA_MEMORY_USAGE_CPU_ONLY;
 			break;
-		case MemoryAccess::CpuToGpu:
+		case ngal::MemoryAccess::CpuToGpu:
 			alloc_info.usage = VMA_MEMORY_USAGE_CPU_TO_GPU;
 			break;
-		case MemoryAccess::GpuToCpu:
+		case ngal::MemoryAccess::GpuToCpu:
 			alloc_info.usage = VMA_MEMORY_USAGE_GPU_TO_CPU;
 			break;
 		default:
@@ -216,10 +216,10 @@ void Image::copy_buffer_to_image(
 
 bool Image::need_staging_buffer(const CreateInfo& info)
 {
-	return info.access != MemoryAccess::CpuOnly;
+	return info.access != ngal::MemoryAccess::CpuOnly;
 }
 
-VkImageUsageFlagBits Image::get_vk_usage(ImageUsage usage) const noexcept
+VkImageUsageFlagBits Image::get_vk_usage(ngal::ImageUsage usage) const noexcept
 {
 	return static_cast<VkImageUsageFlagBits>(usage);
 }

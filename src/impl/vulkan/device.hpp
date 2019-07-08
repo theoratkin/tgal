@@ -10,13 +10,13 @@
 
 #include "vk_mem_alloc.h"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class PhysicalDevice;
 class CommandBuffer;
 
-class Device : public IDevice {
+class Device : public ngal::Device {
 public:
 	Device(
 		PhysicalDevice* physical_device,
@@ -28,39 +28,39 @@ public:
 
 	/* Interface */
 
-	virtual ISwapchain* create_swapchain(
-		const ISwapchain::CreateInfo& info) override;
+	virtual ngal::Swapchain* create_swapchain(
+		const ngal::Swapchain::CreateInfo& info) override;
 
-	virtual IShaderModule* create_shader_module(
-		const IShaderModule::CreateInfo& info) override;
+	virtual ngal::ShaderModule* create_shader_module(
+		const ngal::ShaderModule::CreateInfo& info) override;
 
-	virtual IRenderPass* create_render_pass(
-		const IRenderPass::CreateInfo& info) override;
+	virtual ngal::RenderPass* create_render_pass(
+		const ngal::RenderPass::CreateInfo& info) override;
 
-	virtual IFramebuffer* create_framebuffer(
-		const IFramebuffer::CreateInfo& info) override;
+	virtual ngal::Framebuffer* create_framebuffer(
+		const ngal::Framebuffer::CreateInfo& info) override;
 
-	virtual IPipeline* create_pipeline(
-		const IPipeline::CreateInfo& info) override;
+	virtual ngal::Pipeline* create_pipeline(
+		const ngal::Pipeline::CreateInfo& info) override;
 
-	virtual ICommandBuffer* create_command_buffer(
-		const ICommandBuffer::CreateInfo& info) override;
+	virtual ngal::CommandBuffer* create_command_buffer(
+		const ngal::CommandBuffer::CreateInfo& info) override;
 
 	CommandBuffer* begin_single_time_commands();
 
-	virtual void submit_single_time_commands(ICommandBuffer* buffer) override;
+	virtual void submit_single_time_commands(ngal::CommandBuffer* buffer) override;
 
-	virtual IBuffer* create_buffer(
-		const IBuffer::CreateInfo& info) override;
+	virtual ngal::Buffer* create_buffer(
+		const ngal::Buffer::CreateInfo& info) override;
 
-	virtual IImage* create_image(
-		const IImage::CreateInfo& info) override;
+	virtual ngal::Image* create_image(
+		const ngal::Image::CreateInfo& info) override;
 
-	virtual IDescriptorSetLayout* create_descriptor_set_layout(
-		const IDescriptorSetLayout::CreateInfo& info) override;
+	virtual ngal::DescriptorSetLayout* create_descriptor_set_layout(
+		const ngal::DescriptorSetLayout::CreateInfo& info) override;
 
-	virtual IDescriptorPool* create_descriptor_pool(
-		const IDescriptorPool::CreateInfo& info) override;
+	virtual ngal::DescriptorPool* create_descriptor_pool(
+		const ngal::DescriptorPool::CreateInfo& info) override;
 
 	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
 

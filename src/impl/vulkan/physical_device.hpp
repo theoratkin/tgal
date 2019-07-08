@@ -5,7 +5,7 @@
 
 #include "interface/physical_device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class PhysicalDeviceSelector;
@@ -20,7 +20,7 @@ struct QueueFamilyIndices {
 	}
 };
 
-class PhysicalDevice : public IPhysicalDevice {
+class PhysicalDevice : public ngal::PhysicalDevice {
 public:
 	PhysicalDevice(
 		PhysicalDeviceSelector* selector,
@@ -28,7 +28,7 @@ public:
 		const VkPhysicalDevice& device
 	);
 
-	virtual IDevice* create_device() override;
+	virtual ngal::Device* create_device() override;
 
 	virtual const char* name() const override { return m_name.c_str(); }
 

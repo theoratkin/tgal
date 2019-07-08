@@ -4,10 +4,10 @@
 
 #include "interface/types.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 namespace utils {
 
-VkFormat get_vk_format(Format format) noexcept;
+VkFormat get_vk_format(ngal::Format format) noexcept;
 
 }}}

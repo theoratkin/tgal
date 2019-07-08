@@ -4,22 +4,22 @@
 #include "interface/descriptor_pool.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class DescriptorPool : public IDescriptorPool {
+class DescriptorPool : public ngal::DescriptorPool {
 public:
 	DescriptorPool(Device* device, const CreateInfo& info);
 	~DescriptorPool();
 
-	virtual IDescriptorSet* create_descriptor_set(
-		const IDescriptorSet::CreateInfo& info) override;
+	virtual ngal::DescriptorSet* create_descriptor_set(
+		const ngal::DescriptorSet::CreateInfo& info) override;
 
 private:
 	Device* p_device;
 	VkDevice m_vk_device;
 	VkDescriptorPool m_descriptor_pool;
-	IDescriptorSetLayout* m_layout;
+	ngal::DescriptorSetLayout* m_layout;
 	uint32_t m_count;
 };
 

@@ -9,13 +9,13 @@ enum class SourceLang {
 };
 
 
-class IShaderModule {
+class ShaderModule {
 public:
 	struct CreateInfo {
 		SourceLang src_lang;
 	};
 
-	virtual ~IShaderModule() {}
+	virtual ~ShaderModule() {}
 	virtual void load(const std::string& path) = 0;
 };
 
@@ -29,11 +29,11 @@ struct ShaderStage {
 		Comp = 0x00000020
 	};
 
-	IShaderModule* module;
+	ShaderModule* module;
 	Stage stage;
 	std::string entry;
 
-	ShaderStage(IShaderModule* module, Stage stage, const std::string &entry)
+	ShaderStage(ShaderModule* module, Stage stage, const std::string &entry)
 		: module(module), stage(stage), entry(entry) {}
 };
 

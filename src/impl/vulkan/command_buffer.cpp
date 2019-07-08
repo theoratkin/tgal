@@ -8,7 +8,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 CommandBuffer::CommandBuffer(
@@ -79,7 +79,7 @@ void CommandBuffer::end()
 	}
 }
 
-void CommandBuffer::begin_render_pass(const RenderPassInfo& info)
+void CommandBuffer::begin_render_pass(const ngal::RenderPassInfo& info)
 {
 	auto swapchain = static_cast<Swapchain*>(info.swapchain);
 	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
@@ -114,7 +114,7 @@ void CommandBuffer::end_render_pass()
 	}
 }
 
-void CommandBuffer::bind_pipeline(IPipeline* pipeline)
+void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
 {
 	for (auto& buffer : m_buffers) {
 		vkCmdBindPipeline(
@@ -125,7 +125,7 @@ void CommandBuffer::bind_pipeline(IPipeline* pipeline)
 	}
 }
 
-void CommandBuffer::copy_buffer(IBuffer* src, IBuffer* dest, uint32_t size)
+void CommandBuffer::copy_buffer(ngal::Buffer* src, ngal::Buffer* dest, uint32_t size)
 {
 	VkBufferCopy copy_region = {};
 	copy_region.srcOffset = 0;
@@ -142,14 +142,14 @@ void CommandBuffer::copy_buffer(IBuffer* src, IBuffer* dest, uint32_t size)
 }
 
 void CommandBuffer::bind_index_buffer(
-	IBuffer* index_buffer, IndexType type, uint32_t offset)
+	ngal::Buffer* index_buffer, ngal::IndexType type, uint32_t offset)
 {
 	VkIndexType vk_type;
 	switch (type) {
-		case IndexType::UInt16:
+		case ngal::IndexType::UInt16:
 			vk_type = VK_INDEX_TYPE_UINT16;
 			break;
-		case IndexType::UInt32:
+		case ngal::IndexType::UInt32:
 			vk_type = VK_INDEX_TYPE_UINT32;
 			break;
 	}
@@ -164,7 +164,7 @@ void CommandBuffer::bind_index_buffer(
 }
 
 void CommandBuffer::bind_vertex_buffer(
-	IBuffer* vertex_buffer, uint32_t offset)
+	ngal::Buffer* vertex_buffer, uint32_t offset)
 {
 	for (auto& buffer : m_buffers) {
 		VkBuffer vertex_buffers[] = {
@@ -176,7 +176,7 @@ void CommandBuffer::bind_vertex_buffer(
 }
 
 void CommandBuffer::bind_descriptor_sets(
-	IPipeline* pipeline, size_t count, IDescriptorSet** sets)
+	ngal::Pipeline* pipeline, size_t count, ngal::DescriptorSet** sets)
 {
 	// Pipeline layout.
 	VkPipelineLayout layout
@@ -202,7 +202,7 @@ void CommandBuffer::bind_descriptor_sets(
 	}
 }
 
-void CommandBuffer::set_viewport(Viewport viewport)
+void CommandBuffer::set_viewport(ngal::Viewport viewport)
 {
 	VkViewport vk_viewport;
 	vk_viewport.x = viewport.x;
@@ -221,7 +221,7 @@ void CommandBuffer::set_viewport(Viewport viewport)
 	}
 }
 
-void CommandBuffer::set_scissor(Rect2D scissor)
+void CommandBuffer::set_scissor(ngal::Rect2D scissor)
 {
 	VkRect2D vk_scissor;
 	vk_scissor.offset.x = scissor.offset.x;

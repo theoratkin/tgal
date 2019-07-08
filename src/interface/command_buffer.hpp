@@ -7,25 +7,25 @@
 
 namespace ngal {
 
-class ISwapchain;
+class Swapchain;
 
 struct RenderPassInfo {
-	IRenderPass* render_pass;
-	ISwapchain* swapchain;
+	ngal::RenderPass* render_pass;
+	ngal::Swapchain* swapchain;
 	Color clear_color;
 };
 
 enum class IndexType { UInt16, UInt32 };
 
 // Manage a buffer or multiple identical buffers.
-class ICommandBuffer {
+class CommandBuffer {
 public:
 	struct CreateInfo {
 		uint32_t count;
 		bool one_time = false;
 	};
 
-	virtual ~ICommandBuffer() {}
+	virtual ~CommandBuffer() {}
 
 	virtual void begin() = 0;
 	virtual void end() = 0;
@@ -33,18 +33,18 @@ public:
 	virtual void begin_render_pass(const RenderPassInfo& info) = 0;
 	virtual void end_render_pass() = 0;
 
-	virtual void bind_pipeline(IPipeline* pipeline) = 0;
+	virtual void bind_pipeline(Pipeline* pipeline) = 0;
 
-	virtual void copy_buffer(IBuffer* src, IBuffer* dest, uint32_t size) = 0;
+	virtual void copy_buffer(Buffer* src, Buffer* dest, uint32_t size) = 0;
 
 	virtual void bind_index_buffer(
-		IBuffer* index_buffer, IndexType type, uint32_t offset) = 0;
+		Buffer* index_buffer, IndexType type, uint32_t offset) = 0;
 
 	virtual void bind_vertex_buffer(
-		IBuffer* vertex_buffer, uint32_t offset) = 0;
+		Buffer* vertex_buffer, uint32_t offset) = 0;
 
 	virtual void bind_descriptor_sets(
-		IPipeline* pipeline, size_t count, IDescriptorSet** sets) = 0;
+		Pipeline* pipeline, size_t count, DescriptorSet** sets) = 0;
 
 	virtual void set_viewport(Viewport viewport) = 0;
 	virtual void set_scissor(Rect2D scissor) = 0;

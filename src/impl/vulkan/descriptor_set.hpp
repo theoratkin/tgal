@@ -4,13 +4,13 @@
 #include <vulkan/vulkan.h>
 #include "interface/descriptor_set.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class DescriptorPool;
 class Device;
 
-class DescriptorSet : public IDescriptorSet {
+class DescriptorSet : public ngal::DescriptorSet {
 public:
 	DescriptorSet(
 		Device* device,

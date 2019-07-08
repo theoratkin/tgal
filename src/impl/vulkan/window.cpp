@@ -3,10 +3,10 @@
 
 #include "window.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-Window::Window(const IWindow::CreateInfo& info)
+Window::Window(const CreateInfo& info)
 {
 	window = initialize_sdl(info);
 }
@@ -29,7 +29,7 @@ void Window::destroy_surface()
 }
 
 
-SDL_Window* Window::initialize_sdl(const IWindow::CreateInfo& info)
+SDL_Window* Window::initialize_sdl(const CreateInfo& info)
 {
 	// Print SDL version.
 	print_sdl_info();

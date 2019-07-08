@@ -5,10 +5,10 @@
 #include "interface/command_buffer.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class CommandBuffer : public ICommandBuffer {
+class CommandBuffer : public ngal::CommandBuffer {
 public:
 	CommandBuffer(
 		Device* device,
@@ -20,24 +20,25 @@ public:
 	virtual void begin() override;
 	virtual void end() override;
 
-	virtual void begin_render_pass(const RenderPassInfo& info) override;
+	virtual void begin_render_pass(const ngal::RenderPassInfo& info) override;
 	virtual void end_render_pass() override;
 
-	virtual void bind_pipeline(IPipeline* pipeline) override;
+	virtual void bind_pipeline(ngal::Pipeline* pipeline) override;
 
-	virtual void copy_buffer(IBuffer* src, IBuffer* dest, uint32_t size) override;
+	virtual void copy_buffer(
+		ngal::Buffer* src, ngal::Buffer* dest, uint32_t size) override;
 
 	virtual void bind_index_buffer(
-			IBuffer* index_buffer, IndexType type, uint32_t offset) override;
+		ngal::Buffer* index_buffer, ngal::IndexType type, uint32_t offset) override;
 
 	virtual void bind_vertex_buffer(
-			IBuffer* vertex_buffer, uint32_t offset) override;
+		ngal::Buffer* vertex_buffer, uint32_t offset) override;
 
 	virtual void bind_descriptor_sets(
-		IPipeline* pipeline, size_t count, IDescriptorSet** sets) override;
+		ngal::Pipeline* pipeline, size_t count, ngal::DescriptorSet** sets) override;
 
-	virtual void set_viewport(Viewport viewport) override;
-	virtual void set_scissor(Rect2D scissor) override;
+	virtual void set_viewport(ngal::Viewport viewport) override;
+	virtual void set_scissor(ngal::Rect2D scissor) override;
 
 	virtual void draw(
 		uint32_t vertex_count,

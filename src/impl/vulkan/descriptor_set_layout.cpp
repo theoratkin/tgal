@@ -4,7 +4,7 @@
 #include "descriptor_set_layout.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 DescriptorSetLayout::DescriptorSetLayout(

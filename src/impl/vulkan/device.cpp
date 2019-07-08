@@ -14,7 +14,7 @@
 #include "descriptor_pool.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 Device::Device(
@@ -49,48 +49,48 @@ Device::~Device()
 
 /* Interface */
 
-ISwapchain* Device::create_swapchain(const ISwapchain::CreateInfo& info)
+ngal::Swapchain* Device::create_swapchain(const ngal::Swapchain::CreateInfo& info)
 {
 	return m_swapchain_creator.create_swapchain(static_cast<Window*>(info.window));
 }
 
-IShaderModule* Device::create_shader_module(
-	const IShaderModule::CreateInfo& info)
+ngal::ShaderModule* Device::create_shader_module(
+	const ngal::ShaderModule::CreateInfo& info)
 {
 	return new ShaderModule(this, info);
 }
 
-IRenderPass* Device::create_render_pass(const IRenderPass::CreateInfo& info)
+ngal::RenderPass* Device::create_render_pass(const ngal::RenderPass::CreateInfo& info)
 {
 	return new RenderPass(this, info);
 }
 
-IFramebuffer* Device::create_framebuffer(const IFramebuffer::CreateInfo& info)
+ngal::Framebuffer* Device::create_framebuffer(const ngal::Framebuffer::CreateInfo& info)
 {
 	return new Framebuffer(this, info);
 }
 
-IPipeline* Device::create_pipeline(const IPipeline::CreateInfo& info)
+ngal::Pipeline* Device::create_pipeline(const ngal::Pipeline::CreateInfo& info)
 {
 	return new Pipeline(this, info);
 }
 
-ICommandBuffer*
-Device::create_command_buffer(const ICommandBuffer::CreateInfo& info)
+ngal::CommandBuffer*
+Device::create_command_buffer(const ngal::CommandBuffer::CreateInfo& info)
 {
 	return new CommandBuffer(this, info, m_graphics_command_pool);
 }
 
 CommandBuffer* Device::begin_single_time_commands()
 {
-	ICommandBuffer::CreateInfo info;
+	ngal::CommandBuffer::CreateInfo info;
 	info.count = 1;
 	info.one_time = true;
 
 	return new CommandBuffer(this, info, m_graphics_command_pool);
 }
 
-void Device::submit_single_time_commands(ICommandBuffer* buffer)
+void Device::submit_single_time_commands(ngal::CommandBuffer* buffer)
 {
 	VkSubmitInfo submit_info = {};
 	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -102,24 +102,24 @@ void Device::submit_single_time_commands(ICommandBuffer* buffer)
 	vkQueueWaitIdle(m_graphics_queue);
 }
 
-IBuffer* Device::create_buffer(const IBuffer::CreateInfo& info)
+ngal::Buffer* Device::create_buffer(const ngal::Buffer::CreateInfo& info)
 {
 	return new Buffer(this, info);
 }
 
-IImage* Device::create_image(const IImage::CreateInfo& info)
+ngal::Image* Device::create_image(const ngal::Image::CreateInfo& info)
 {
 	return new Image(this, info);
 }
 
-IDescriptorSetLayout* Device::create_descriptor_set_layout(
-	const IDescriptorSetLayout::CreateInfo& info)
+ngal::DescriptorSetLayout* Device::create_descriptor_set_layout(
+	const ngal::DescriptorSetLayout::CreateInfo& info)
 {
 	return new DescriptorSetLayout(this, info);
 }
 
-IDescriptorPool* Device::create_descriptor_pool(
-	const IDescriptorPool::CreateInfo& info)
+ngal::DescriptorPool* Device::create_descriptor_pool(
+	const ngal::DescriptorPool::CreateInfo& info)
 {
 	return new DescriptorPool(this, info);
 }

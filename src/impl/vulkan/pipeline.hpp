@@ -4,17 +4,17 @@
 #include "interface/pipeline.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class Pipeline : public IPipeline {
+class Pipeline : public ngal::Pipeline {
 public:
 	Pipeline(Device* device, CreateInfo info);
 	~Pipeline();
 
 	VkPipeline vk_object() const { return m_pipeline; };
 
-	static VkPrimitiveTopology get_vk_topology(PrimitiveTopology topology);
+	static VkPrimitiveTopology get_vk_topology(ngal::PrimitiveTopology topology);
 
 	VkPipelineLayout pipeline_layout() const { return m_layout; }
 

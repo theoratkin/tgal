@@ -4,10 +4,10 @@
 
 namespace ngal {
 
-class IPhysicalDevice {
+class PhysicalDevice {
 public:
-	virtual ~IPhysicalDevice() {}
-	virtual IDevice* create_device() = 0;
+	virtual ~PhysicalDevice() {}
+	virtual Device* create_device() = 0;
 	virtual const char* name() const = 0; 
 };
 

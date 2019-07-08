@@ -5,15 +5,15 @@
 
 #include "interface/window.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class Window : public IWindow {
+class Window : public ngal::Window {
 public:
 	SDL_Window* window;
 	VkSurfaceKHR surface;
 
-	Window(const IWindow::CreateInfo& info);
+	Window(const CreateInfo& info);
 	~Window();
 
 	void create_surface(const VkInstance& instance);
@@ -22,7 +22,7 @@ public:
 
 private:
 	void print_sdl_info();
-	SDL_Window* initialize_sdl(const IWindow::CreateInfo& info);
+	SDL_Window* initialize_sdl(const CreateInfo& info);
 
 private:
 	VkInstance m_instance;

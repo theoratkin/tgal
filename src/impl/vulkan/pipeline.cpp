@@ -8,7 +8,7 @@
 #include "descriptor_set_layout.hpp"
 #include "utils.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 Pipeline::Pipeline(Device* device, CreateInfo info)
@@ -147,7 +147,7 @@ VkPipelineVertexInputStateCreateInfo Pipeline::create_vertex_input_info(
 )
 {
 	// Create binding descriptions.
-	for (const VertexInput::BindingDesc& binding : info.vertex_input.bindings) {
+	for (const ngal::VertexInput::BindingDesc& binding : info.vertex_input.bindings) {
 		// Binding description.
 		VkVertexInputBindingDescription binding_desc = {};
 		// Binding.
@@ -156,10 +156,10 @@ VkPipelineVertexInputStateCreateInfo Pipeline::create_vertex_input_info(
 		binding_desc.stride = binding.stride;
 		// Input rate.
 		// - Per-vertex.
-		if (binding.rate == VertexInput::Rate::Vertex)
+		if (binding.rate == ngal::VertexInput::Rate::Vertex)
 			binding_desc.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 		// - Per-instance.
-		if (binding.rate == VertexInput::Rate::Instance)
+		if (binding.rate == ngal::VertexInput::Rate::Instance)
 			binding_desc.inputRate = VK_VERTEX_INPUT_RATE_INSTANCE;
 
 		// Append.
@@ -167,7 +167,7 @@ VkPipelineVertexInputStateCreateInfo Pipeline::create_vertex_input_info(
 	}
 
 	// Create attribute descriptions.
-	for (const VertexInput::AttributeDesc& attr : info.vertex_input.attributes) {
+	for (const ngal::VertexInput::AttributeDesc& attr : info.vertex_input.attributes) {
 		// Attribute description.
 		VkVertexInputAttributeDescription attr_desc = {};
 		// Binding.
@@ -271,13 +271,13 @@ VkPipelineRasterizationStateCreateInfo
 	rasterizer.rasterizerDiscardEnable = VK_FALSE;
 	// Polygon mode.
 	switch (info.rasterization.polygon_mode) {
-		case Rasterization::PolygonMode::Fill:
+		case ngal::Rasterization::PolygonMode::Fill:
 			rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
 			break;
-		case Rasterization::PolygonMode::Line:
+		case ngal::Rasterization::PolygonMode::Line:
 			rasterizer.polygonMode = VK_POLYGON_MODE_LINE;
 			break;
-		case Rasterization::PolygonMode::Point:
+		case ngal::Rasterization::PolygonMode::Point:
 			rasterizer.polygonMode = VK_POLYGON_MODE_POINT;
 			break;
 	}
@@ -285,16 +285,16 @@ VkPipelineRasterizationStateCreateInfo
 	rasterizer.lineWidth = info.rasterization.line_width;
 	// Cull mode.
 	switch (info.rasterization.cull_mode) {
-		case Rasterization::CullMode::None:
+		case ngal::Rasterization::CullMode::None:
 			rasterizer.cullMode = VK_CULL_MODE_NONE;
 			break;
-		case Rasterization::CullMode::Back:
+		case ngal::Rasterization::CullMode::Back:
 			rasterizer.cullMode = VK_CULL_MODE_BACK_BIT;
 			break;
-		case Rasterization::CullMode::Front:
+		case ngal::Rasterization::CullMode::Front:
 			rasterizer.cullMode = VK_CULL_MODE_FRONT_BIT;
 			break;
-		case Rasterization::CullMode::BackAndFront:
+		case ngal::Rasterization::CullMode::BackAndFront:
 			rasterizer.cullMode = VK_CULL_MODE_FRONT_AND_BACK;
 			break;
 	}
@@ -387,31 +387,31 @@ VkPipelineLayout Pipeline::create_pipeline_layout(const CreateInfo& info)
 }
 
 
-VkPrimitiveTopology Pipeline::get_vk_topology(PrimitiveTopology topology)
+VkPrimitiveTopology Pipeline::get_vk_topology(ngal::PrimitiveTopology topology)
 {
-	// Convert API-agnostic enum to VkPrimitiveTopology.
+	// Convert API-agnostic enum to Vkngal::PrimitiveTopology.
 	switch (topology) {
-		case PrimitiveTopology::PointList:
+		case ngal::PrimitiveTopology::PointList:
 			return VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
-		case PrimitiveTopology::LineList:
+		case ngal::PrimitiveTopology::LineList:
 			return VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
-		case PrimitiveTopology::LineStrip:
+		case ngal::PrimitiveTopology::LineStrip:
 			return VK_PRIMITIVE_TOPOLOGY_LINE_STRIP;
-		case PrimitiveTopology::TriangleList:
+		case ngal::PrimitiveTopology::TriangleList:
 			return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-		case PrimitiveTopology::TriangleStrip:
+		case ngal::PrimitiveTopology::TriangleStrip:
 			return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP;
-		case PrimitiveTopology::TriangleFan:
+		case ngal::PrimitiveTopology::TriangleFan:
 			return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN;
-		case PrimitiveTopology::LineListAdj:
+		case ngal::PrimitiveTopology::LineListAdj:
 			return VK_PRIMITIVE_TOPOLOGY_LINE_LIST_WITH_ADJACENCY;
-		case PrimitiveTopology::LineStripAdj:
+		case ngal::PrimitiveTopology::LineStripAdj:
 			return VK_PRIMITIVE_TOPOLOGY_LINE_STRIP_WITH_ADJACENCY;
-		case PrimitiveTopology::TriangleListAdj:
+		case ngal::PrimitiveTopology::TriangleListAdj:
 			return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST_WITH_ADJACENCY;
-		case PrimitiveTopology::TriangleStripAdj:
+		case ngal::PrimitiveTopology::TriangleStripAdj:
 			return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP_WITH_ADJACENCY;
-		case PrimitiveTopology::PatchList:
+		case ngal::PrimitiveTopology::PatchList:
 			return VK_PRIMITIVE_TOPOLOGY_PATCH_LIST;
 	}
 

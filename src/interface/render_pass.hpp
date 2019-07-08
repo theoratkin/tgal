@@ -2,15 +2,15 @@
 
 namespace ngal {
 
-class ISwapchain;
+class Swapchain;
 
-class IRenderPass {
+class RenderPass {
 public:
 	struct CreateInfo {
-		ISwapchain* swapchain;
+		Swapchain* swapchain;
 	};
 
-	virtual ~IRenderPass() {}
+	virtual ~RenderPass() {}
 };
 
 }

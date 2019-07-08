@@ -8,7 +8,7 @@
 #include "window.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class Device;

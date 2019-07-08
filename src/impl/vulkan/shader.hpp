@@ -9,10 +9,10 @@
 #include "interface/shader.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class ShaderModule : public IShaderModule {
+class ShaderModule : public ngal::ShaderModule {
 public:
 	ShaderModule(Device* device, const CreateInfo& info);
 	~ShaderModule();
@@ -21,7 +21,7 @@ public:
 
 	VkShaderModule vk_object() const { return m_shader_module; }
 
-	static VkShaderStageFlagBits vk_shader_stage(ShaderStage::Stage stage);
+	static VkShaderStageFlagBits vk_shader_stage(ngal::ShaderStage::Stage stage);
 
 private:
 	void create_module(const std::vector<uint32_t>& spirv);

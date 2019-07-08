@@ -1,12 +1,12 @@
 #include <vulkan/vulkan.hpp>
 #include "interface/framebuffer.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
 class Device;
 
-class Framebuffer : public IFramebuffer {
+class Framebuffer : public ngal::Framebuffer {
 public:
 	Framebuffer(Device* device, const CreateInfo& info);
 	~Framebuffer();

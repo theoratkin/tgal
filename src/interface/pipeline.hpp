@@ -90,10 +90,10 @@ struct Rasterization {
 };
 
 struct PipelineLayout {
-	IDescriptorSetLayout* layout;
+	DescriptorSetLayout* layout;
 };
 
-class IPipeline {
+class Pipeline {
 public:
 	struct CreateInfo {
 		// Shader stages.
@@ -111,12 +111,12 @@ public:
 		// Pipeline layout.
 		PipelineLayout layout;
 		// Render pass.
-		IRenderPass* render_pass;
+		RenderPass* render_pass;
 
 		CreateInfo() {}
 	};
 
-	virtual ~IPipeline() {}
+	virtual ~Pipeline() {}
 };
 
 }

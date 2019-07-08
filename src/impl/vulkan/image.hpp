@@ -6,10 +6,10 @@
 #include "interface/image.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace ngal_impl {
 namespace vulkan {
 
-class Image : public IImage {
+class Image : public ngal::Image {
 public:
 	Image(Device* device, const CreateInfo& info);
 	~Image();
@@ -18,7 +18,7 @@ public:
 		uint32_t width, uint32_t height,
 		VkFormat format,
 		VkImageUsageFlagBits usage,
-		MemoryAccess access,
+		ngal::MemoryAccess access,
 		VkImage* image, VmaAllocation* alloc
 	);
 
@@ -37,7 +37,7 @@ private:
 
 	bool need_staging_buffer(const CreateInfo& info);
 
-	VkImageUsageFlagBits get_vk_usage(ImageUsage usage) const noexcept;
+	VkImageUsageFlagBits get_vk_usage(ngal::ImageUsage usage) const noexcept;
 
 private:
 	Device* p_device;

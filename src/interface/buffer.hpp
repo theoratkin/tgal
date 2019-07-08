@@ -16,7 +16,7 @@ enum class BufferUsage {
 }; DEFINE_ENUM_FLAG_OPERATORS(BufferUsage)
 
 // Manages a buffer or multiple identical buffers.
-class IBuffer {
+class Buffer {
 public:
 	struct CreateInfo {
 		BufferUsage usage;
@@ -26,7 +26,7 @@ public:
 		uint32_t count = 1;
 	};
 
-	virtual ~IBuffer() {}
+	virtual ~Buffer() {}
 
 	virtual void map(void** memory) = 0;
 	virtual void map(uint32_t index, void** memory) = 0;

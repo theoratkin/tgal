@@ -44,7 +44,7 @@ public:
 
 	void initialize()
 	{
-		IInstance::CreateInfo create_info;
+		Instance::CreateInfo create_info;
 
 		// App info.
 		create_info.application_name    = "NGal Test";
@@ -60,7 +60,7 @@ public:
 		create_info.window.y      = SDL_WINDOWPOS_CENTERED;
 
 		// Instance.
-		instance = new ngal::vulkan::Instance();
+		instance = new ngal_impl::vulkan::Instance();
 		instance->initialize(create_info);
 
 		// Physical device.
@@ -72,12 +72,12 @@ public:
 	void create_swapchain()
 	{
 		// Swapchain.
-		ISwapchain::CreateInfo swapchain_info;
+		Swapchain::CreateInfo swapchain_info;
 		swapchain_info.window = instance->window();
 		swapchain = device->create_swapchain(swapchain_info);
 
 		// Render pass.
-		IRenderPass::CreateInfo render_pass_info;
+		RenderPass::CreateInfo render_pass_info;
 		render_pass_info.swapchain = swapchain;
 		render_pass = device->create_render_pass(render_pass_info);
 		
@@ -101,7 +101,7 @@ public:
 
 	void create_descriptor_set_layout()
 	{
-		IDescriptorSetLayout::CreateInfo info;
+		DescriptorSetLayout::CreateInfo info;
 
 		info.descriptors = {
 			// MVP matrices.
@@ -115,14 +115,14 @@ public:
 
 	void create_pipeline()
 	{
-		IPipeline::CreateInfo pipeline_info;
+		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
-		IShaderModule::CreateInfo shader_info;
+		ShaderModule::CreateInfo shader_info;
 		shader_info.src_lang = SourceLang::GLSL;
-		IShaderModule* vert_shader = device->create_shader_module(shader_info);
+		ShaderModule* vert_shader = device->create_shader_module(shader_info);
 		vert_shader->load("shader/shader.vert");
-		IShaderModule* frag_shader = device->create_shader_module(shader_info);
+		ShaderModule* frag_shader = device->create_shader_module(shader_info);
 		frag_shader->load("shader/shader.frag");
 
 		pipeline_info.stages = {
@@ -175,7 +175,7 @@ public:
 
 	void create_index_buffer()
 	{
-		IBuffer::CreateInfo buffer_info;
+		Buffer::CreateInfo buffer_info;
 		buffer_info.usage = BufferUsage::IndexBuffer;
 		buffer_info.access = MemoryAccess::GpuOnly;
 		buffer_info.size = sizeof(indices[0]) * indices.size();
@@ -186,7 +186,7 @@ public:
 
 	void create_vertex_buffer()
 	{
-		IBuffer::CreateInfo buffer_info;
+		Buffer::CreateInfo buffer_info;
 		buffer_info.usage = BufferUsage::VertexBuffer;
 		buffer_info.access = MemoryAccess::GpuOnly;
 		buffer_info.size = sizeof(vertices[0]) * vertices.size();
@@ -198,7 +198,7 @@ public:
 
 	void create_uniform_buffer()
 	{
-		IBuffer::CreateInfo buffer_info;
+		Buffer::CreateInfo buffer_info;
 		buffer_info.size = sizeof(UniformBufferObject);
 		buffer_info.usage = BufferUsage::UniformBuffer;
 		buffer_info.access = MemoryAccess::CpuOnly;
@@ -216,7 +216,7 @@ public:
 		}
 
 		// Creating texture.
-		IImage::CreateInfo info;
+		Image::CreateInfo info;
 		info.width = surface->w;
 		info.height = surface->h;
 		info.format = Format::RGBA8UN;
@@ -232,7 +232,7 @@ public:
 
 	void create_descriptor_set()
 	{
-		IDescriptorPool::CreateInfo pool_info;
+		DescriptorPool::CreateInfo pool_info;
 		pool_info.layout = descriptor_set_layout;
 		pool_info.count = swapchain->images_count();
 		descriptor_pool = device->create_descriptor_pool(pool_info);
@@ -245,7 +245,7 @@ public:
 		DescriptorImageInfo image_info;
 		image_info.image = texture;
 
-		IDescriptorSet::CreateInfo set_info;
+		DescriptorSet::CreateInfo set_info;
 		set_info.writes.push_back(DescriptorWrite(buffer_info));
 		set_info.writes.push_back(DescriptorWrite(image_info));
 
@@ -255,7 +255,7 @@ public:
 
 	void record_commands()
 	{
-		ICommandBuffer::CreateInfo command_buffer_info;
+		CommandBuffer::CreateInfo command_buffer_info;
 		command_buffer_info.count = swapchain->images_count();
 
 		// Create commands buffer.
@@ -412,22 +412,22 @@ private:
 
 	const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
 
-	IInstance* instance;
-	IPhysicalDevice* physical_dev;
-	IDevice* device;
-	ISwapchain* swapchain;
-	IRenderPass* render_pass;
-	IDescriptorSetLayout* descriptor_set_layout;
-	IPipeline* pipeline;
-	ICommandBuffer* commands;
+	Instance* instance;
+	PhysicalDevice* physical_dev;
+	Device* device;
+	Swapchain* swapchain;
+	RenderPass* render_pass;
+	DescriptorSetLayout* descriptor_set_layout;
+	Pipeline* pipeline;
+	CommandBuffer* commands;
 
-	IBuffer* index_buffer;
-	IBuffer* vertex_buffer;
-	IDescriptorPool* descriptor_pool;
-	IDescriptorSet* descriptor_set;
-	IBuffer* uniform_buffer;
+	Buffer* index_buffer;
+	Buffer* vertex_buffer;
+	DescriptorPool* descriptor_pool;
+	DescriptorSet* descriptor_set;
+	Buffer* uniform_buffer;
 
-	IImage* texture;
+	Image* texture;
 };
 
 /* Main */
