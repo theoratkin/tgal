@@ -14,8 +14,10 @@ class DriverSelector {
 public:
 	DriverSelector(DriverType type);
 
-	Window* create_window(const Window::CreateInfo& info);
-	Instance* create_instance(const Instance::CreateInfo& info);
+	void set_driver(DriverType type);
+
+	Window* create_window(const Window::CreateInfo& info) const;
+	Instance* create_instance(const Instance::CreateInfo& info) const;
 
 private:
 	DriverType m_type;

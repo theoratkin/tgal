@@ -13,7 +13,13 @@ DriverSelector::DriverSelector(DriverType type)
 {
 }
 
-Window* DriverSelector::create_window(const Window::CreateInfo& info)
+void DriverSelector::set_driver(DriverType type)
+{
+	m_type = type;
+}
+
+Window* DriverSelector::create_window(
+	const Window::CreateInfo& info) const
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
@@ -26,7 +32,8 @@ Window* DriverSelector::create_window(const Window::CreateInfo& info)
 	throw std::runtime_error("Unknow backend selected.");
 }
 
-Instance* DriverSelector::create_instance(const Instance::CreateInfo& info)
+Instance* DriverSelector::create_instance(
+	const Instance::CreateInfo& info) const
 {
 	Instance* instance;
 	switch (m_type) {
