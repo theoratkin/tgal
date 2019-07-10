@@ -10,6 +10,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "driver_selector.hpp"
+
 #include "interface/instance.hpp"
 #include "interface/physical_device.hpp"
 #include "interface/device.hpp"
@@ -20,8 +22,6 @@
 #include "interface/descriptor_set_layout.hpp"
 #include "interface/descriptor_pool.hpp"
 #include "interface/descriptor_set.hpp"
-
-#include "impl/vulkan/instance.hpp"
 
 using namespace ngal;
 
@@ -44,24 +44,32 @@ public:
 
 	void initialize()
 	{
-		Instance::CreateInfo create_info;
+		// Selector.
+		selector = new DriverSelector(DriverType::Vulkan);
 
-		// App info.
-		create_info.application_name    = "NGal Test";
-		create_info.application_version = Version(0, 1, 0);
-		create_info.engine_name         = "NGal Test Engine";
-		create_info.engine_version      = Version(0, 1, 0);
+		// Window.
+		Window::CreateInfo window_info;
+		{
+			window_info.title  = "NGal Test";
+			window_info.width  = 1024;
+			window_info.height = 768;
+			window_info.x      = SDL_WINDOWPOS_CENTERED;
+			window_info.y      = SDL_WINDOWPOS_CENTERED;
 
-		// Window info.
-		create_info.window.title  = "NGal Test";
-		create_info.window.width  = 1024;
-		create_info.window.height = 768;
-		create_info.window.x      = SDL_WINDOWPOS_CENTERED;
-		create_info.window.y      = SDL_WINDOWPOS_CENTERED;
+			window = selector->create_window(window_info);
+		}
 
 		// Instance.
-		instance = new ngal_impl::vulkan::Instance();
-		instance->initialize(create_info);
+		Instance::CreateInfo instance_info;
+		{
+			instance_info.application_name    = "NGal Test";
+			instance_info.application_version = Version(0, 1, 0);
+			instance_info.engine_name         = "NGal Test Engine";
+			instance_info.engine_version      = Version(0, 1, 0);
+			instance_info.window              = window;
+
+			instance = selector->create_instance(instance_info);
+		}
 
 		// Physical device.
 		physical_dev = instance->pick_physical_device();
@@ -415,6 +423,9 @@ private:
 
 	const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
 
+	DriverSelector* selector;
+
+	Window* window;
 	Instance* instance;
 	PhysicalDevice* physical_dev;
 	Device* device;

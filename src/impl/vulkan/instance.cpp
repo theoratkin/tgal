@@ -30,7 +30,7 @@ Instance::~Instance()
 bool Instance::initialize(const CreateInfo& info)
 {
 	// Creating window.
-	p_window = new Window(info.window);
+	p_window = static_cast<Window*>(info.window);
 	// Creating instance.
 	create_instance(info);
 	// Creating debug messenger.

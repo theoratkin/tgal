@@ -16,8 +16,8 @@ public:
 		const char* engine_name;
 		Version     engine_version;
 
-		// Window info.
-		Window::CreateInfo window;
+		// Window.
+		Window* window;
 	};
 
 	virtual ~Instance() {}
