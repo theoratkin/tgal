@@ -26,6 +26,7 @@ private:
 
 private:
 	VkInstance m_instance;
+	uint32_t m_flags;
 };
 
 }}

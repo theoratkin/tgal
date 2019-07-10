@@ -7,6 +7,7 @@ namespace ngal_impl {
 namespace vulkan {
 
 Window::Window(const CreateInfo& info)
+	: m_flags(info.flags)
 {
 	window = initialize_sdl(info);
 }
@@ -47,7 +48,7 @@ SDL_Window* Window::initialize_sdl(const CreateInfo& info)
 		info.title,
 		info.x, info.y,
 		info.width, info.height,
-		SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE
+		SDL_WINDOW_VULKAN | m_flags
 	);
 	if (!window) {
 		throw std::runtime_error(

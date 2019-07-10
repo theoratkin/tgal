@@ -55,6 +55,7 @@ public:
 			window_info.height = 768;
 			window_info.x      = SDL_WINDOWPOS_CENTERED;
 			window_info.y      = SDL_WINDOWPOS_CENTERED;
+			window_info.flags  = SDL_WINDOW_RESIZABLE;
 
 			window = selector->create_window(window_info);
 		}
