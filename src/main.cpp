@@ -118,12 +118,15 @@ public:
 		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
+		ShaderModule *vert_shader, *frag_shader;
 		ShaderModule::CreateInfo shader_info;
-		shader_info.src_lang = SourceLang::GLSL;
-		ShaderModule* vert_shader = device->create_shader_module(shader_info);
-		vert_shader->load("shader/shader.vert");
-		ShaderModule* frag_shader = device->create_shader_module(shader_info);
-		frag_shader->load("shader/shader.frag");
+		{
+			shader_info.src_lang = SourceLang::GLSL;
+			vert_shader = device->create_shader_module(shader_info);
+			frag_shader = device->create_shader_module(shader_info);
+			vert_shader->load("shader/shader.vert");
+			frag_shader->load("shader/shader.frag");
+		}
 
 		pipeline_info.stages = {
 			ShaderStage(vert_shader, ShaderStage::Vert, "main"),
