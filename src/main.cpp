@@ -82,13 +82,17 @@ public:
 	{
 		// Swapchain.
 		Swapchain::CreateInfo swapchain_info;
-		swapchain_info.window = instance->window();
-		swapchain = device->create_swapchain(swapchain_info);
+		{
+			swapchain_info.window = instance->window();
+			swapchain = device->create_swapchain(swapchain_info);
+		}
 
 		// Render pass.
 		RenderPass::CreateInfo render_pass_info;
-		render_pass_info.swapchain = swapchain;
-		render_pass = device->create_render_pass(render_pass_info);
+		{
+			render_pass_info.swapchain = swapchain;
+			render_pass = device->create_render_pass(render_pass_info);
+		}
 		
 		// Create framebuffers.
 		swapchain->create_framebuffers(render_pass);
@@ -144,29 +148,37 @@ public:
 
 		// Vertex input.
 		VertexInput vertex;
-		// Binding descripton.
-		vertex.bindings = {{0, sizeof(Vertex), VertexInput::Rate::Vertex}};
-		// Attributes.
-		vertex.attributes = {
-			// Position.
-			{0, 0, Format::RG32SF, offsetof(Vertex, pos)},
-			// Color.
-			{0, 1, Format::RGB32SF, offsetof(Vertex, color)},
-			// Texture coordinates.
-			{0, 2, Format::RG32SF, offsetof(Vertex, tex_coord)}
-		};
-		pipeline_info.vertex_input = vertex;
+		{
+			// Binding descripton.
+			vertex.bindings = {
+				{0, sizeof(Vertex), VertexInput::Rate::Vertex}
+			};
+			// Attributes.
+			vertex.attributes = {
+				// Position.
+				{0, 0, Format::RG32SF, offsetof(Vertex, pos)},
+				// Color.
+				{0, 1, Format::RGB32SF, offsetof(Vertex, color)},
+				// Texture coordinates.
+				{0, 2, Format::RG32SF, offsetof(Vertex, tex_coord)}
+			};
+			pipeline_info.vertex_input = vertex;
+		}
 
 		// Input assembly.
 		InputAssembly input_assembly;
-		input_assembly.topology = PrimitiveTopology::TriangleList;
-		input_assembly.primitive_restart = false;
-		pipeline_info.input_assembly = input_assembly;
+		{
+			input_assembly.topology = PrimitiveTopology::TriangleList;
+			input_assembly.primitive_restart = false;
+			pipeline_info.input_assembly = input_assembly;
+		}
 
 		// Rasterization.
 		Rasterization rasterization;
-		rasterization.polygon_mode = Rasterization::PolygonMode::Fill;
-		rasterization.cull_mode = Rasterization::CullMode::None;
+		{
+			rasterization.polygon_mode = Rasterization::PolygonMode::Fill;
+			rasterization.cull_mode = Rasterization::CullMode::None;
+		}
 
 		pipeline_info.rasterization = rasterization;
 
@@ -188,35 +200,41 @@ public:
 	void create_index_buffer()
 	{
 		Buffer::CreateInfo buffer_info;
-		buffer_info.usage = BufferUsage::IndexBuffer;
-		buffer_info.access = MemoryAccess::GpuOnly;
-		buffer_info.size = sizeof(indices[0]) * indices.size();
-		buffer_info.data = indices.data();
+		{
+			buffer_info.usage = BufferUsage::IndexBuffer;
+			buffer_info.access = MemoryAccess::GpuOnly;
+			buffer_info.size = sizeof(indices[0]) * indices.size();
+			buffer_info.data = indices.data();
 
-		index_buffer = device->create_buffer(buffer_info);
+			index_buffer = device->create_buffer(buffer_info);
+		}
 	}
 
 	void create_vertex_buffer()
 	{
 		Buffer::CreateInfo buffer_info;
-		buffer_info.usage = BufferUsage::VertexBuffer;
-		buffer_info.access = MemoryAccess::GpuOnly;
-		buffer_info.size = sizeof(vertices[0]) * vertices.size();
-		buffer_info.data = vertices.data();
+		{
+			buffer_info.usage = BufferUsage::VertexBuffer;
+			buffer_info.access = MemoryAccess::GpuOnly;
+			buffer_info.size = sizeof(vertices[0]) * vertices.size();
+			buffer_info.data = vertices.data();
 
-		vertex_buffer = device->create_buffer(buffer_info);
+			vertex_buffer = device->create_buffer(buffer_info);
+		}
 	}
 
 
 	void create_uniform_buffer()
 	{
 		Buffer::CreateInfo buffer_info;
-		buffer_info.size = sizeof(UniformBufferObject);
-		buffer_info.usage = BufferUsage::UniformBuffer;
-		buffer_info.access = MemoryAccess::CpuOnly;
-		buffer_info.count = swapchain->images_count();
+		{
+			buffer_info.size = sizeof(UniformBufferObject);
+			buffer_info.usage = BufferUsage::UniformBuffer;
+			buffer_info.access = MemoryAccess::CpuOnly;
+			buffer_info.count = swapchain->images_count();
 
-		uniform_buffer = device->create_buffer(buffer_info);
+			uniform_buffer = device->create_buffer(buffer_info);
+		}
 	}
 
 	void load_texture(const std::string& path)
@@ -227,16 +245,18 @@ public:
 			throw std::runtime_error(std::string("Couldn't load texture: ") + IMG_GetError());
 		}
 
-		// Creating texture.
+		// Creating the texture.
 		Image::CreateInfo info;
-		info.width = surface->w;
-		info.height = surface->h;
-		info.format = Format::RGBA8UN;
-		info.data = surface->pixels;
-		info.usage = ImageUsage::Sampled;
-		info.access = MemoryAccess::GpuOnly;
+		{
+			info.width = surface->w;
+			info.height = surface->h;
+			info.format = Format::RGBA8UN;
+			info.data = surface->pixels;
+			info.usage = ImageUsage::Sampled;
+			info.access = MemoryAccess::GpuOnly;
 
-		texture = device->create_image(info);
+			texture = device->create_image(info);
+		}
 
 		// Surface is no longer needed.
 		SDL_FreeSurface(surface);
@@ -245,9 +265,11 @@ public:
 	void create_descriptor_set()
 	{
 		DescriptorPool::CreateInfo pool_info;
-		pool_info.layout = descriptor_set_layout;
-		pool_info.count = swapchain->images_count();
-		descriptor_pool = device->create_descriptor_pool(pool_info);
+		{
+			pool_info.layout = descriptor_set_layout;
+			pool_info.count = swapchain->images_count();
+			descriptor_pool = device->create_descriptor_pool(pool_info);
+		}
 
 		// Buffer info.
 		auto buffer_info = DescriptorBufferInfo(
@@ -276,13 +298,15 @@ public:
 		// Begin commands.
 		commands->begin();
 
-		// Render pass info.
+		// Render pass.
 		RenderPassInfo render_pass_info;
-		render_pass_info.render_pass = render_pass;
-		render_pass_info.swapchain = swapchain;
-		render_pass_info.clear_color = Color();
-		// Begin render pass.
-		commands->begin_render_pass(render_pass_info);
+		{
+			render_pass_info.render_pass = render_pass;
+			render_pass_info.swapchain = swapchain;
+			render_pass_info.clear_color = Color();
+			// Begin render pass.
+			commands->begin_render_pass(render_pass_info);
+		}
 
 		// Bind graphics pipeline.
 		commands->bind_pipeline(pipeline);
