@@ -115,7 +115,6 @@ public:
 	void create_descriptor_set_layout()
 	{
 		DescriptorSetLayout::CreateInfo info;
-
 		info.descriptors = {
 			// MVP matrices.
 			{0, 1, DescriptorType::UniformBuffer, ShaderStage::Vert},
@@ -131,10 +130,13 @@ public:
 		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
-		ShaderModule *vert_shader, *frag_shader;
 		ShaderModule::CreateInfo shader_info;
 		{
 			shader_info.src_lang = SourceLang::GLSL;
+		}
+
+		ShaderModule *vert_shader, *frag_shader;
+		{
 			vert_shader = device->create_shader_module(shader_info);
 			frag_shader = device->create_shader_module(shader_info);
 			vert_shader->load("shader/shader.vert");
@@ -205,9 +207,8 @@ public:
 			buffer_info.access = MemoryAccess::GpuOnly;
 			buffer_info.size = sizeof(indices[0]) * indices.size();
 			buffer_info.data = indices.data();
-
-			index_buffer = device->create_buffer(buffer_info);
 		}
+		index_buffer = device->create_buffer(buffer_info);
 	}
 
 	void create_vertex_buffer()
@@ -218,9 +219,8 @@ public:
 			buffer_info.access = MemoryAccess::GpuOnly;
 			buffer_info.size = sizeof(vertices[0]) * vertices.size();
 			buffer_info.data = vertices.data();
-
-			vertex_buffer = device->create_buffer(buffer_info);
 		}
+		vertex_buffer = device->create_buffer(buffer_info);
 	}
 
 
@@ -232,9 +232,8 @@ public:
 			buffer_info.usage = BufferUsage::UniformBuffer;
 			buffer_info.access = MemoryAccess::CpuOnly;
 			buffer_info.count = swapchain->images_count();
-
-			uniform_buffer = device->create_buffer(buffer_info);
 		}
+		uniform_buffer = device->create_buffer(buffer_info);
 	}
 
 	void load_texture(const std::string& path)
@@ -242,7 +241,8 @@ public:
 		// Loading image.
 		SDL_Surface* surface = IMG_Load(path.c_str());
 		if (!surface) {
-			throw std::runtime_error(std::string("Couldn't load texture: ") + IMG_GetError());
+			throw std::runtime_error(
+				std::string("Couldn't load the texture: ") + IMG_GetError());
 		}
 
 		// Creating the texture.

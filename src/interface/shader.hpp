@@ -5,7 +5,7 @@
 namespace ngal {
 
 enum class SourceLang {
-	GLSL, HLSL
+	GLSL, HLSL, SPIRV
 };
 
 
