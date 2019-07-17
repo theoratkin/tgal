@@ -431,7 +431,10 @@ public:
 		delete index_buffer;
 		delete vertex_buffer;
 		delete device;
+		delete physical_dev;
 		delete instance;
+		delete window;
+		delete selector;
 	}
 
 	/* Fields */

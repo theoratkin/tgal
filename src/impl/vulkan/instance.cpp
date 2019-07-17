@@ -21,10 +21,9 @@ Instance::Instance()
 Instance::~Instance()
 {
 	delete p_debug_messenger;
+	delete m_physical_device_selector;
 	p_window->destroy_surface();
 	vkDestroyInstance(m_instance, nullptr);
-	delete p_window;
-	SDL_Quit();
 }
 
 bool Instance::initialize(const CreateInfo& info)

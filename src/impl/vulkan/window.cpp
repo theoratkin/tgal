@@ -15,6 +15,7 @@ Window::Window(const CreateInfo& info)
 Window::~Window()
 {
 	SDL_DestroyWindow(window);
+	SDL_Quit();
 }
 
 void Window::create_surface(const VkInstance& instance)
