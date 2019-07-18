@@ -1,5 +1,6 @@
 #include <stdexcept>
 
+#include "device.hpp"
 #include "image.hpp"
 #include "buffer.hpp"
 #include "command_buffer.hpp"
@@ -9,8 +10,10 @@ namespace ngal_impl {
 namespace vulkan {
 
 Image::Image(Device* device, const CreateInfo& info)
-	: p_device(device),
+	:
+	p_device(device),
 	m_vk_device(device->vk_object()),
+	m_usage(info.usage),
 	m_allocator(device->allocator()),
 	m_format(utils::get_vk_format(info.format))
 {

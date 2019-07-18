@@ -4,14 +4,16 @@
 #include "types.hpp"
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
+#include "framebuffer.hpp"
 
 namespace ngal {
 
 class Swapchain;
 
 struct RenderPassInfo {
-	ngal::RenderPass* render_pass;
-	ngal::Swapchain* swapchain;
+	const ngal::RenderPass* render_pass;
+	const Framebuffer* framebuffer;
+	Extent extent;
 	Color clear_color;
 };
 

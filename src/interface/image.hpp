@@ -28,6 +28,8 @@ public:
 	};
 
 	virtual ~Image() {}
+
+	virtual ImageUsage usage() const = 0;
 };
 
 }

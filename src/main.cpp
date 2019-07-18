@@ -23,6 +23,7 @@
 #include "interface/physical_device.hpp"
 #include "interface/device.hpp"
 #include "interface/swapchain.hpp"
+#include "interface/framebuffer.hpp"
 #include "interface/pipeline.hpp"
 #include "interface/command_buffer.hpp"
 
@@ -103,25 +104,33 @@ public:
 
 	void create_swapchain()
 	{
-		// Swapchain.
-		Swapchain::CreateInfo swapchain_info;
+		Swapchain::CreateInfo info;
 		{
-			swapchain_info.window = instance->window();
-			swapchain = device->create_swapchain(swapchain_info);
-		}
-
-		// Render pass.
-		RenderPass::CreateInfo render_pass_info;
-		{
-			render_pass_info.swapchain = swapchain;
-			render_pass = device->create_render_pass(render_pass_info);
+			info.window = instance->window();
+			swapchain = device->create_swapchain(info);
 		}
 	}
 
-	void create_framebuffers()
+	void create_render_pass()
+	{
+		RenderPass::CreateInfo info;
+		{
+			info.attachments = { swapchain->image(), depth_image };
+			render_pass = device->create_render_pass(info);
+		}
+	}
+
+	void create_framebuffer()
 	{
 		// Create framebuffers.
-		swapchain->create_framebuffers(render_pass, depth_image);
+		Framebuffer::CreateInfo info;
+		{
+			info.render_pass = render_pass;
+			info.width = swapchain->extent().w;
+			info.height = swapchain->extent().h;
+			info.count = swapchain->images_count();
+		}
+		framebuffer = device->create_framebuffer(info);
 	}
 
 	void recreate_swapchain()
@@ -132,8 +141,9 @@ public:
 		cleanup_swapchain();
 
 		create_swapchain();
+		create_render_pass();
 		create_depth_image();
-		create_framebuffers();
+		create_framebuffer();
 		create_uniform_buffer();
 		create_descriptor_set();
 		record_commands();
@@ -383,7 +393,8 @@ public:
 		RenderPassInfo render_pass_info;
 		{
 			render_pass_info.render_pass = render_pass;
-			render_pass_info.swapchain = swapchain;
+			render_pass_info.framebuffer = framebuffer;
+			render_pass_info.extent = swapchain->extent();
 			render_pass_info.clear_color = Color();
 			// Begin render pass.
 			commands->begin_render_pass(render_pass_info);
@@ -489,8 +500,7 @@ public:
 
 	void cleanup_swapchain()
 	{
-		swapchain->destroy_framebuffers();
-
+		delete framebuffer;
 		delete depth_image;
 		delete commands;
 		delete render_pass;
@@ -535,6 +545,7 @@ private:
 	Device* device;
 	Swapchain* swapchain;
 	RenderPass* render_pass;
+	Framebuffer* framebuffer;
 	DescriptorSetLayout* descriptor_set_layout;
 	Pipeline* pipeline;
 	CommandBuffer* commands;
@@ -559,7 +570,8 @@ int main()
 		app.initialize();
 		app.create_swapchain();
 		app.create_depth_image();
-		app.create_framebuffers();
+		app.create_render_pass();
+		app.create_framebuffer();
 		app.create_descriptor_set_layout();
 		app.create_pipeline();
 		app.load_model("./model/chalet.obj");

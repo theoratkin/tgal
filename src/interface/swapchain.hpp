@@ -3,6 +3,7 @@
 #include "types.hpp"
 #include "window.hpp"
 #include "image.hpp"
+#include "format.hpp"
 
 namespace ngal {
 
@@ -17,11 +18,9 @@ public:
 
 	virtual ~Swapchain() {}
 
+	virtual const Image* image() const = 0;
 	virtual Extent extent() const = 0;
 	virtual uint32_t images_count() const = 0;
-
-	virtual void create_framebuffers(RenderPass* render_pass, Image* depth_image) = 0;
-	virtual void destroy_framebuffers() = 0;
 
 	virtual bool acquire_next_image() = 0;
 	virtual void draw(CommandBuffer* commands) = 0;

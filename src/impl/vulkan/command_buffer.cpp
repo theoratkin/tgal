@@ -7,6 +7,7 @@
 #include "render_pass.hpp"
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
+#include "framebuffer.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -81,15 +82,15 @@ void CommandBuffer::end()
 
 void CommandBuffer::begin_render_pass(const ngal::RenderPassInfo& info)
 {
-	auto swapchain = static_cast<Swapchain*>(info.swapchain);
 	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
 		VkRenderPassBeginInfo render_pass_info = {};
 		render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
 		render_pass_info.renderPass
-			= static_cast<RenderPass*>(info.render_pass)->vk_object();
-		render_pass_info.framebuffer = swapchain->framebuffer(i);
+			= static_cast<const RenderPass*>(info.render_pass)->vk_object();
+		render_pass_info.framebuffer
+			= static_cast<const Framebuffer*>(info.framebuffer)->vk_object(i);
 		render_pass_info.renderArea.offset = {0, 0};
-		render_pass_info.renderArea.extent = swapchain->vk_extent();
+		render_pass_info.renderArea.extent = { info.extent.w, info.extent.h };
 		std::array<VkClearValue, 2> clear_values = {};
 		clear_values[0].color = {
 			info.clear_color.r,

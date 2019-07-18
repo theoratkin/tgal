@@ -21,13 +21,15 @@ Swapchain::Swapchain(
 	m_present_queue(device->present_queue()),
 	m_swapchain(swapchain),
 	m_extent(extent),
-	m_image_format(image_format)
+	m_image(this)
 {
+	m_image.m_vk_format = image_format;
+
 	// Get swap chain images.
 	uint32_t image_count;
 	vkGetSwapchainImagesKHR(m_vk_device, swapchain, &image_count, nullptr);
-	m_images.resize(image_count);
-	vkGetSwapchainImagesKHR(m_vk_device, swapchain, &image_count, m_images.data());
+	m_image.m_images.resize(image_count);
+	vkGetSwapchainImagesKHR(m_vk_device, swapchain, &image_count, m_image.m_images.data());
 
 	// Creating image views.
 	create_image_views();
@@ -38,7 +40,7 @@ Swapchain::Swapchain(
 
 Swapchain::~Swapchain()
 {
-	for (auto image_view : m_image_views) {
+	for (auto image_view : m_image.m_image_views) {
 		vkDestroyImageView(m_vk_device, image_view, nullptr);
 	}
 
@@ -51,50 +53,13 @@ Swapchain::~Swapchain()
 	}
 }
 
-void Swapchain::create_framebuffers(ngal::RenderPass* render_pass, ngal::Image* depth_image)
-{
-	m_framebuffers.resize(m_image_views.size());
-
-	for (size_t i = 0; i < m_image_views.size(); ++i) {
-		std::array<VkImageView, 2> attachments = {
-			m_image_views[i],
-			static_cast<Image*>(depth_image)->image_view()
-		};
-		VkFramebufferCreateInfo framebuffer_info = {};
-		framebuffer_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-		framebuffer_info.renderPass
-			= static_cast<RenderPass*>(render_pass)->vk_object();
-		framebuffer_info.attachmentCount = attachments.size();
-		framebuffer_info.pAttachments = attachments.data();
-		framebuffer_info.width = m_extent.width;
-		framebuffer_info.height = m_extent.height;
-		framebuffer_info.layers = 1;
-
-		int res = vkCreateFramebuffer(
-			p_device->vk_object(),
-			&framebuffer_info,
-			nullptr, &m_framebuffers[i]
-		);
-		if (res != VK_SUCCESS) {
-			throw std::runtime_error("Failed to create framebuffer!");
-		}
-	}
-}
-
-void Swapchain::destroy_framebuffers()
-{
-	for (auto& framebuffer : m_framebuffers) {
-		vkDestroyFramebuffer(m_vk_device, framebuffer, nullptr);
-	}
-}
-
 void Swapchain::create_image_views()
 {
-	m_image_views.resize(m_images.size());
+	m_image.m_image_views.resize(m_image.m_images.size());
 
-	for (size_t i = 0; i < m_images.size(); ++i) {
-		m_image_views[i]
-			= p_device->create_image_view(m_images[i], m_image_format);
+	for (size_t i = 0; i < m_image.m_images.size(); ++i) {
+		m_image.m_image_views[i]
+			= p_device->create_image_view(m_image.m_images[i], m_image.m_vk_format);
 	}
 }
 

@@ -4,15 +4,24 @@
 #include "vk_mem_alloc.h"
 
 #include "interface/image.hpp"
-#include "device.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
 
-class Image : public ngal::Image {
+class Device;
+
+class ImageImpl : public ngal::Image {
+public:
+	virtual VkFormat vk_format() const = 0;
+	virtual VkImageView vk_image_view(size_t i = 0) const = 0;
+};
+
+class Image : public ImageImpl {
 public:
 	Image(Device* device, const CreateInfo& info);
 	~Image();
+
+	virtual ngal::ImageUsage usage() const override { return m_usage; }
 
 	void create_image(
 		uint32_t width, uint32_t height,
@@ -22,7 +31,8 @@ public:
 		VkImage* image, VmaAllocation* alloc
 	);
 
-	VkImageView image_view() const { return m_view; }
+	virtual VkFormat vk_format() const override { return m_format; }
+	virtual VkImageView vk_image_view(size_t i = 0) const override { return m_view; }
 	VkSampler sampler() const { return m_sampler; }
 
 private:
@@ -44,6 +54,7 @@ private:
 private:
 	Device* p_device;
 	VkDevice m_vk_device;
+	ngal::ImageUsage m_usage;
 	VmaAllocator m_allocator;
 	VmaAllocation m_allocation;
 	VkFormat m_format;

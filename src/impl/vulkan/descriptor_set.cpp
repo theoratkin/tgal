@@ -56,7 +56,7 @@ void DescriptorSet::create_writes(
 			auto image = static_cast<Image*>(write.image_info->image);
 
 			image_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-			image_info.imageView = image->image_view();
+			image_info.imageView = image->vk_image_view();
 			image_info.sampler = image->sampler();
 
 			descriptor_writes[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;

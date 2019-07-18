@@ -1,5 +1,6 @@
+#include <iostream>
 #include "render_pass.hpp"
-#include "swapchain.hpp"
+#include "utils.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -7,40 +8,62 @@ namespace vulkan {
 RenderPass::RenderPass(Device* device, CreateInfo info)
 	: p_device(device)
 {
-	VkAttachmentDescription color_attachment = {};
-	color_attachment.format = static_cast<Swapchain*>(info.swapchain)->image_format();
-	color_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	color_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	color_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-	color_attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-	color_attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	color_attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	color_attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-
-	VkAttachmentReference color_attachment_ref = {};
-	color_attachment_ref.attachment = 0;
-	color_attachment_ref.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-
-	VkAttachmentDescription depth_attachment = {};
-	depth_attachment.format = VK_FORMAT_D32_SFLOAT;
-	depth_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	depth_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	depth_attachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	depth_attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-	depth_attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	depth_attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	depth_attachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-
+	// Create attachments.
+	std::vector<VkAttachmentDescription> attachments;
+	std::vector<VkAttachmentReference> color_attachments_ref;
+	bool has_depth_attachment;
 	VkAttachmentReference depth_attachment_ref = {};
-	depth_attachment_ref.attachment = 1;
-	depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-	
+
+	for (size_t i = 0; i < info.attachments.size(); ++i) {
+		auto image = dynamic_cast<const ImageImpl*>(info.attachments[i]);
+		m_attachments.push_back(image);
+
+		bool depth_stencil
+			= image->usage() == ngal::ImageUsage::DepthStencilAttachment;
+
+		VkAttachmentDescription attachment_desc = {};
+		attachment_desc.format = image->vk_format();
+		attachment_desc.samples = VK_SAMPLE_COUNT_1_BIT;
+		attachment_desc.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+
+		attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+		if (depth_stencil)
+			attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+
+		attachment_desc.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		attachment_desc.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		attachment_desc.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+
+		attachment_desc.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+		if (depth_stencil)
+			attachment_desc.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+		attachments.push_back(attachment_desc);
+
+		if (depth_stencil)
+		{
+			depth_attachment_ref.attachment = i;
+			depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+			has_depth_attachment = true;
+		}
+		else
+		{
+			VkAttachmentReference color_attachment_ref = {};
+			color_attachment_ref.attachment = i;
+			color_attachment_ref.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+			color_attachments_ref.push_back(color_attachment_ref);
+		}
+	}
+
+	// Subpass.
 	VkSubpassDescription subpass = {};
 	subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-	subpass.colorAttachmentCount = 1;
-	subpass.pColorAttachments = &color_attachment_ref;
-	subpass.pDepthStencilAttachment = &depth_attachment_ref;
+	subpass.colorAttachmentCount = color_attachments_ref.size();
+	subpass.pColorAttachments = color_attachments_ref.data();
+	if (has_depth_attachment)
+		subpass.pDepthStencilAttachment = &depth_attachment_ref;
 
+	// Dependency.
 	VkSubpassDependency dependency = {};
 	dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
 	dependency.dstSubpass = 0;
@@ -51,7 +74,7 @@ RenderPass::RenderPass(Device* device, CreateInfo info)
 		VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
 		VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 
-	std::array<VkAttachmentDescription, 2> attachments = {color_attachment, depth_attachment};
+	// Render pass.
 	VkRenderPassCreateInfo render_pass_info = {};
 	render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
 	render_pass_info.attachmentCount = attachments.size();
@@ -61,11 +84,16 @@ RenderPass::RenderPass(Device* device, CreateInfo info)
 	render_pass_info.dependencyCount = 1;
 	render_pass_info.pDependencies = &dependency;
 
+	// Creating the render pass.
 	int res = vkCreateRenderPass(
-			device->vk_object(), &render_pass_info, nullptr, &m_render_pass);
+		device->vk_object(),
+		&render_pass_info,
+		nullptr,
+		&m_render_pass
+	);
 
 	if (res != VK_SUCCESS) {
-		throw std::runtime_error("failed to create render pass!");
+		throw std::runtime_error("Failed to create render pass!");
 	}
 }
 

@@ -4,6 +4,7 @@
 #include <vulkan/vulkan.hpp>
 
 #include "interface/swapchain.hpp"
+#include "swapchain_image.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -24,13 +25,12 @@ public:
 
 	/* Interface */
 
+	virtual const ngal::Image* image() const override
+	{ return &m_image; }
 	virtual ngal::Extent extent() const override
 	{ return ngal::Extent(m_extent.width, m_extent.height); }
 	virtual uint32_t images_count() const override
-	{ return m_images.size(); }
-
-	virtual void create_framebuffers(ngal::RenderPass* render_pass, ngal::Image* depth_image) override;
-	virtual void destroy_framebuffers() override;
+	{ return m_image.m_images.size(); }
 
 	// Rendering.
 
@@ -43,8 +43,7 @@ public:
 
 	/* Getters */
 
-	VkFormat image_format() const { return m_image_format; }
-	VkFramebuffer framebuffer(uint32_t i) const { return m_framebuffers[i]; }
+	VkFormat vk_image_format() const { return m_image.m_vk_format; }
 	VkExtent2D vk_extent() const { return m_extent; }
 
 private:
@@ -67,12 +66,8 @@ private:
 
 	VkSwapchainKHR m_swapchain;
 
+	SwapchainImage m_image;
 	VkExtent2D m_extent;
-	VkFormat m_image_format;
-
-	std::vector<VkImage> m_images;
-	std::vector<VkImageView> m_image_views;
-	std::vector<VkFramebuffer> m_framebuffers;
 
 	uint32_t m_current_image_index = 0;
 
