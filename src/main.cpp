@@ -109,8 +109,9 @@ public:
 		device->wait_idle();
 		cleanup_swapchain();
 
-		create_depth_image();
 		create_swapchain();
+		create_depth_image();
+		create_framebuffers();
 		create_uniform_buffer();
 		create_descriptor_set();
 		record_commands();
