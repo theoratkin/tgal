@@ -14,7 +14,7 @@ public:
 	VkFramebuffer vk_object(size_t i = 0) const { return m_framebuffers[i]; }
 
 private:
-	VkFramebuffer create_framebuffers(const CreateInfo& info);
+	void create_framebuffers(const CreateInfo& info);
 
 private:
 	Device* p_device;

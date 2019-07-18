@@ -21,7 +21,7 @@ Framebuffer::~Framebuffer()
 	}
 }
 
-VkFramebuffer Framebuffer::create_framebuffers(const CreateInfo& info)
+void Framebuffer::create_framebuffers(const CreateInfo& info)
 {
 	auto render_pass = static_cast<RenderPass*>(info.render_pass);
 
