@@ -47,6 +47,9 @@ private:
 
 	VkPipelineLayout create_pipeline_layout(const CreateInfo& info);
 
+	VkPipelineDepthStencilStateCreateInfo create_depth_stencil_state(
+		const CreateInfo& info);
+
 private:
 
 	void create_pipeline(const CreateInfo& info);

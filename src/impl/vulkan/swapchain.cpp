@@ -4,6 +4,7 @@
 #include "device.hpp"
 #include "render_pass.hpp"
 #include "command_buffer.hpp"
+#include "image.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -50,18 +51,21 @@ Swapchain::~Swapchain()
 	}
 }
 
-void Swapchain::create_framebuffers(ngal::RenderPass* render_pass)
+void Swapchain::create_framebuffers(ngal::RenderPass* render_pass, ngal::Image* depth_image)
 {
 	m_framebuffers.resize(m_image_views.size());
 
 	for (size_t i = 0; i < m_image_views.size(); ++i) {
-		VkImageView attachments[] = { m_image_views[i] };
+		std::array<VkImageView, 2> attachments = {
+			m_image_views[i],
+			static_cast<Image*>(depth_image)->image_view()
+		};
 		VkFramebufferCreateInfo framebuffer_info = {};
 		framebuffer_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
 		framebuffer_info.renderPass
 			= static_cast<RenderPass*>(render_pass)->vk_object();
-		framebuffer_info.attachmentCount = 1;
-		framebuffer_info.pAttachments = attachments;
+		framebuffer_info.attachmentCount = attachments.size();
+		framebuffer_info.pAttachments = attachments.data();
 		framebuffer_info.width = m_extent.width;
 		framebuffer_info.height = m_extent.height;
 		framebuffer_info.layers = 1;

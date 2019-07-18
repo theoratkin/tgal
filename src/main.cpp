@@ -7,6 +7,7 @@
 #include <SDL2/SDL_image.h>
 
 #define GLM_FORCE_RADIANS
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -26,7 +27,7 @@
 using namespace ngal;
 
 struct Vertex {
-	glm::vec2 pos;
+	glm::vec3 pos;
 	glm::vec3 color;
 	glm::vec2 tex_coord;
 };
@@ -93,9 +94,12 @@ public:
 			render_pass_info.swapchain = swapchain;
 			render_pass = device->create_render_pass(render_pass_info);
 		}
-		
+	}
+
+	void create_framebuffers()
+	{
 		// Create framebuffers.
-		swapchain->create_framebuffers(render_pass);
+		swapchain->create_framebuffers(render_pass, depth_image);
 	}
 
 	void recreate_swapchain()
@@ -105,6 +109,7 @@ public:
 		device->wait_idle();
 		cleanup_swapchain();
 
+		create_depth_image();
 		create_swapchain();
 		create_uniform_buffer();
 		create_descriptor_set();
@@ -158,7 +163,7 @@ public:
 			// Attributes.
 			vertex.attributes = {
 				// Position.
-				{0, 0, Format::RG32SF, offsetof(Vertex, pos)},
+				{0, 0, Format::RGB32SF, offsetof(Vertex, pos)},
 				// Color.
 				{0, 1, Format::RGB32SF, offsetof(Vertex, color)},
 				// Texture coordinates.
@@ -254,12 +259,24 @@ public:
 			info.data = surface->pixels;
 			info.usage = ImageUsage::Sampled;
 			info.access = MemoryAccess::GpuOnly;
-
-			texture = device->create_image(info);
 		}
+		texture = device->create_image(info);
 
 		// Surface is no longer needed.
 		SDL_FreeSurface(surface);
+	}
+
+	void create_depth_image()
+	{
+		Image::CreateInfo info;
+		{
+			info.width = swapchain->extent().w;
+			info.height = swapchain->extent().h;
+			info.format = Format::D32SF;
+			info.usage = ImageUsage::DepthStencilAttachment;
+			info.access = MemoryAccess::GpuOnly;
+		}
+		depth_image = device->create_image(info);
 	}
 
 	void create_descriptor_set()
@@ -410,6 +427,7 @@ public:
 	{
 		swapchain->destroy_framebuffers();
 
+		delete depth_image;
 		delete commands;
 		delete render_pass;
 		delete swapchain;
@@ -443,13 +461,21 @@ private:
 	bool exit_requested = false;
 
 	const std::vector<Vertex> vertices = {
-		{{-0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-		{{ 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
-		{{ 0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
-		{{-0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}}
+		{{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
+		{{ 0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
+		{{-0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
+
+		{{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
+		{{ 0.5f, -0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f, -0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
+		{{-0.5f,  0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}
 	};
 
-	const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
+	const std::vector<uint16_t> indices = {
+		0, 1, 2, 2, 3, 0,
+		4, 5, 6, 6, 7, 4
+	};
 
 	DriverSelector* selector;
 
@@ -470,6 +496,7 @@ private:
 	Buffer* uniform_buffer;
 
 	Image* texture;
+	Image* depth_image;
 };
 
 /* Main */
@@ -481,6 +508,8 @@ int main()
 	try {
 		app.initialize();
 		app.create_swapchain();
+		app.create_depth_image();
+		app.create_framebuffers();
 		app.create_descriptor_set_layout();
 		app.create_pipeline();
 		app.create_index_buffer();

@@ -37,6 +37,8 @@ private:
 
 	bool need_staging_buffer(const CreateInfo& info);
 
+	bool has_stencil_component(VkFormat format);
+
 	VkImageUsageFlagBits get_vk_usage(ngal::ImageUsage usage) const noexcept;
 
 private:

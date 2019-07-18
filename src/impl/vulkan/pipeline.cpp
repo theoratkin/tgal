@@ -82,7 +82,8 @@ void Pipeline::create_pipeline(const CreateInfo& info)
 	pipeline_info.subpass = 0;
 
 	// Depth stencil.
-	pipeline_info.pDepthStencilState = nullptr;
+	auto depth_stencil = create_depth_stencil_state(info);
+	pipeline_info.pDepthStencilState = &depth_stencil;
 
 	// Dynamic state.
 	VkDynamicState dynamic_states[] = {
@@ -384,6 +385,24 @@ VkPipelineLayout Pipeline::create_pipeline_layout(const CreateInfo& info)
 	}
 
 	return layout;
+}
+
+VkPipelineDepthStencilStateCreateInfo Pipeline::create_depth_stencil_state(
+	const CreateInfo& info)
+{
+	VkPipelineDepthStencilStateCreateInfo depth_stencil = {};
+	depth_stencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+	depth_stencil.depthTestEnable = VK_TRUE;
+	depth_stencil.depthWriteEnable = VK_TRUE;
+	depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS;
+	depth_stencil.depthBoundsTestEnable = VK_FALSE;
+	depth_stencil.minDepthBounds = 0.0f; // Optional
+	depth_stencil.maxDepthBounds = 1.0f; // Optional
+	depth_stencil.stencilTestEnable = VK_FALSE;
+	depth_stencil.front = {}; // Optional
+	depth_stencil.back = {}; // Optional
+
+	return depth_stencil;
 }
 
 

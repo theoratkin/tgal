@@ -29,7 +29,7 @@ public:
 	virtual uint32_t images_count() const override
 	{ return m_images.size(); }
 
-	virtual void create_framebuffers(ngal::RenderPass* render_pass) override;
+	virtual void create_framebuffers(ngal::RenderPass* render_pass, ngal::Image* depth_image) override;
 	virtual void destroy_framebuffers() override;
 
 	// Rendering.

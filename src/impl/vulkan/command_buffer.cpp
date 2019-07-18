@@ -90,14 +90,16 @@ void CommandBuffer::begin_render_pass(const ngal::RenderPassInfo& info)
 		render_pass_info.framebuffer = swapchain->framebuffer(i);
 		render_pass_info.renderArea.offset = {0, 0};
 		render_pass_info.renderArea.extent = swapchain->vk_extent();
-		VkClearValue clear_color = {
+		std::array<VkClearValue, 2> clear_values = {};
+		clear_values[0].color = {
 			info.clear_color.r,
 			info.clear_color.b,
 			info.clear_color.g,
 			info.clear_color.a
 		};
-		render_pass_info.clearValueCount = 1;
-		render_pass_info.pClearValues = &clear_color;
+		clear_values[1].depthStencil = {1.0f, 0};
+		render_pass_info.clearValueCount = clear_values.size();
+		render_pass_info.pClearValues = clear_values.data();
 
 		vkCmdBeginRenderPass(
 			m_buffers[i],

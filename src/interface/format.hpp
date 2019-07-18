@@ -72,7 +72,14 @@ enum class Format {
 
 	RGBA32SI,
 	RGBA32UI,
-	RGBA32SF
+	RGBA32SF,
+
+	/* Depth */
+
+	D16,
+	D24S8,
+	D32S8,
+	D32SF
 };
 
 }

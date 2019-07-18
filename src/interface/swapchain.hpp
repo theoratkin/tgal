@@ -2,6 +2,7 @@
 
 #include "types.hpp"
 #include "window.hpp"
+#include "image.hpp"
 
 namespace ngal {
 
@@ -19,7 +20,7 @@ public:
 	virtual Extent extent() const = 0;
 	virtual uint32_t images_count() const = 0;
 
-	virtual void create_framebuffers(RenderPass* render_pass) = 0;
+	virtual void create_framebuffers(RenderPass* render_pass, Image* depth_image) = 0;
 	virtual void destroy_framebuffers() = 0;
 
 	virtual bool acquire_next_image() = 0;
