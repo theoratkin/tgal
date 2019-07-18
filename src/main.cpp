@@ -2,14 +2,20 @@
 #include <iostream>
 #include <vector>
 #include <chrono>
+#include <unordered_map>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
+#define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/hash.hpp>
+
+#define TINYOBJLOADER_IMPLEMENTATION
+#include "tiny_obj_loader.h"
 
 #include "driver_selector.hpp"
 
@@ -30,7 +36,23 @@ struct Vertex {
 	glm::vec3 pos;
 	glm::vec3 color;
 	glm::vec2 tex_coord;
+
+	bool operator==(const Vertex& other) const {
+		return pos == other.pos &&
+			color == other.color &&
+			tex_coord == other.tex_coord;
+	}
 };
+
+namespace std {
+    template<> struct hash<Vertex> {
+        size_t operator()(Vertex const& vertex) const {
+            return ((hash<glm::vec3>()(vertex.pos) ^
+                   (hash<glm::vec3>()(vertex.color) << 1)) >> 1) ^
+                   (hash<glm::vec2>()(vertex.tex_coord) << 1);
+        }
+    };
+}
 
 struct UniformBufferObject {
 	alignas(16) glm::mat4 model;
@@ -267,6 +289,47 @@ public:
 		SDL_FreeSurface(surface);
 	}
 
+	void load_model(const std::string& path)
+	{
+		tinyobj::attrib_t attrib;
+		std::vector<tinyobj::shape_t> shapes;
+		std::vector<tinyobj::material_t> materials;
+		std::string warn, err;
+
+		if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, path.c_str())) {
+			throw std::runtime_error(warn + err);
+		}
+		
+		std::unordered_map<Vertex, uint32_t> unique_vertices = {};
+
+		for (const auto& shape : shapes) {
+			for (const auto& index : shape.mesh.indices) {
+				Vertex vertex = {};
+
+				vertex.pos = {
+					attrib.vertices[3 * index.vertex_index + 0],
+					attrib.vertices[3 * index.vertex_index + 1],
+					attrib.vertices[3 * index.vertex_index + 2]
+				};
+
+				vertex.tex_coord = {
+					attrib.texcoords[2 * index.texcoord_index + 0],
+					1.0f - attrib.texcoords[2 * index.texcoord_index + 1]
+				};
+
+				vertex.color = {1.0f, 1.0f, 1.0f};
+
+				if (unique_vertices.count(vertex) == 0) {
+					unique_vertices[vertex] = static_cast<uint32_t>(vertices.size());
+					vertices.push_back(vertex);
+				}
+
+				indices.push_back(unique_vertices[vertex]);
+			}
+		}
+
+	}
+
 	void create_depth_image()
 	{
 		Image::CreateInfo info;
@@ -330,7 +393,7 @@ public:
 		commands->bind_pipeline(pipeline);
 
 		// Index buffer.
-		commands->bind_index_buffer(index_buffer, IndexType::UInt16, 0);
+		commands->bind_index_buffer(index_buffer, IndexType::UInt32, 0);
 		// Vertex buffer.
 		commands->bind_vertex_buffer(vertex_buffer, 0);
 
@@ -369,7 +432,7 @@ public:
 		UniformBufferObject ubo = {};
 		ubo.model = glm::rotate(
 			glm::mat4(1.0f),
-			time * glm::radians(90.0f),
+			time * glm::radians(20.0f),
 			glm::vec3(0.0f, 0.0f, 1.0f)
 		);
 		ubo.view = glm::lookAt(
@@ -461,22 +524,8 @@ public:
 private:
 	bool exit_requested = false;
 
-	const std::vector<Vertex> vertices = {
-		{{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-		{{ 0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-		{{ 0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-		{{-0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
-
-		{{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-		{{ 0.5f, -0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-		{{ 0.5f,  0.5f, -0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-		{{-0.5f,  0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}
-	};
-
-	const std::vector<uint16_t> indices = {
-		0, 1, 2, 2, 3, 0,
-		4, 5, 6, 6, 7, 4
-	};
+	std::vector<Vertex> vertices;
+	std::vector<uint32_t> indices;
 
 	DriverSelector* selector;
 
@@ -513,10 +562,11 @@ int main()
 		app.create_framebuffers();
 		app.create_descriptor_set_layout();
 		app.create_pipeline();
+		app.load_model("./model/chalet.obj");
 		app.create_index_buffer();
 		app.create_vertex_buffer();
 		app.create_uniform_buffer();
-		app.load_texture("./texture/statue.png");
+		app.load_texture("./texture/chalet.png");
 		app.create_descriptor_set();
 		app.record_commands();
 		app.main_loop();
