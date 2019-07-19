@@ -59,8 +59,8 @@ public:
 	virtual ngal::DescriptorSetLayout* create_descriptor_set_layout(
 		const ngal::DescriptorSetLayout::CreateInfo& info) override;
 
-	virtual ngal::DescriptorPool* create_descriptor_pool(
-		const ngal::DescriptorPool::CreateInfo& info) override;
+	virtual ngal::DescriptorSet* create_descriptor_set(
+		const ngal::DescriptorSet::CreateInfo& info) override;
 
 	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
 

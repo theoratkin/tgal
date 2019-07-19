@@ -8,7 +8,7 @@
 #include "pipeline.hpp"
 #include "command_buffer.hpp"
 #include "descriptor_set_layout.hpp"
-#include "descriptor_pool.hpp"
+#include "descriptor_set.hpp"
 #include "image.hpp"
 #include "framebuffer.hpp"
 
@@ -41,8 +41,8 @@ public:
 	virtual DescriptorSetLayout* create_descriptor_set_layout(
 		const DescriptorSetLayout::CreateInfo& info) = 0;
 
-	virtual DescriptorPool* create_descriptor_pool(
-		const DescriptorPool::CreateInfo& info) = 0;
+	virtual DescriptorSet* create_descriptor_set(
+		const DescriptorSet::CreateInfo& info) = 0;
 
 	virtual Pipeline* create_pipeline(
 		const Pipeline::CreateInfo& info) = 0;

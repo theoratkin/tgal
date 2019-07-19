@@ -14,18 +14,25 @@ class DescriptorSet : public ngal::DescriptorSet {
 public:
 	DescriptorSet(
 		Device* device,
-		const std::vector<VkDescriptorSet>& sets,
 		const CreateInfo& info
 	);
+	~DescriptorSet();
 
 	VkDescriptorSet vk_object(uint32_t index) const { return m_sets[index]; }
 
+
 private:
+	void create_descriptor_pool(const CreateInfo& info);
+	void create_descriptor_set(const ngal::DescriptorSet::CreateInfo& info);
 	void create_writes(const CreateInfo& info, const VkDescriptorSet& set, uint32_t buffer_index);
 
 private:
+	Device* p_device;
 	VkDevice m_vk_device;
+	ngal::DescriptorSetLayout* m_layout;
+	VkDescriptorPool m_descriptor_pool;
 	std::vector<VkDescriptorSet> m_sets;
+	uint32_t m_count;
 };
 
 }}

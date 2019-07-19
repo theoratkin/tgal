@@ -3,20 +3,23 @@
 #include <vector>
 #include "buffer.hpp"
 #include "image.hpp"
+#include "interface/descriptor_set_layout.hpp"
 
 namespace ngal {
 
 struct DescriptorBufferInfo {
-	ngal::Buffer* buffer;
+	Buffer* buffer;
 	uint32_t offset;
 	uint32_t range;
 
-	DescriptorBufferInfo(ngal::Buffer* buffer, uint32_t offset, uint32_t range)
+	DescriptorBufferInfo(Buffer* buffer, uint32_t offset, uint32_t range)
 		: buffer(buffer), offset(offset), range(range) {}
 };
 
 struct DescriptorImageInfo {
-	ngal::Image* image;
+	Image* image;
+
+	DescriptorImageInfo(Image* image) : image(image) {}
 };
 
 struct DescriptorWrite {
@@ -31,7 +34,9 @@ struct DescriptorWrite {
 
 struct DescriptorSet {
 	struct CreateInfo {
+		DescriptorSetLayout* layout;
 		std::vector<DescriptorWrite> writes;
+		uint32_t count;
 	};
 
 	virtual ~DescriptorSet() {}

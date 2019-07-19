@@ -1,8 +1,8 @@
 #include <stdexcept>
 #include <iostream>
 
-#include "descriptor_pool.hpp"
 #include "descriptor_set.hpp"
+#include "descriptor_set_layout.hpp"
 #include "device.hpp"
 #include "buffer.hpp"
 #include "image.hpp"
@@ -12,18 +12,69 @@ namespace vulkan {
 
 DescriptorSet::DescriptorSet(
 	Device* device,
-	const std::vector<VkDescriptorSet>& sets,
 	const CreateInfo& info
 ) :
+	p_device(device),
 	m_vk_device(device->vk_object()),
-	m_sets(sets)
+	m_layout(info.layout),
+	m_count(info.count)
 {
-	//VkPhysicalDeviceProperties props;
-	//vkGetPhysicalDeviceProperties(device->physical_device()->vk_object(), &props);
-	//std::cout << props.limits.minUniformBufferOffsetAlignment << '\n';
+	create_descriptor_pool(info);
+	create_descriptor_set(info);
+}
 
-	for (uint32_t i = 0; i < sets.size(); ++i)
-		create_writes(info, sets[i], i);
+DescriptorSet::~DescriptorSet()
+{
+	vkDestroyDescriptorPool(m_vk_device, m_descriptor_pool, nullptr);
+}
+
+void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
+{
+	uint32_t bindings_count = m_layout->descriptors_count();
+
+	std::vector<VkDescriptorPoolSize> pool_sizes(bindings_count);
+
+	for (size_t i = 0; i < bindings_count; ++i) {
+		pool_sizes[i].type = static_cast<VkDescriptorType>(m_layout->descriptor(i).type);
+		pool_sizes[i].descriptorCount = info.count;
+	}
+
+	VkDescriptorPoolCreateInfo pool_info = {};
+	pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+	pool_info.poolSizeCount = pool_sizes.size();
+	pool_info.pPoolSizes = pool_sizes.data();
+	pool_info.maxSets = info.count;
+
+	int res = vkCreateDescriptorPool(
+		m_vk_device, &pool_info,
+		nullptr, &m_descriptor_pool
+	);
+
+	if (res != VK_SUCCESS) {
+		throw std::runtime_error("Failed to create descriptor pool!");
+	}
+}
+
+void DescriptorSet::create_descriptor_set(
+	const ngal::DescriptorSet::CreateInfo& info)
+{
+	auto layout = static_cast<DescriptorSetLayout*>(m_layout);
+	std::vector<VkDescriptorSetLayout> layouts(m_count, layout->vk_object());
+
+	VkDescriptorSetAllocateInfo alloc_info = {};
+	alloc_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+	alloc_info.descriptorPool = m_descriptor_pool;
+	alloc_info.descriptorSetCount = m_count;
+	alloc_info.pSetLayouts = layouts.data();
+
+	m_sets.resize(m_count);
+	int res = vkAllocateDescriptorSets(m_vk_device, &alloc_info, m_sets.data());
+	if (res != VK_SUCCESS) {
+		throw std::runtime_error("Failed to allocate descriptor sets!");
+	}
+
+	for (uint32_t i = 0; i < m_sets.size(); ++i)
+		create_writes(info, m_sets[i], i);
 }
 
 void DescriptorSet::create_writes(

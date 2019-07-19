@@ -28,7 +28,6 @@
 #include "interface/command_buffer.hpp"
 
 #include "interface/descriptor_set_layout.hpp"
-#include "interface/descriptor_pool.hpp"
 #include "interface/descriptor_set.hpp"
 
 using namespace ngal;
@@ -355,26 +354,22 @@ public:
 
 	void create_descriptor_set()
 	{
-		DescriptorPool::CreateInfo pool_info;
+		DescriptorSet::CreateInfo info;
 		{
-			pool_info.layout = descriptor_set_layout;
-			pool_info.count = swapchain->images_count();
-			descriptor_pool = device->create_descriptor_pool(pool_info);
+			// Buffer info.
+			auto buffer_info = DescriptorBufferInfo(
+				uniform_buffer, 0, sizeof(UniformBufferObject));
+			// Image info.
+			DescriptorImageInfo image_info(texture);
+			info.layout = descriptor_set_layout;
+			info.writes = {
+				DescriptorWrite(buffer_info),
+				DescriptorWrite(image_info)
+			};
+			info.count = swapchain->images_count();
 		}
 
-		// Buffer info.
-		auto buffer_info = DescriptorBufferInfo(
-			uniform_buffer, 0, sizeof(UniformBufferObject)
-		);
-		// Image info.
-		DescriptorImageInfo image_info;
-		image_info.image = texture;
-
-		DescriptorSet::CreateInfo set_info;
-		set_info.writes.push_back(DescriptorWrite(buffer_info));
-		set_info.writes.push_back(DescriptorWrite(image_info));
-
-		descriptor_set = descriptor_pool->create_descriptor_set(set_info);
+		descriptor_set = device->create_descriptor_set(info);
 	}
 
 
@@ -508,7 +503,7 @@ public:
 
 		delete uniform_buffer;
 
-		delete descriptor_pool;
+		delete descriptor_set;
 	}
 
 	void cleanup()
@@ -552,7 +547,6 @@ private:
 
 	Buffer* index_buffer;
 	Buffer* vertex_buffer;
-	DescriptorPool* descriptor_pool;
 	DescriptorSet* descriptor_set;
 	Buffer* uniform_buffer;
 

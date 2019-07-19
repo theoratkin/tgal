@@ -11,7 +11,6 @@
 #include "image.hpp"
 
 #include "descriptor_set_layout.hpp"
-#include "descriptor_pool.hpp"
 #include "descriptor_set.hpp"
 
 namespace ngal_impl {
@@ -118,10 +117,10 @@ ngal::DescriptorSetLayout* Device::create_descriptor_set_layout(
 	return new DescriptorSetLayout(this, info);
 }
 
-ngal::DescriptorPool* Device::create_descriptor_pool(
-	const ngal::DescriptorPool::CreateInfo& info)
+ngal::DescriptorSet* Device::create_descriptor_set(
+	const ngal::DescriptorSet::CreateInfo& info)
 {
-	return new DescriptorPool(this, info);
+	return new DescriptorSet(this, info);
 }
 
 /* Public methods */
