@@ -357,15 +357,19 @@ public:
 		DescriptorSet::CreateInfo info;
 		{
 			// Buffer info.
-			auto buffer_info = DescriptorBufferInfo(
-				uniform_buffer, 0, sizeof(UniformBufferObject));
+			DescriptorBufferInfo buffer_info(
+				uniform_buffer, 0, sizeof(UniformBufferObject)
+			);
 			// Image info.
 			DescriptorImageInfo image_info(texture);
+			// Descriptor set layout.
 			info.layout = descriptor_set_layout;
+			// Descriptor writes.
 			info.writes = {
 				DescriptorWrite(buffer_info),
 				DescriptorWrite(image_info)
 			};
+			// Descriptor sets count.
 			info.count = swapchain->images_count();
 		}
 
