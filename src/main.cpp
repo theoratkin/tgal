@@ -291,6 +291,12 @@ public:
 			info.data = surface->pixels;
 			info.usage = ImageUsage::Sampled;
 			info.access = MemoryAccess::GpuOnly;
+			// Mipmaps
+			info.mip_levels = static_cast<uint32_t>(
+				std::floor(std::log2(std::max(surface->w, surface->h)))) + 1;
+			info.min_lod = 0;
+			info.max_lod = info.mip_levels;
+			info.mip_lod_bias = 0;
 		}
 		texture = device->create_image(info);
 

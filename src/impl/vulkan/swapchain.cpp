@@ -58,8 +58,8 @@ void Swapchain::create_image_views()
 	m_image.m_image_views.resize(m_image.m_images.size());
 
 	for (size_t i = 0; i < m_image.m_images.size(); ++i) {
-		m_image.m_image_views[i]
-			= p_device->create_image_view(m_image.m_images[i], m_image.m_vk_format);
+		m_image.m_image_views[i] = p_device->create_image_view(
+				m_image.m_images[i], m_image.m_vk_format, 1);
 	}
 }
 

@@ -28,6 +28,7 @@ public:
 		VkFormat format,
 		VkImageUsageFlagBits usage,
 		ngal::MemoryAccess access,
+		uint32_t mip_levels,
 		VkImage* image, VmaAllocation* alloc
 	);
 
@@ -38,12 +39,17 @@ public:
 private:
 	void transition_image_layout(
 		const VkImage& image, VkFormat format,
-		VkImageLayout old_layout, VkImageLayout new_layout
+		VkImageLayout old_layout, VkImageLayout new_layout,
+		uint32_t mip_levels
 	);
 	void copy_buffer_to_image(
 		VkBuffer buffer, VkImage image, uint32_t width, uint32_t height);
 
-	void create_sampler();
+	void generate_mipmaps(
+		VkImage& image, VkFormat format,
+		uint32_t w, uint32_t h, uint32_t mip_levels);
+
+	void create_sampler(const CreateInfo& info);
 
 	bool need_staging_buffer(const CreateInfo& info);
 

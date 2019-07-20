@@ -125,7 +125,8 @@ ngal::DescriptorSet* Device::create_descriptor_set(
 
 /* Public methods */
 
-VkImageView Device::create_image_view(VkImage image, VkFormat format)
+VkImageView Device::create_image_view(
+	VkImage image, VkFormat format, uint32_t mip_levels)
 {
 	// Create info.
 	VkImageViewCreateInfo view_info = {};
@@ -147,7 +148,7 @@ VkImageView Device::create_image_view(VkImage image, VkFormat format)
 		default:;
 	}
 	view_info.subresourceRange.baseMipLevel = 0;
-	view_info.subresourceRange.levelCount = 1;
+	view_info.subresourceRange.levelCount = mip_levels;
 	view_info.subresourceRange.baseArrayLayer = 0;
 	view_info.subresourceRange.layerCount = 1;
 

@@ -19,12 +19,17 @@ enum class ImageUsage {
 class Image {
 public:
 	struct CreateInfo {
+		ImageUsage usage;
+		Format format;
 		uint32_t width;
 		uint32_t height;
-		Format format;
-		const void* data;
-		ImageUsage usage;
+		uint32_t mip_levels = 1;
+		const void* data = nullptr;
 		MemoryAccess access;
+
+		float min_lod = 0;
+		float max_lod;
+		float mip_lod_bias = 0;
 	};
 
 	virtual ~Image() {}

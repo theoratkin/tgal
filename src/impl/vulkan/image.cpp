@@ -21,11 +21,14 @@ Image::Image(Device* device, const CreateInfo& info)
 
 	uint32_t usage = get_vk_usage(info.usage);
 	if (need_staging_buffer(info))
-		usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+		usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 
 	create_image(
 		info.width, info.height,
-		m_format, static_cast<VkImageUsageFlagBits>(usage), info.access,
+		m_format,
+		static_cast<VkImageUsageFlagBits>(usage),
+		info.access,
+		info.mip_levels,
 		&m_image, &m_allocation
 	);
 
@@ -33,7 +36,8 @@ Image::Image(Device* device, const CreateInfo& info)
 		transition_image_layout(
 			m_image, m_format, 
 			VK_IMAGE_LAYOUT_UNDEFINED,
-			VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
+			VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+			1
 		);
 	}
 	else if (info.usage == ngal::ImageUsage::Sampled &&
@@ -52,24 +56,30 @@ Image::Image(Device* device, const CreateInfo& info)
 			m_image,
 			m_format,
 			VK_IMAGE_LAYOUT_UNDEFINED,
-			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+			info.mip_levels
 		);
 		copy_buffer_to_image(
 			staging_buffer, m_image,
 			info.width, info.height
 		);
+#if 0
 		transition_image_layout(
 			m_image,
 			m_format,
 			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+			info.mip_levels
 		);
+#endif
+		generate_mipmaps(
+			m_image, m_format, info.width, info.height, info.mip_levels);
 
 		vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
 	}
 
-	m_view = p_device->create_image_view(m_image, m_format);
-	create_sampler();
+	m_view = p_device->create_image_view(m_image, m_format, info.mip_levels);
+	create_sampler(info);
 }
 
 Image::~Image()
@@ -84,6 +94,7 @@ void Image::create_image(
 	VkFormat format,
 	VkImageUsageFlagBits usage,
 	ngal::MemoryAccess access,
+	uint32_t mip_levels,
 	VkImage* image, VmaAllocation* alloc)
 {
 	VkImageCreateInfo image_info = {};
@@ -92,7 +103,7 @@ void Image::create_image(
 	image_info.extent.width = width;
 	image_info.extent.height = height;
 	image_info.extent.depth = 1;
-	image_info.mipLevels = 1;
+	image_info.mipLevels = mip_levels;
 	image_info.arrayLayers = 1;
 	image_info.format = format;
 	image_info.tiling = VK_IMAGE_TILING_OPTIMAL;
@@ -131,7 +142,8 @@ void Image::create_image(
 
 void Image::transition_image_layout(
 	const VkImage& image, VkFormat format,
-	VkImageLayout old_layout, VkImageLayout new_layout)
+	VkImageLayout old_layout, VkImageLayout new_layout,
+	uint32_t mip_levels)
 {
 	CommandBuffer* single_time_cmd = p_device->begin_single_time_commands();
 	single_time_cmd->begin();
@@ -156,7 +168,7 @@ void Image::transition_image_layout(
 	}
 
 	barrier.subresourceRange.baseMipLevel = 0;
-	barrier.subresourceRange.levelCount = 1;
+	barrier.subresourceRange.levelCount = mip_levels;
 	barrier.subresourceRange.baseArrayLayer = 0;
 	barrier.subresourceRange.layerCount = 1;
 
@@ -266,7 +278,7 @@ VkImageUsageFlagBits Image::get_vk_usage(ngal::ImageUsage usage) const noexcept
 	return static_cast<VkImageUsageFlagBits>(usage);
 }
 
-void Image::create_sampler()
+void Image::create_sampler(const CreateInfo& info)
 {
 	VkSamplerCreateInfo sampler_info = {};
 	sampler_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
@@ -282,15 +294,119 @@ void Image::create_sampler()
 	sampler_info.compareEnable = VK_FALSE;
 	sampler_info.compareOp = VK_COMPARE_OP_ALWAYS;
 	sampler_info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-	sampler_info.mipLodBias = 0.0f;
-	sampler_info.minLod = 0.0f;
-	sampler_info.maxLod = 0.0f;
+	sampler_info.mipLodBias = info.mip_lod_bias;
+	sampler_info.minLod = info.min_lod;
+	sampler_info.maxLod = info.max_lod;
 
 	int res = vkCreateSampler(
 		m_vk_device, &sampler_info, nullptr, &m_sampler);
 	if (res != VK_SUCCESS) {
 		throw std::runtime_error("Failed to create texture sampler!");
 	}
+}
+
+void Image::generate_mipmaps(
+	VkImage& image, VkFormat format,
+	uint32_t w, uint32_t h, uint32_t mip_levels)
+{
+	// Check if image format supports linear blitting
+    VkFormatProperties format_properties;
+    vkGetPhysicalDeviceFormatProperties(
+		p_device->physical_device()->vk_object(), format, &format_properties);
+
+	if (!(format_properties.optimalTilingFeatures &
+		VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT))
+	{
+		throw std::runtime_error("Texture image format does not support linear blitting!");
+	}
+
+	CommandBuffer* single_time_cmd = p_device->begin_single_time_commands();
+	single_time_cmd->begin();
+
+	VkImageMemoryBarrier barrier = {};
+	barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+	barrier.image = image;
+	barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+	barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+	barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+	barrier.subresourceRange.baseArrayLayer = 0;
+	barrier.subresourceRange.layerCount = 1;
+	barrier.subresourceRange.levelCount = 1;
+
+	int32_t mip_width = w;
+	int32_t mip_height = h;
+
+	for (uint32_t i = 1; i < mip_levels; i++) {
+		barrier.subresourceRange.baseMipLevel = i - 1;
+		barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+		barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+		barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+		barrier.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+
+		vkCmdPipelineBarrier(
+			single_time_cmd->vk_object(),
+			VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0,
+			0, nullptr,
+			0, nullptr,
+			1, &barrier
+		);
+
+		VkImageBlit blit = {};
+		blit.srcOffsets[0] = { 0, 0, 0 };
+		blit.srcOffsets[1] = { mip_width, mip_height, 1 };
+		blit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+		blit.srcSubresource.mipLevel = i - 1;
+		blit.srcSubresource.baseArrayLayer = 0;
+		blit.srcSubresource.layerCount = 1;
+		blit.dstOffsets[0] = { 0, 0, 0 };
+		blit.dstOffsets[1] = {
+			mip_width > 1 ? mip_width / 2 : 1,
+			mip_height > 1 ? mip_height / 2 : 1, 1
+		};
+		blit.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+		blit.dstSubresource.mipLevel = i;
+		blit.dstSubresource.baseArrayLayer = 0;
+		blit.dstSubresource.layerCount = 1;
+
+		vkCmdBlitImage(single_time_cmd->vk_object(),
+			image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+			image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+			1, &blit,
+			VK_FILTER_LINEAR
+		);
+
+		barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+		barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		barrier.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+		barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+
+		vkCmdPipelineBarrier(single_time_cmd->vk_object(),
+			VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
+			0, nullptr,
+			0, nullptr,
+			1, &barrier
+		);
+
+		if (mip_width > 1) mip_width /= 2;
+		if (mip_height > 1) mip_height /= 2;
+	}
+
+	barrier.subresourceRange.baseMipLevel = mip_levels - 1;
+    barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+
+	vkCmdPipelineBarrier(single_time_cmd->vk_object(),
+	    VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
+	    0, nullptr,
+	    0, nullptr,
+	    1, &barrier
+	);
+
+	single_time_cmd->end();
+	p_device->submit_single_time_commands(single_time_cmd);
+	delete single_time_cmd;
 }
 
 }}
