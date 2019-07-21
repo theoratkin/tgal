@@ -140,8 +140,8 @@ public:
 		cleanup_swapchain();
 
 		create_swapchain();
-		create_render_pass();
 		create_depth_image();
+		create_render_pass();
 		create_framebuffer();
 		create_uniform_buffer();
 		create_descriptor_set();
