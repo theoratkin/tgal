@@ -22,7 +22,7 @@ public:
 		BufferUsage usage;
 		MemoryAccess access;
 		uint32_t size;
-		const void* data;
+		const void* data = nullptr;
 		uint32_t count = 1;
 	};
 
