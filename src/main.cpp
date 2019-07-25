@@ -156,23 +156,22 @@ public:
 		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
-		ShaderModule::CreateInfo shader_info;
-		{
-			shader_info.src_lang = SourceLang::GLSL;
-		}
-
 		ShaderModule *vert_shader, *frag_shader;
 		{
+			ShaderModule::CreateInfo shader_info;
+			{
+				shader_info.src_lang = SourceLang::GLSL;
+			}
 			vert_shader = device->create_shader_module(shader_info);
 			frag_shader = device->create_shader_module(shader_info);
 			vert_shader->load("shader/shader.vert");
 			frag_shader->load("shader/shader.frag");
-		}
 
-		pipeline_info.stages = {
-			ShaderStage(vert_shader, ShaderStage::Vert, "main"),
-			ShaderStage(frag_shader, ShaderStage::Frag, "main")
-		};
+			pipeline_info.stages = {
+				ShaderStage(vert_shader, ShaderStage::Vert, "main"),
+				ShaderStage(frag_shader, ShaderStage::Frag, "main")
+			};
+		}
 
 		// Vertex input.
 		VertexInput vertex;
@@ -206,9 +205,8 @@ public:
 		{
 			rasterization.polygon_mode = Rasterization::PolygonMode::Fill;
 			rasterization.cull_mode = Rasterization::CullMode::None;
+			pipeline_info.rasterization = rasterization;
 		}
-
-		pipeline_info.rasterization = rasterization;
 
 		// Pipeline layout.
 		pipeline_info.layout.layout = descriptor_set_layout;
@@ -216,7 +214,7 @@ public:
 		// Render pass.
 		pipeline_info.render_pass = render_pass;
 
-		// Creating a pipeline.
+		// Creating the pipeline.
 		pipeline = device->create_pipeline(pipeline_info);
 
 		// Freeing the shaders.
@@ -331,7 +329,6 @@ public:
 				indices.push_back(unique_vertices[vertex]);
 			}
 		}
-
 	}
 
 	void create_depth_image()
@@ -568,10 +565,10 @@ int main()
 		app.create_descriptor_set_layout();
 		app.create_pipeline();
 		app.load_model("./model/chalet.obj");
+		app.load_texture("./texture/chalet.png");
 		app.create_index_buffer();
 		app.create_vertex_buffer();
 		app.create_uniform_buffer();
-		app.load_texture("./texture/chalet.png");
 		app.create_descriptor_set();
 		app.record_commands();
 		app.main_loop();
