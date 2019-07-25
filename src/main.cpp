@@ -99,6 +99,19 @@ public:
 		}
 	}
 
+	void create_depth_image()
+	{
+		Image::CreateInfo info;
+		{
+			info.width = swapchain->extent().w;
+			info.height = swapchain->extent().h;
+			info.format = Format::D32SF;
+			info.usage = ImageUsage::DepthStencilAttachment;
+			info.access = MemoryAccess::GpuOnly;
+		}
+		depth_image = device->create_image(info);
+	}
+
 	void create_render_pass()
 	{
 		RenderPass::CreateInfo info;
@@ -119,22 +132,6 @@ public:
 			info.count = swapchain->images_count();
 		}
 		framebuffer = device->create_framebuffer(info);
-	}
-
-	void recreate_swapchain()
-	{
-		// TODO: Handle window minimization.
-
-		device->wait_idle();
-		cleanup_swapchain();
-
-		create_swapchain();
-		create_depth_image();
-		create_render_pass();
-		create_framebuffer();
-		create_uniform_buffer();
-		create_descriptor_set();
-		record_commands();
 	}
 
 
@@ -223,74 +220,6 @@ public:
 	}
 
 
-	void create_index_buffer()
-	{
-		Buffer::CreateInfo buffer_info;
-		{
-			buffer_info.usage = BufferUsage::IndexBuffer;
-			buffer_info.access = MemoryAccess::GpuOnly;
-			buffer_info.size = sizeof(indices[0]) * indices.size();
-			buffer_info.data = indices.data();
-		}
-		index_buffer = device->create_buffer(buffer_info);
-	}
-
-	void create_vertex_buffer()
-	{
-		Buffer::CreateInfo buffer_info;
-		{
-			buffer_info.usage = BufferUsage::VertexBuffer;
-			buffer_info.access = MemoryAccess::GpuOnly;
-			buffer_info.size = sizeof(vertices[0]) * vertices.size();
-			buffer_info.data = vertices.data();
-		}
-		vertex_buffer = device->create_buffer(buffer_info);
-	}
-
-
-	void create_uniform_buffer()
-	{
-		Buffer::CreateInfo buffer_info;
-		{
-			buffer_info.size = sizeof(UniformBufferObject);
-			buffer_info.usage = BufferUsage::UniformBuffer;
-			buffer_info.access = MemoryAccess::CpuOnly;
-			buffer_info.count = swapchain->images_count();
-		}
-		uniform_buffer = device->create_buffer(buffer_info);
-	}
-
-	void load_texture(const std::string& path)
-	{
-		// Loading image.
-		SDL_Surface* surface = IMG_Load(path.c_str());
-		if (!surface) {
-			throw std::runtime_error(
-				std::string("Couldn't load the texture: ") + IMG_GetError());
-		}
-
-		// Creating the texture.
-		Image::CreateInfo info;
-		{
-			info.width = surface->w;
-			info.height = surface->h;
-			info.format = Format::RGBA8UN;
-			info.data = surface->pixels;
-			info.usage = ImageUsage::Sampled;
-			info.access = MemoryAccess::GpuOnly;
-			// Mipmaps
-			info.mip_levels = static_cast<uint32_t>(
-				std::floor(std::log2(std::max(surface->w, surface->h)))) + 1;
-			info.min_lod = 0;
-			info.max_lod = info.mip_levels;
-			info.mip_lod_bias = 0;
-		}
-		texture = device->create_image(info);
-
-		// Surface is no longer needed.
-		SDL_FreeSurface(surface);
-	}
-
 	void load_model(const std::string& path)
 	{
 		tinyobj::attrib_t attrib;
@@ -331,17 +260,71 @@ public:
 		}
 	}
 
-	void create_depth_image()
+	void load_texture(const std::string& path)
 	{
+		// Loading image.
+		SDL_Surface* surface = IMG_Load(path.c_str());
+		if (!surface) {
+			throw std::runtime_error(
+				std::string("Couldn't load the texture: ") + IMG_GetError());
+		}
+
+		// Creating the texture.
 		Image::CreateInfo info;
 		{
-			info.width = swapchain->extent().w;
-			info.height = swapchain->extent().h;
-			info.format = Format::D32SF;
-			info.usage = ImageUsage::DepthStencilAttachment;
+			info.width = surface->w;
+			info.height = surface->h;
+			info.format = Format::RGBA8UN;
+			info.data = surface->pixels;
+			info.usage = ImageUsage::Sampled;
 			info.access = MemoryAccess::GpuOnly;
+			// Mipmaps
+			info.mip_levels = static_cast<uint32_t>(
+				std::floor(std::log2(std::max(surface->w, surface->h)))) + 1;
+			info.min_lod = 0;
+			info.max_lod = info.mip_levels;
+			info.mip_lod_bias = 0;
 		}
-		depth_image = device->create_image(info);
+		texture = device->create_image(info);
+
+		// Surface is no longer needed.
+		SDL_FreeSurface(surface);
+	}
+
+	void create_index_buffer()
+	{
+		Buffer::CreateInfo buffer_info;
+		{
+			buffer_info.usage = BufferUsage::IndexBuffer;
+			buffer_info.access = MemoryAccess::GpuOnly;
+			buffer_info.size = sizeof(indices[0]) * indices.size();
+			buffer_info.data = indices.data();
+		}
+		index_buffer = device->create_buffer(buffer_info);
+	}
+
+	void create_vertex_buffer()
+	{
+		Buffer::CreateInfo buffer_info;
+		{
+			buffer_info.usage = BufferUsage::VertexBuffer;
+			buffer_info.access = MemoryAccess::GpuOnly;
+			buffer_info.size = sizeof(vertices[0]) * vertices.size();
+			buffer_info.data = vertices.data();
+		}
+		vertex_buffer = device->create_buffer(buffer_info);
+	}
+
+	void create_uniform_buffer()
+	{
+		Buffer::CreateInfo buffer_info;
+		{
+			buffer_info.size = sizeof(UniformBufferObject);
+			buffer_info.usage = BufferUsage::UniformBuffer;
+			buffer_info.access = MemoryAccess::CpuOnly;
+			buffer_info.count = swapchain->images_count();
+		}
+		uniform_buffer = device->create_buffer(buffer_info);
 	}
 
 	void create_descriptor_set()
@@ -367,7 +350,6 @@ public:
 
 		descriptor_set = device->create_descriptor_set(info);
 	}
-
 
 	void record_commands()
 	{
@@ -413,6 +395,7 @@ public:
 		commands->end_render_pass();
 		commands->end();
 	}
+
 
 	/* Main loop */
 
@@ -487,7 +470,24 @@ public:
 		}
 	}
 
+
 	/* Cleanup */
+
+	void recreate_swapchain()
+	{
+		// TODO: Handle window minimization.
+
+		device->wait_idle();
+		cleanup_swapchain();
+
+		create_swapchain();
+		create_depth_image();
+		create_render_pass();
+		create_framebuffer();
+		create_uniform_buffer();
+		create_descriptor_set();
+		record_commands();
+	}
 
 	void cleanup_swapchain()
 	{
@@ -519,6 +519,7 @@ public:
 		delete window;
 		delete selector;
 	}
+
 
 	/* Fields */
 
@@ -557,13 +558,18 @@ int main()
 	Application app;
 
 	try {
+		// Initialization.
 		app.initialize();
 		app.create_swapchain();
 		app.create_depth_image();
 		app.create_render_pass();
 		app.create_framebuffer();
+		
+		// Pipeline.
 		app.create_descriptor_set_layout();
 		app.create_pipeline();
+
+		// Model.
 		app.load_model("./model/chalet.obj");
 		app.load_texture("./texture/chalet.png");
 		app.create_index_buffer();
@@ -571,6 +577,8 @@ int main()
 		app.create_uniform_buffer();
 		app.create_descriptor_set();
 		app.record_commands();
+
+		// Rendering.
 		app.main_loop();
 	}
 	catch (const std::exception& e) {
