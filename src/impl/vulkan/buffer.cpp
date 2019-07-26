@@ -3,6 +3,7 @@
 #include "buffer.hpp"
 #include "device.hpp"
 #include "command_buffer.hpp"
+#include "utils.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -89,22 +90,7 @@ void Buffer::create_buffer(
 	buffer_info.sharingMode = sharing_mode;
 	
 	VmaAllocationCreateInfo alloc_info = {};
-	switch (access) {
-		case ngal::MemoryAccess::GpuOnly:
-			alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
-			break;
-		case ngal::MemoryAccess::CpuOnly:
-			alloc_info.usage = VMA_MEMORY_USAGE_CPU_ONLY;
-			break;
-		case ngal::MemoryAccess::CpuToGpu:
-			alloc_info.usage = VMA_MEMORY_USAGE_CPU_TO_GPU;
-			break;
-		case ngal::MemoryAccess::GpuToCpu:
-			alloc_info.usage = VMA_MEMORY_USAGE_GPU_TO_CPU;
-			break;
-		default:
-			alloc_info.usage = VMA_MEMORY_USAGE_UNKNOWN;
-	}
+	alloc_info.usage = utils::get_vma_memory_usage(access);
 
 	vmaCreateBuffer(
 		device->allocator(),

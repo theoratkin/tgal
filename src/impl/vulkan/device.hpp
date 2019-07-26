@@ -67,7 +67,11 @@ public:
 	/* Public methods */
 
 	VkImageView create_image_view(
-		VkImage image, VkFormat format, uint32_t mip_levels);
+		VkImage image,
+		VkFormat format,
+		VkImageAspectFlags aspect_mask,
+		uint32_t mip_levels
+	);
 	
 	/* Getters */
 

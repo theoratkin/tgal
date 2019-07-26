@@ -140,4 +140,22 @@ VkFormat get_vk_format(Format format) noexcept
 	return VK_FORMAT_UNDEFINED;
 }
 
+VmaMemoryUsage get_vma_memory_usage(ngal::MemoryAccess access) noexcept
+{
+	switch (access) {
+		case ngal::MemoryAccess::GpuOnly:
+			return VMA_MEMORY_USAGE_GPU_ONLY;
+		case ngal::MemoryAccess::CpuOnly:
+			return VMA_MEMORY_USAGE_CPU_ONLY;
+		case ngal::MemoryAccess::CpuToGpu:
+			return VMA_MEMORY_USAGE_CPU_TO_GPU;
+		case ngal::MemoryAccess::GpuToCpu:
+			return VMA_MEMORY_USAGE_GPU_TO_CPU;
+		case ngal::MemoryAccess::Unknown:
+			return VMA_MEMORY_USAGE_UNKNOWN;
+	}
+
+	return VMA_MEMORY_USAGE_UNKNOWN;
+}
+
 }}}

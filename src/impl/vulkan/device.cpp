@@ -126,7 +126,11 @@ ngal::DescriptorSet* Device::create_descriptor_set(
 /* Public methods */
 
 VkImageView Device::create_image_view(
-	VkImage image, VkFormat format, uint32_t mip_levels)
+	VkImage image,
+	VkFormat format,
+	VkImageAspectFlags aspect_mask,
+	uint32_t mip_levels
+)
 {
 	// Create info.
 	VkImageViewCreateInfo view_info = {};
@@ -134,19 +138,7 @@ VkImageView Device::create_image_view(
 	view_info.image = image;
 	view_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
 	view_info.format = format;
-	view_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-	// Use Aspect Depth Bit if it's a depth format.
-	switch (format) {
-		case VK_FORMAT_D16_UNORM:
-		case VK_FORMAT_X8_D24_UNORM_PACK32:
-		case VK_FORMAT_D32_SFLOAT:
-		case VK_FORMAT_S8_UINT:
-		case VK_FORMAT_D16_UNORM_S8_UINT:
-		case VK_FORMAT_D24_UNORM_S8_UINT:
-		case VK_FORMAT_D32_SFLOAT_S8_UINT:
-			view_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
-		default:;
-	}
+	view_info.subresourceRange.aspectMask = aspect_mask;
 	view_info.subresourceRange.baseMipLevel = 0;
 	view_info.subresourceRange.levelCount = mip_levels;
 	view_info.subresourceRange.baseArrayLayer = 0;

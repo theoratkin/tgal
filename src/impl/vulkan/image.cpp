@@ -17,12 +17,15 @@ Image::Image(Device* device, const CreateInfo& info)
 	m_allocator(device->allocator()),
 	m_format(utils::get_vk_format(info.format))
 {
-	uint32_t image_size = info.width * info.height * 4;
-
+	// Getting usage bits.
 	uint32_t usage = get_vk_usage(info.usage);
-	if (need_staging_buffer(info))
-		usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+	if (need_staging_buffer(info)) {
+		usage |=
+			VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+			VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+	}
 
+	// Creating the image.
 	create_image(
 		info.width, info.height,
 		m_format,
@@ -32,6 +35,7 @@ Image::Image(Device* device, const CreateInfo& info)
 		&m_image, &m_allocation
 	);
 
+	// Depth image.
 	if (info.usage == ngal::ImageUsage::DepthStencilAttachment) {
 		transition_image_layout(
 			m_image, m_format, 
@@ -40,11 +44,15 @@ Image::Image(Device* device, const CreateInfo& info)
 			1
 		);
 	}
+	// Texture image.
 	else if (info.usage == ngal::ImageUsage::Sampled &&
 			need_staging_buffer(info))
 	{
+		// Staging buffer.
 		VkBuffer staging_buffer;
 		VmaAllocation staging_buffer_alloc;
+		// Image size in bytes: w * h * 4.
+		uint32_t image_size = info.width * info.height * sizeof(uint32_t);
 
 		Buffer::create_staging_buffer(
 			p_device, 
@@ -63,22 +71,23 @@ Image::Image(Device* device, const CreateInfo& info)
 			staging_buffer, m_image,
 			info.width, info.height
 		);
-#if 0
-		transition_image_layout(
-			m_image,
-			m_format,
-			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+		generate_mipmaps(
+			m_image, m_format,
+			info.width, info.height,
 			info.mip_levels
 		);
-#endif
-		generate_mipmaps(
-			m_image, m_format, info.width, info.height, info.mip_levels);
 
 		vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
 	}
 
-	m_view = p_device->create_image_view(m_image, m_format, info.mip_levels);
+	// Choosing aspect mask.
+	VkImageAspectFlags aspect_mask = VK_IMAGE_ASPECT_COLOR_BIT;
+	if (info.usage == ngal::ImageUsage::DepthStencilAttachment)
+		aspect_mask = VK_IMAGE_ASPECT_DEPTH_BIT;
+	// Creating image view.
+	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, info.mip_levels);
+
+	// Creating sampler.
 	create_sampler(info);
 }
 
@@ -113,22 +122,7 @@ void Image::create_image(
 	image_info.samples = VK_SAMPLE_COUNT_1_BIT;
 
 	VmaAllocationCreateInfo alloc_info = {};
-	switch (access) {
-		case ngal::MemoryAccess::GpuOnly:
-			alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
-			break;
-		case ngal::MemoryAccess::CpuOnly:
-			alloc_info.usage = VMA_MEMORY_USAGE_CPU_ONLY;
-			break;
-		case ngal::MemoryAccess::CpuToGpu:
-			alloc_info.usage = VMA_MEMORY_USAGE_CPU_TO_GPU;
-			break;
-		case ngal::MemoryAccess::GpuToCpu:
-			alloc_info.usage = VMA_MEMORY_USAGE_GPU_TO_CPU;
-			break;
-		default:
-			alloc_info.usage = VMA_MEMORY_USAGE_UNKNOWN;
-	}
+	alloc_info.usage = utils::get_vma_memory_usage(access);
 
 	vmaCreateImage(
 		m_allocator,
@@ -309,7 +303,7 @@ void Image::generate_mipmaps(
 	VkImage& image, VkFormat format,
 	uint32_t w, uint32_t h, uint32_t mip_levels)
 {
-	// Check if image format supports linear blitting
+	// Check if image format supports linear blitting.
     VkFormatProperties format_properties;
     vkGetPhysicalDeviceFormatProperties(
 		p_device->physical_device()->vk_object(), format, &format_properties);
@@ -381,7 +375,8 @@ void Image::generate_mipmaps(
 		barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
 
 		vkCmdPipelineBarrier(single_time_cmd->vk_object(),
-			VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
+			VK_PIPELINE_STAGE_TRANSFER_BIT,
+			VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
 			0, nullptr,
 			0, nullptr,
 			1, &barrier
@@ -398,7 +393,8 @@ void Image::generate_mipmaps(
     barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
 
 	vkCmdPipelineBarrier(single_time_cmd->vk_object(),
-	    VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
+	    VK_PIPELINE_STAGE_TRANSFER_BIT,
+		VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
 	    0, nullptr,
 	    0, nullptr,
 	    1, &barrier
