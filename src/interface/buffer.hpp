@@ -28,9 +28,12 @@ public:
 
 	virtual ~Buffer() {}
 
-	virtual void map(void** memory) = 0;
-	virtual void map(uint32_t index, void** memory) = 0;
-	virtual void unmap(uint32_t index = 0) = 0;
+	virtual void write(
+		uint32_t index,
+		void* data,
+		uint32_t size,
+		uint32_t offset = 0
+	) = 0;
 };
 
 }

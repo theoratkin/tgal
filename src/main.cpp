@@ -433,10 +433,7 @@ public:
 
 		ubo.proj[1][1] *= -1;
 
-		void* data;
-		uniform_buffer->map(current_image, &data);
-		memcpy(data, &ubo, sizeof(ubo));
-		uniform_buffer->unmap(current_image);
+		uniform_buffer->write(current_image, &ubo, sizeof(ubo));
 	}
 
 	void draw_frame()

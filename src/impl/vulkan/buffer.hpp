@@ -15,9 +15,16 @@ public:
 	Buffer(Device* device, const CreateInfo& info);
 	~Buffer();
 
-	virtual void map(void** memory) override;
-	virtual void map(uint32_t index, void** memory) override;
-	virtual void unmap(uint32_t index = 0) override;
+	virtual void write(
+		uint32_t index,
+		void* data,
+		uint32_t size,
+		uint32_t offset = 0
+	) override;
+
+	void map(void** memory);
+	void map(uint32_t index, void** memory);
+	void unmap(uint32_t index = 0);
 
 	VkBuffer vk_object(uint32_t index = 0) const
 	{ return m_buffers[index]; }

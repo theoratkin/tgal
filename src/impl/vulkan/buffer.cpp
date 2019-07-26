@@ -44,6 +44,18 @@ Buffer::~Buffer()
 	}
 }
 
+void Buffer::write(
+	uint32_t index,
+	void* data,
+	uint32_t size,
+	uint32_t offset
+)
+{
+	void* mdata;
+	map(index, &mdata);
+	memcpy((uint8_t*)mdata + offset, data, size);
+	unmap(index);
+}
 
 void Buffer::map(void** memory)
 {
