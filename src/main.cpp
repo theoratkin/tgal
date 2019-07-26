@@ -523,9 +523,6 @@ public:
 private:
 	bool exit_requested = false;
 
-	std::vector<Vertex> vertices;
-	std::vector<uint32_t> indices;
-
 	DriverSelector* selector;
 
 	Window* window;
@@ -533,19 +530,21 @@ private:
 	PhysicalDevice* physical_dev;
 	Device* device;
 	Swapchain* swapchain;
+	Image* depth_image;
 	RenderPass* render_pass;
 	Framebuffer* framebuffer;
+
 	DescriptorSetLayout* descriptor_set_layout;
 	Pipeline* pipeline;
-	CommandBuffer* commands;
 
+	std::vector<Vertex> vertices;
+	std::vector<uint32_t> indices;
+	Image* texture;
+	CommandBuffer* commands;
 	Buffer* index_buffer;
 	Buffer* vertex_buffer;
-	DescriptorSet* descriptor_set;
 	Buffer* uniform_buffer;
-
-	Image* texture;
-	Image* depth_image;
+	DescriptorSet* descriptor_set;
 };
 
 /* Main */
