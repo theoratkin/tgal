@@ -35,5 +35,17 @@ flags += ' -I' + src_dir
 flags += ' -isystem' + lib_dir
 flags += ' -fdiagnostics-color'
 
-# Compile program.
-env.Program('ngal', sources, parse_flags = flags)
+if int(ARGUMENTS.get('shared', 0)):
+    # Make shaded library.
+    i=0
+    for source in sources:
+        if source.get_path() == 'src/main.cpp':
+            break
+        i += 1
+    del sources[i]
+    env.SharedLibrary('ngal', sources, parse_flags = flags)
+else:
+    # Compile program.
+    env.Program('ngal', sources, parse_flags = flags)
+
+exit(0)
