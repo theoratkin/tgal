@@ -47,5 +47,3 @@ if int(ARGUMENTS.get('shared', 0)):
 else:
     # Compile program.
     env.Program('ngal', sources, parse_flags = flags)
-
-exit(0)
