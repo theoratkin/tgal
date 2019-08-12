@@ -66,8 +66,8 @@ private:
 
 	VkSwapchainKHR m_swapchain;
 
-	SwapchainImage m_image;
 	VkExtent2D m_extent;
+	SwapchainImage m_image;
 
 	uint32_t m_current_image_index = 0;
 
