@@ -5,6 +5,8 @@
 
 namespace ngal {
 
+class Swapchain;
+
 enum class ImageUsage {
     Sampled = 0x00000004,
     Storage = 0x00000008,
@@ -30,6 +32,8 @@ public:
 		float min_lod = 0;
 		float max_lod;
 		float mip_lod_bias = 0;
+
+		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~Image() {}

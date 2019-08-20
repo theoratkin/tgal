@@ -1,8 +1,10 @@
 #pragma once
 
-#include "render_pass.hpp"
+#include "swapchain.hpp"
 
 namespace ngal {
+
+class RenderPass;
 
 // Represents a single or multiple identical frambuffers.
 class Framebuffer {
@@ -10,7 +12,7 @@ public:
 	struct CreateInfo {
 		RenderPass* render_pass;
 		uint32_t width, height;
-		size_t count;
+		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~Framebuffer() {}

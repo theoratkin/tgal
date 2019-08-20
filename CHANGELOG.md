@@ -11,12 +11,18 @@ adheres to [Semantic Versioning][semver].
 ## [TODO]
 ### Add
 - Automatic cleanup.
-- Automatic swapchain recreation.
+- Commands re-recording.
 - Proper descriptor set allocation.
 - Different command buffer for single time commands.
 - Different queue for commands.
 - Choose image format correctly when loading an image from a file.
 - OpenGL support.
+- Shader caching.
+
+
+## [Unreleased]
+### Add
+- Automatic swapchain recreation.
 
 
 ## [0.2.0] - 2019-07-26

@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "interface/buffer.hpp"
+#include "swapchain.hpp"
 #include "vk_mem_alloc.h"
 
 namespace ngal_impl {
@@ -10,17 +11,18 @@ namespace vulkan {
 
 class Device;
 
-class Buffer : public ngal::Buffer {
+class Buffer : public ngal::Buffer, public SwapchainDependant {
 public:
 	Buffer(Device* device, const CreateInfo& info);
 	~Buffer();
 
 	virtual void write(
-		uint32_t index,
 		void* data,
 		uint32_t size,
 		uint32_t offset = 0
 	) override;
+
+	virtual void recreate(Swapchain* swapchain) override;
 
 	void map(void** memory);
 	void map(uint32_t index, void** memory);
@@ -48,6 +50,8 @@ public:
 	);
 
 private:
+	void create(const CreateInfo& info);
+	void destroy();
 
 	bool need_staging_buffer(const CreateInfo& info) const noexcept;
 
@@ -56,6 +60,8 @@ private:
 	VkBufferUsageFlagBits get_vk_usage(ngal::BufferUsage usage) const noexcept;
 
 private:
+	CreateInfo m_info;
+
 	Device* p_device;
 	VkDevice m_vk_device;
 

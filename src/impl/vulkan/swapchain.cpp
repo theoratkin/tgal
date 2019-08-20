@@ -10,47 +10,106 @@ namespace ngal_impl {
 namespace vulkan {
 
 Swapchain::Swapchain(
-	Device* device,
+	SwapchainCreator* creator,
+	Window* window,
 	const VkSwapchainKHR& swapchain,
-	VkExtent2D extent,
-	VkFormat image_format
+	const SwapchainSupportDetails& details,
+	VkSurfaceFormatKHR surface_format,
+	VkPresentModeKHR present_mode,
+	VkExtent2D extent
 ) :
-	p_device(device),
-	m_vk_device(device->vk_object()),
-	m_graphics_queue(device->graphics_queue()),
-	m_present_queue(device->present_queue()),
+	p_creator(creator),
+	p_device(creator->device()),
+	m_vk_device(p_device->vk_object()),
+	m_graphics_queue(p_device->graphics_queue()),
+	m_present_queue(p_device->present_queue()),
+	p_window(window),
 	m_swapchain(swapchain),
+	m_support_details(details),
+	m_surface_format(surface_format),
+	m_present_mode(present_mode),
 	m_extent(extent),
 	m_image(this)
 {
-	m_image.m_vk_format = image_format;
+	m_image.m_vk_format = m_surface_format.format;
 
-	// Get swap chain images.
-	uint32_t image_count;
-	vkGetSwapchainImagesKHR(m_vk_device, swapchain, &image_count, nullptr);
-	m_image.m_images.resize(image_count);
-	vkGetSwapchainImagesKHR(m_vk_device, swapchain, &image_count, m_image.m_images.data());
-
-	// Creating image views.
-	create_image_views();
-
-	// TODO: Move it do Device.
+	create();
 	create_sync_objects();
 }
 
 Swapchain::~Swapchain()
 {
-	for (auto image_view : m_image.m_image_views) {
-		vkDestroyImageView(m_vk_device, image_view, nullptr);
-	}
-
-	vkDestroySwapchainKHR(m_vk_device, m_swapchain, nullptr);
+	destroy();
 
 	for (size_t i = 0; i < m_max_frames_in_flight; ++i) {
 		vkDestroySemaphore(m_vk_device, m_image_available_semaphores[i], nullptr);
 		vkDestroySemaphore(m_vk_device, m_render_finished_semaphores[i], nullptr);
 		vkDestroyFence(m_vk_device, m_in_flight_fences[i], nullptr);
 	}
+}
+
+void Swapchain::create()
+{
+	// Get swap chain images.
+	uint32_t image_count;
+	vkGetSwapchainImagesKHR(m_vk_device, m_swapchain, &image_count, nullptr);
+	m_image.m_images.resize(image_count);
+	vkGetSwapchainImagesKHR(
+		m_vk_device, m_swapchain, &image_count, m_image.m_images.data());
+
+	// Creating image views.
+	create_image_views();
+}
+
+void Swapchain::destroy()
+{
+	for (auto image_view : m_image.m_image_views) {
+		vkDestroyImageView(m_vk_device, image_view, nullptr);
+	}
+
+	vkDestroySwapchainKHR(m_vk_device, m_swapchain, nullptr);
+}
+
+void Swapchain::recreate()
+{
+	// Waiting for device to finish everything.
+	vkDeviceWaitIdle(m_vk_device);
+
+	// Destroying swapchain.
+	destroy();
+	// Querying support details.
+	m_support_details = SwapchainCreator::query_support(
+		p_device->physical_device()->vk_object(), p_window->surface);
+	// Choosing new extent.
+	m_extent
+		= p_creator->choose_extent(p_window, m_support_details.capabilities);
+	// Recreating swapchain with the same parameters.
+	m_swapchain = p_creator->create_vk_swapchain(
+		p_window->surface,
+		m_support_details,
+		m_surface_format,
+		m_present_mode,
+		m_extent
+	);
+	// Re-Initializing this object.
+	create();
+	// Recreating all dependants.
+	for (auto dep : m_dependants)
+		dep->recreate(this);
+}
+
+void Swapchain::add_dependant(SwapchainDependant* dep)
+{
+	m_dependants.push_back(dep);
+}
+
+void Swapchain::remove_dependant(SwapchainDependant* dep)
+{
+	size_t i = 0;
+	for (; i < m_dependants.size(); ++i)
+		if (m_dependants[i] == dep)
+			break;
+	m_dependants.erase(m_dependants.begin() + i);
 }
 
 void Swapchain::create_image_views()

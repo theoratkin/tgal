@@ -14,19 +14,43 @@ DescriptorSet::DescriptorSet(
 	Device* device,
 	const CreateInfo& info
 ) :
+	SwapchainDependant(info.swapchain),
+	m_info(info),
 	p_device(device),
 	m_vk_device(device->vk_object()),
-	m_layout(info.layout),
-	m_count(info.count)
+	m_layout(info.layout)
 {
+	create(info);
+}
+
+void DescriptorSet::create(const CreateInfo& info)
+{
+	m_count = 1;
+	if (info.swapchain != nullptr)
+		m_count = info.swapchain->images_count();
 	create_descriptor_pool(info);
 	create_descriptor_set(info);
 }
 
-DescriptorSet::~DescriptorSet()
+void DescriptorSet::recreate(Swapchain* swapchain)
+{
+	// Don't recreate if the swapchain has the same number of images.
+	if (swapchain->images_count() == m_count)
+		return;
+	destroy();
+	create(m_info);
+}
+
+void DescriptorSet::destroy()
 {
 	vkDestroyDescriptorPool(m_vk_device, m_descriptor_pool, nullptr);
 }
+
+DescriptorSet::~DescriptorSet()
+{
+	destroy();
+}
+
 
 void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
 {
@@ -36,14 +60,14 @@ void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
 
 	for (size_t i = 0; i < bindings_count; ++i) {
 		pool_sizes[i].type = static_cast<VkDescriptorType>(m_layout->descriptor(i).type);
-		pool_sizes[i].descriptorCount = info.count;
+		pool_sizes[i].descriptorCount = m_count;
 	}
 
 	VkDescriptorPoolCreateInfo pool_info = {};
 	pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
 	pool_info.poolSizeCount = pool_sizes.size();
 	pool_info.pPoolSizes = pool_sizes.data();
-	pool_info.maxSets = info.count;
+	pool_info.maxSets = m_count;
 
 	int res = vkCreateDescriptorPool(
 		m_vk_device, &pool_info,

@@ -9,7 +9,10 @@ class Swapchain;
 
 class SwapchainImage : public ImageImpl {
 public:
-	SwapchainImage(const Swapchain* swapchain) : m_swapchain(swapchain) {}
+	SwapchainImage(Swapchain* swapchain)
+		: ImageImpl(nullptr), m_swapchain(swapchain) {}
+
+	virtual void recreate(Swapchain* swapchain) override {}
 
 	virtual VkFormat vk_format() const override { return m_vk_format; }
 	virtual ngal::ImageUsage usage() const override

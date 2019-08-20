@@ -4,11 +4,12 @@
 
 #include "interface/command_buffer.hpp"
 #include "device.hpp"
+#include "swapchain.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
 
-class CommandBuffer : public ngal::CommandBuffer {
+class CommandBuffer : public ngal::CommandBuffer, public SwapchainDependant {
 public:
 	CommandBuffer(
 		Device* device,
@@ -17,10 +18,12 @@ public:
 	);
 	~CommandBuffer();
 
+	virtual void recreate(Swapchain* swapchain) override;
+
 	virtual void begin() override;
 	virtual void end() override;
 
-	virtual void begin_render_pass(const ngal::RenderPassInfo& info) override;
+	virtual void begin_render_pass(const ngal::RenderPass::BeginInfo& info) override;
 	virtual void end_render_pass() override;
 
 	virtual void bind_pipeline(ngal::Pipeline* pipeline) override;
@@ -58,15 +61,19 @@ public:
 	VkCommandBuffer vk_object(uint32_t index = 0) const { return m_buffers[index]; }
 
 private:
+	void create(const CreateInfo& info);
 	void allocate_buffers();
+	void destroy();
 	void create_buffer(VkCommandBuffer* buffer);
 
 private:
+	CreateInfo m_info;
 	Device* p_device;
 	VkDevice m_vk_device;
 	VkCommandPool m_pool;
 	std::vector<VkCommandBuffer> m_buffers;
-	bool m_one_time;
+	uint32_t m_buffers_count;
+	bool m_one_time_submit;
 };
 
 }}

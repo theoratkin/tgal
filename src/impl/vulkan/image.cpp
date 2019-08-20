@@ -5,21 +5,44 @@
 #include "buffer.hpp"
 #include "command_buffer.hpp"
 #include "utils.hpp"
+#include "swapchain.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
 
-Image::Image(Device* device, const CreateInfo& info)
-	:
+ImageImpl::ImageImpl(Swapchain* swapchain)
+	: SwapchainDependant(static_cast<ngal::Swapchain*>(swapchain))
+{}
+
+Image::Image(Device* device, const CreateInfo& info) :
+	ImageImpl(dynamic_cast<Swapchain*>(info.swapchain)),
+	m_info(info),
 	p_device(device),
 	m_vk_device(device->vk_object()),
-	m_usage(info.usage),
 	m_allocator(device->allocator()),
+	m_usage(info.usage),
 	m_format(utils::get_vk_format(info.format))
 {
+	create();
+}
+
+Image::~Image()
+{
+	destroy();
+}
+
+
+void Image::create()
+{
+	if (m_info.swapchain != nullptr)
+	{
+		m_info.width = m_info.swapchain->extent().w;
+		m_info.height = m_info.swapchain->extent().h;
+	}
+
 	// Getting usage bits.
-	uint32_t usage = get_vk_usage(info.usage);
-	if (need_staging_buffer(info)) {
+	uint32_t usage = get_vk_usage(m_info.usage);
+	if (need_staging_buffer(m_info)) {
 		usage |=
 			VK_BUFFER_USAGE_TRANSFER_DST_BIT |
 			VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
@@ -27,16 +50,16 @@ Image::Image(Device* device, const CreateInfo& info)
 
 	// Creating the image.
 	create_image(
-		info.width, info.height,
+		m_info.width, m_info.height,
 		m_format,
 		static_cast<VkImageUsageFlagBits>(usage),
-		info.access,
-		info.mip_levels,
+		m_info.access,
+		m_info.mip_levels,
 		&m_image, &m_allocation
 	);
 
 	// Depth image.
-	if (info.usage == ngal::ImageUsage::DepthStencilAttachment) {
+	if (m_info.usage == ngal::ImageUsage::DepthStencilAttachment) {
 		transition_image_layout(
 			m_image, m_format, 
 			VK_IMAGE_LAYOUT_UNDEFINED,
@@ -45,53 +68,76 @@ Image::Image(Device* device, const CreateInfo& info)
 		);
 	}
 	// Texture image.
-	else if (info.usage == ngal::ImageUsage::Sampled &&
-			need_staging_buffer(info))
+	else if (m_info.usage == ngal::ImageUsage::Sampled &&
+			need_staging_buffer(m_info))
 	{
-		// Staging buffer.
-		VkBuffer staging_buffer;
-		VmaAllocation staging_buffer_alloc;
-		// Image size in bytes: w * h * 4.
-		uint32_t image_size = info.width * info.height * sizeof(uint32_t);
-
-		Buffer::create_staging_buffer(
-			p_device, 
-			image_size, info.data,
-			&staging_buffer, &staging_buffer_alloc
-		);
-
-		transition_image_layout(
-			m_image,
-			m_format,
-			VK_IMAGE_LAYOUT_UNDEFINED,
-			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-			info.mip_levels
-		);
-		copy_buffer_to_image(
-			staging_buffer, m_image,
-			info.width, info.height
-		);
-		generate_mipmaps(
-			m_image, m_format,
-			info.width, info.height,
-			info.mip_levels
-		);
-
-		vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
+		create_texture_image(
+			m_info.data, m_info.width, m_info.height, m_info.mip_levels);
 	}
 
 	// Choosing aspect mask.
 	VkImageAspectFlags aspect_mask = VK_IMAGE_ASPECT_COLOR_BIT;
-	if (info.usage == ngal::ImageUsage::DepthStencilAttachment)
+	if (m_info.usage == ngal::ImageUsage::DepthStencilAttachment)
 		aspect_mask = VK_IMAGE_ASPECT_DEPTH_BIT;
 	// Creating image view.
-	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, info.mip_levels);
+	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, m_info.mip_levels);
 
 	// Creating sampler.
-	create_sampler(info);
+	create_sampler(m_info);
 }
 
-Image::~Image()
+void Image::create_texture_image(
+	const void* data,
+	uint32_t width,
+	uint32_t height,
+	uint32_t mip_levels)
+{
+	// Staging buffer.
+	VkBuffer staging_buffer;
+	VmaAllocation staging_buffer_alloc;
+	// Image size in bytes: w * h * 4.
+	uint32_t image_size = width * height * sizeof(uint32_t);
+
+	Buffer::create_staging_buffer(
+		p_device, 
+		image_size, data,
+		&staging_buffer, &staging_buffer_alloc
+	);
+
+	transition_image_layout(
+		m_image,
+		m_format,
+		VK_IMAGE_LAYOUT_UNDEFINED,
+		VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+		mip_levels
+	);
+	copy_buffer_to_image(
+		staging_buffer, m_image,
+		width, height
+	);
+	generate_mipmaps(
+		m_image, m_format,
+		width, height,
+		mip_levels
+	);
+
+	vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
+}
+
+void Image::recreate(Swapchain* swapchain)
+{
+	// Don't recreate if extent if the same.
+	if (swapchain->extent().w == m_info.width &&
+		swapchain->extent().h == m_info.height)
+	{
+		return;
+	}
+
+	destroy();
+	create();
+}
+
+void Image::destroy()
 {
 	vkDestroySampler(m_vk_device, m_sampler, nullptr);
 	vkDestroyImageView(m_vk_device, m_view, nullptr);

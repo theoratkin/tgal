@@ -3,7 +3,8 @@
 #include <vector>
 #include "buffer.hpp"
 #include "image.hpp"
-#include "interface/descriptor_set_layout.hpp"
+#include "swapchain.hpp"
+#include "descriptor_set_layout.hpp"
 
 namespace ngal {
 
@@ -36,7 +37,7 @@ struct DescriptorSet {
 	struct CreateInfo {
 		DescriptorSetLayout* layout;
 		std::vector<DescriptorWrite> writes;
-		uint32_t count;
+		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~DescriptorSet() {}

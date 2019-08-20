@@ -9,21 +9,31 @@ namespace ngal_impl {
 namespace vulkan {
 
 Buffer::Buffer(Device* device, const CreateInfo& info) :
+	SwapchainDependant(info.swapchain),
+	m_info(info),
 	p_device(device),
 	m_vk_device(device->vk_object()),
-	m_allocator(device->allocator()),
-	m_buffers_count(info.count)
+	m_allocator(device->allocator())
 {
-	m_allocations.resize(info.count);
-	m_buffers.resize(info.count);
+	create(info);
+}
+
+void Buffer::create(const CreateInfo& info)
+{
+	m_buffers_count = 1;
+	if (info.swapchain != nullptr)
+		m_buffers_count = info.swapchain->images_count();
+
+	m_allocations.resize(m_buffers_count);
+	m_buffers.resize(m_buffers_count);
 
 	uint32_t usage = get_vk_usage(info.usage);
 	if (need_staging_buffer(info))
 		usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 
-	for (uint32_t i = 0; i < info.count; ++i) {
+	for (uint32_t i = 0; i < m_buffers_count; ++i) {
 		create_buffer(
-			device,
+			p_device,
 			info.size,
 			static_cast<VkBufferUsageFlagBits>(usage),
 			info.access,
@@ -38,21 +48,34 @@ Buffer::Buffer(Device* device, const CreateInfo& info) :
 	}
 }
 
-Buffer::~Buffer()
+void Buffer::destroy()
 {
 	for (uint32_t i = 0; i < m_buffers_count; ++i) {
 		vmaDestroyBuffer(m_allocator, m_buffers[i], m_allocations[i]);
 	}
 }
 
+void Buffer::recreate(Swapchain* swapchain)
+{
+	// Don't recreate if the swapchain has the same number of images.
+	if (swapchain->images_count() == m_buffers_count)
+		return;
+	destroy();
+	create(m_info);
+}
+
+Buffer::~Buffer()
+{
+	destroy();
+}
+
 void Buffer::write(
-	uint32_t index,
 	void* data,
 	uint32_t size,
-	uint32_t offset
-)
+	uint32_t offset)
 {
 	void* mdata;
+	uint32_t index = m_info.swapchain->current_image_index();
 	map(index, &mdata);
 	memcpy((uint8_t*)mdata + offset, data, size);
 	unmap(index);
@@ -146,11 +169,10 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 		&staging_buffer_alloc
 	);
 
-	for (uint32_t i = 0; i < info.count; ++i) {
+	for (uint32_t i = 0; i < m_buffers_count; ++i) {
 		// Copying buffers.
 		ngal::CommandBuffer::CreateInfo cmd_buffer_info;
-		cmd_buffer_info.count = 1;
-		cmd_buffer_info.one_time = true;
+		cmd_buffer_info.one_time_submit = true;
 		CommandBuffer* single_time_cmd
 			= static_cast<CommandBuffer*>(p_device->create_command_buffer(cmd_buffer_info));
 

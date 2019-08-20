@@ -2,6 +2,7 @@
 
 #include "enum_flag_operators.hpp"
 #include "types.hpp"
+#include "swapchain.hpp"
 
 namespace ngal {
 
@@ -23,13 +24,12 @@ public:
 		MemoryAccess access;
 		uint32_t size;
 		const void* data = nullptr;
-		uint32_t count = 1;
+		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~Buffer() {}
 
 	virtual void write(
-		uint32_t index,
 		void* data,
 		uint32_t size,
 		uint32_t offset = 0

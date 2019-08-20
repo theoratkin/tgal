@@ -20,11 +20,9 @@ SwapchainCreator::SwapchainCreator(
 
 Swapchain* SwapchainCreator::create_swapchain(Window* window)
 {
-	VkSurfaceKHR surface = window->surface;
-
 	// Swap chain support details.
 	SwapchainSupportDetails swapchain_support
-		= SwapchainCreator::query_support(m_physical_device, surface);
+		= SwapchainCreator::query_support(m_physical_device, window->surface);
 
 	// Surface format.
 	VkSurfaceFormatKHR surface_format
@@ -37,6 +35,37 @@ Swapchain* SwapchainCreator::create_swapchain(Window* window)
 	// Extent.
 	VkExtent2D extent = choose_extent(window, swapchain_support.capabilities);
 
+	// Creating VkSwapchain.
+	VkSwapchainKHR vk_swapchain = create_vk_swapchain(
+		window->surface,
+		swapchain_support,
+		surface_format,
+		present_mode,
+		extent
+	);
+
+	// Creating the swapchain object.
+	Swapchain* swapchain = new Swapchain(
+		this,
+		window,
+		vk_swapchain,
+		swapchain_support,
+		surface_format,
+		present_mode,
+		extent
+	);
+	
+	// Returning the swapchain object.
+	return swapchain;
+}
+
+VkSwapchainKHR SwapchainCreator::create_vk_swapchain(
+	VkSurfaceKHR surface,
+	SwapchainSupportDetails swapchain_support,
+	VkSurfaceFormatKHR surface_format,
+	VkPresentModeKHR present_mode,
+	VkExtent2D extent)
+{
 	// How many images we would like to have in the swap chain.
 	//
 	// It is recommended to request at least one more image than minimum
@@ -129,17 +158,9 @@ Swapchain* SwapchainCreator::create_swapchain(Window* window)
 		throw std::runtime_error("Failed to create swap chain!");
 	}
 
-	// Creating the swapchain object.
-	Swapchain* swapchain = new Swapchain(
-		p_device,
-		vk_swapchain,
-		extent,
-		surface_format.format
-	);
-	
-	// Returning the swapchain object.
-	return swapchain;
+	return vk_swapchain;
 }
+
 
 VkSurfaceFormatKHR SwapchainCreator::choose_surface_format(
 	const std::vector<VkSurfaceFormatKHR>& available_formats)
@@ -209,7 +230,7 @@ VkExtent2D SwapchainCreator::choose_extent(
 		static_cast<uint32_t>(height)
 	};
 	
-	// Use either actual extent or max extent if it less than the actual and
+	// Use either actual extent or max extent if it is less than the actual and
 	// greater than minimal. Otherwise use minimal.
 	actual_extent.width = std::max(
 		capabilities.minImageExtent.width,

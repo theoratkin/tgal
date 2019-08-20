@@ -103,11 +103,11 @@ public:
 	{
 		Image::CreateInfo info;
 		{
-			info.width = swapchain->extent().w;
-			info.height = swapchain->extent().h;
 			info.format = Format::D32SF;
 			info.usage = ImageUsage::DepthStencilAttachment;
 			info.access = MemoryAccess::GpuOnly;
+			// Depth image depends on swapchain extent.
+			info.swapchain = swapchain;
 		}
 		depth_image = device->create_image(info);
 	}
@@ -129,7 +129,7 @@ public:
 			info.render_pass = render_pass;
 			info.width = swapchain->extent().w;
 			info.height = swapchain->extent().h;
-			info.count = swapchain->images_count();
+			info.swapchain = swapchain;
 		}
 		framebuffer = device->create_framebuffer(info);
 	}
@@ -322,7 +322,7 @@ public:
 			buffer_info.size = sizeof(UniformBufferObject);
 			buffer_info.usage = BufferUsage::UniformBuffer;
 			buffer_info.access = MemoryAccess::CpuOnly;
-			buffer_info.count = swapchain->images_count();
+			buffer_info.swapchain = swapchain;
 		}
 		uniform_buffer = device->create_buffer(buffer_info);
 	}
@@ -345,7 +345,7 @@ public:
 				DescriptorWrite(image_info)
 			};
 			// Descriptor sets count.
-			info.count = swapchain->images_count();
+			info.swapchain = swapchain;
 		}
 
 		descriptor_set = device->create_descriptor_set(info);
@@ -354,7 +354,7 @@ public:
 	void record_commands()
 	{
 		CommandBuffer::CreateInfo command_buffer_info;
-		command_buffer_info.count = swapchain->images_count();
+		command_buffer_info.swapchain = swapchain;
 
 		// Create commands buffer.
 		commands = device->create_command_buffer(command_buffer_info);
@@ -363,7 +363,7 @@ public:
 		commands->begin();
 
 		// Render pass.
-		RenderPassInfo render_pass_info;
+		RenderPass::BeginInfo render_pass_info;
 		{
 			render_pass_info.render_pass = render_pass;
 			render_pass_info.framebuffer = framebuffer;
@@ -407,7 +407,7 @@ public:
 		}
 	}
 
-	void update_uniform_buffer(uint32_t current_image)
+	void update_uniform_buffer()
 	{
 		static auto start_time = std::chrono::high_resolution_clock::now();
 
@@ -433,19 +433,19 @@ public:
 
 		ubo.proj[1][1] *= -1;
 
-		uniform_buffer->write(current_image, &ubo, sizeof(ubo));
+		uniform_buffer->write(&ubo, sizeof(ubo));
 	}
 
 	void draw_frame()
 	{
 		if (!swapchain->acquire_next_image()) {
-			recreate_swapchain();
+			swapchain->recreate();
 			return;
 		}
-		update_uniform_buffer(swapchain->current_image_index());
+		update_uniform_buffer();
 		swapchain->draw(commands);
 		if (!swapchain->present()) {
-			recreate_swapchain();
+			swapchain->recreate();
 		}
 	}
 
@@ -470,33 +470,17 @@ public:
 
 	/* Cleanup */
 
-	void recreate_swapchain()
-	{
-		// TODO: Handle window minimization.
-
-		device->wait_idle();
-		cleanup_swapchain();
-
-		create_swapchain();
-		create_depth_image();
-		create_render_pass();
-		create_framebuffer();
-		create_uniform_buffer();
-		create_descriptor_set();
-		record_commands();
-	}
-
 	void cleanup_swapchain()
 	{
-		delete framebuffer;
-		delete depth_image;
+		// TODO: Rerecord commands.
 		delete commands;
-		delete render_pass;
-		delete swapchain;
-
+		delete descriptor_set;
 		delete uniform_buffer;
 
-		delete descriptor_set;
+		delete framebuffer;
+		delete render_pass;
+		delete depth_image;
+		delete swapchain;
 	}
 
 	void cleanup()

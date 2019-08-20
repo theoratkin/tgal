@@ -13,19 +13,25 @@ namespace vulkan {
 
 class Device;
 
-struct SwapchainSupportDetails {
-	VkSurfaceCapabilitiesKHR capabilities;
-	std::vector<VkSurfaceFormatKHR> formats;
-	std::vector<VkPresentModeKHR> present_modes;
-};
-
 class SwapchainCreator {
 public:
 	SwapchainCreator(
 		Device* device
 	);
 
+	/* Creation */
+
 	Swapchain* create_swapchain(Window* window);
+
+	VkSwapchainKHR create_vk_swapchain(
+		VkSurfaceKHR surface,
+		SwapchainSupportDetails swapchain_support,
+		VkSurfaceFormatKHR surface_format,
+		VkPresentModeKHR present_mode,
+		VkExtent2D extent
+	);
+
+	/* Querying */
 
 	VkSurfaceFormatKHR choose_surface_format(
 			const std::vector<VkSurfaceFormatKHR>& available_formats);
@@ -41,6 +47,9 @@ public:
 	static SwapchainSupportDetails query_support(
 			const VkPhysicalDevice& device, const VkSurfaceKHR& surface);
 
+	/* Getters */
+
+	Device* device() const { return p_device; }
 
 private:
 	VkPhysicalDevice m_physical_device;

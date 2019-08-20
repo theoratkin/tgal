@@ -5,8 +5,29 @@
 namespace ngal_impl {
 namespace vulkan {
 
-RenderPass::RenderPass(Device* device, CreateInfo info)
-	: p_device(device)
+RenderPass::RenderPass(Device* device, const CreateInfo& info) :
+	SwapchainDependant(nullptr),
+	m_info(info),
+	p_device(device)
+{
+	for (const ngal::Image* image : info.attachments)
+	{
+		auto impl = dynamic_cast<const ImageImpl*>(image);
+		if (impl->depends_on_swapchain()) {
+			SwapchainDependant::set_swapchain(impl->swapchain());
+			break;
+		}
+	}
+
+	create(m_info);
+}
+
+RenderPass::~RenderPass()
+{
+	destroy();
+}
+
+void RenderPass::create(const CreateInfo& info)
 {
 	// Create attachments.
 	std::vector<VkAttachmentDescription> attachments;
@@ -21,23 +42,8 @@ RenderPass::RenderPass(Device* device, CreateInfo info)
 		bool depth_stencil
 			= image->usage() == ngal::ImageUsage::DepthStencilAttachment;
 
-		VkAttachmentDescription attachment_desc = {};
-		attachment_desc.format = image->vk_format();
-		attachment_desc.samples = VK_SAMPLE_COUNT_1_BIT;
-		attachment_desc.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-
-		attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-		if (depth_stencil)
-			attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-
-		attachment_desc.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-		attachment_desc.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-		attachment_desc.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-
-		attachment_desc.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-		if (depth_stencil)
-			attachment_desc.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-
+		auto attachment_desc = create_attachment_desc(
+			image->vk_format(), depth_stencil);
 		attachments.push_back(attachment_desc);
 
 		if (depth_stencil)
@@ -86,7 +92,7 @@ RenderPass::RenderPass(Device* device, CreateInfo info)
 
 	// Creating the render pass.
 	int res = vkCreateRenderPass(
-		device->vk_object(),
+		p_device->vk_object(),
 		&render_pass_info,
 		nullptr,
 		&m_render_pass
@@ -97,9 +103,41 @@ RenderPass::RenderPass(Device* device, CreateInfo info)
 	}
 }
 
-RenderPass::~RenderPass()
+VkAttachmentDescription RenderPass::create_attachment_desc(
+	VkFormat format, bool depth_stencil)
+{
+		VkAttachmentDescription attachment_desc = {};
+		attachment_desc.format = format;
+		attachment_desc.samples = VK_SAMPLE_COUNT_1_BIT;
+		attachment_desc.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+
+		if (depth_stencil)
+			attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		else
+			attachment_desc.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+
+		attachment_desc.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		attachment_desc.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		attachment_desc.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+
+		if (depth_stencil)
+			attachment_desc.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+		else
+			attachment_desc.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+		return attachment_desc;
+}
+
+void RenderPass::destroy()
 {
 	vkDestroyRenderPass(p_device->vk_object(), m_render_pass, nullptr);
+	m_attachments.clear();
+}
+
+void RenderPass::recreate(Swapchain* swapchain)
+{
+	destroy();
+	create(m_info);
 }
 
 }}

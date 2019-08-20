@@ -17,16 +17,28 @@ CommandBuffer::CommandBuffer(
 	const CreateInfo& info,
 	const VkCommandPool& pool
 ) :
+	SwapchainDependant(info.swapchain),
+	m_info(info),
 	p_device(device),
 	m_vk_device(device->vk_object()),
 	m_pool(pool),
-	m_one_time(info.one_time)
+	m_one_time_submit(info.one_time_submit)
 {
-	m_buffers.resize(info.count);
-	allocate_buffers();
+	create(info);
 }
 
-CommandBuffer::~CommandBuffer()
+void CommandBuffer::recreate(Swapchain* swapchain)
+{
+	// Don't recreate if the swapchain has the same number of images.
+#if 0
+	if (swapchain->images_count() == m_buffers_count)
+		return;
+#endif
+	destroy();
+	create(m_info);
+}
+
+void CommandBuffer::destroy()
 {
 	vkFreeCommandBuffers(
 		m_vk_device,
@@ -36,13 +48,27 @@ CommandBuffer::~CommandBuffer()
 	);
 }
 
+CommandBuffer::~CommandBuffer()
+{
+	destroy();
+}
+
+void CommandBuffer::create(const CreateInfo& info)
+{
+	m_buffers_count = 1;
+	if (info.swapchain != nullptr)
+		m_buffers_count = info.swapchain->images_count();
+	m_buffers.resize(m_buffers_count);
+	allocate_buffers();
+}
+
 void CommandBuffer::allocate_buffers()
 {
 	VkCommandBufferAllocateInfo alloc_info = {};
 	alloc_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
 	alloc_info.commandPool = m_pool;
 	alloc_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-	alloc_info.commandBufferCount = m_buffers.size();
+	alloc_info.commandBufferCount = m_buffers_count;
 
 	int res = vkAllocateCommandBuffers(
 		m_vk_device, &alloc_info,
@@ -58,7 +84,7 @@ void CommandBuffer::begin()
 	for (auto& buffer : m_buffers) {
 		VkCommandBufferBeginInfo begin_info = {};
 		begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-		if (m_one_time)
+		if (m_one_time_submit)
 			begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 		else
 			begin_info.flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT;
@@ -80,7 +106,7 @@ void CommandBuffer::end()
 	}
 }
 
-void CommandBuffer::begin_render_pass(const ngal::RenderPassInfo& info)
+void CommandBuffer::begin_render_pass(const ngal::RenderPass::BeginInfo& info)
 {
 	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
 		VkRenderPassBeginInfo render_pass_info = {};

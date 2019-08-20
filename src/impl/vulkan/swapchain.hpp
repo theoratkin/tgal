@@ -5,34 +5,40 @@
 
 #include "interface/swapchain.hpp"
 #include "swapchain_image.hpp"
+#include "swapchain_dependant.hpp"
+#include "window.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
 
 class Device;
 class SwapchainCreator;
+class SwapchainDependant;
+
+struct SwapchainSupportDetails {
+	VkSurfaceCapabilitiesKHR capabilities;
+	std::vector<VkSurfaceFormatKHR> formats;
+	std::vector<VkPresentModeKHR> present_modes;
+};
 
 class Swapchain : public ngal::Swapchain {
 public:
 	Swapchain(
-		Device* device,
+		SwapchainCreator* creator,
+		Window* window,
 		const VkSwapchainKHR& swapchain,
-		VkExtent2D m_extent,
-		VkFormat m_image_format
+		const SwapchainSupportDetails& details,
+		VkSurfaceFormatKHR surface_format,
+		VkPresentModeKHR present_mode,
+		VkExtent2D extent
 	);
 
 	~Swapchain();
 
-	/* Interface */
+	void create();
+	void destroy();
 
-	virtual const ngal::Image* image() const override
-	{ return &m_image; }
-	virtual ngal::Extent extent() const override
-	{ return ngal::Extent(m_extent.width, m_extent.height); }
-	virtual uint32_t images_count() const override
-	{ return m_image.m_images.size(); }
-
-	// Rendering.
+	/* Rendering. */
 
 	virtual bool acquire_next_image() override;
 	virtual void draw(ngal::CommandBuffer* commands) override;
@@ -41,7 +47,22 @@ public:
 	virtual uint32_t current_image_index() const override
 	{ return m_current_image_index; };
 
+	/* Dependants */
+
+	virtual void recreate() override;
+
+	void add_dependant(SwapchainDependant* dep);
+
+	void remove_dependant(SwapchainDependant* dep);
+
 	/* Getters */
+
+	virtual const ngal::Image* image() const override
+	{ return &m_image; }
+	virtual ngal::Extent extent() const override
+	{ return ngal::Extent(m_extent.width, m_extent.height); }
+	virtual uint32_t images_count() const override
+	{ return m_image.m_images.size(); }
 
 	VkFormat vk_image_format() const { return m_image.m_vk_format; }
 	VkExtent2D vk_extent() const { return m_extent; }
@@ -51,10 +72,9 @@ private:
 	void create_sync_objects();
 
 private:
-	// Swapchain creator needs to fill private fields.
-	friend class SwapchainCreator;
-
 	/* Device objects */
+
+	SwapchainCreator* p_creator;
 
 	Device* p_device;
 	VkDevice m_vk_device;
@@ -64,7 +84,13 @@ private:
 
 	/* Swapchain objects */
 
+	Window* p_window;
+
 	VkSwapchainKHR m_swapchain;
+
+	SwapchainSupportDetails m_support_details;
+	VkSurfaceFormatKHR m_surface_format;
+	VkPresentModeKHR m_present_mode;
 
 	VkExtent2D m_extent;
 	SwapchainImage m_image;
@@ -85,6 +111,9 @@ private:
 	/* Resize */
 
 	bool m_framebuffer_resized = false;
+
+	/* Dependants */
+	std::vector<SwapchainDependant*> m_dependants;
 };
 
 }}

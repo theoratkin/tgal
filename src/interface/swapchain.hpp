@@ -27,6 +27,8 @@ public:
 	virtual bool present() = 0;
 
 	virtual uint32_t current_image_index() const = 0;
+
+	virtual void recreate() = 0;
 };
 
 }

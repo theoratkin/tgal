@@ -4,14 +4,17 @@
 #include "vk_mem_alloc.h"
 
 #include "interface/image.hpp"
+#include "swapchain_dependant.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
 
 class Device;
 
-class ImageImpl : public ngal::Image {
+class ImageImpl : public ngal::Image, public SwapchainDependant {
 public:
+	ImageImpl(Swapchain* swapchain);
+
 	virtual VkFormat vk_format() const = 0;
 	virtual VkImageView vk_image_view(size_t i = 0) const = 0;
 };
@@ -20,6 +23,8 @@ class Image : public ImageImpl {
 public:
 	Image(Device* device, const CreateInfo& info);
 	~Image();
+
+	virtual void recreate(Swapchain* swapchain) override;
 
 	virtual ngal::ImageUsage usage() const override { return m_usage; }
 
@@ -37,11 +42,22 @@ public:
 	VkSampler sampler() const { return m_sampler; }
 
 private:
+	void create();
+	void create_texture_image(
+		const void* data,
+		uint32_t width,
+		uint32_t height,
+		uint32_t mip_levels
+	);
+
+	void destroy();
+
 	void transition_image_layout(
 		const VkImage& image, VkFormat format,
 		VkImageLayout old_layout, VkImageLayout new_layout,
 		uint32_t mip_levels
 	);
+
 	void copy_buffer_to_image(
 		VkBuffer buffer, VkImage image, uint32_t width, uint32_t height);
 
@@ -58,14 +74,21 @@ private:
 	VkImageUsageFlagBits get_vk_usage(ngal::ImageUsage usage) const noexcept;
 
 private:
+	CreateInfo m_info;
+
 	Device* p_device;
 	VkDevice m_vk_device;
-	ngal::ImageUsage m_usage;
+
 	VmaAllocator m_allocator;
 	VmaAllocation m_allocation;
+
+	ngal::ImageUsage m_usage;
 	VkFormat m_format;
+
 	VkImage m_image;
+
 	VkImageView m_view;
+
 	VkSampler m_sampler;
 };
 

@@ -83,8 +83,7 @@ Device::create_command_buffer(const ngal::CommandBuffer::CreateInfo& info)
 CommandBuffer* Device::begin_single_time_commands()
 {
 	ngal::CommandBuffer::CreateInfo info;
-	info.count = 1;
-	info.one_time = true;
+	info.one_time_submit = true;
 
 	return new CommandBuffer(this, info, m_graphics_command_pool);
 }

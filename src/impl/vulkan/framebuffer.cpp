@@ -4,21 +4,42 @@
 namespace ngal_impl {
 namespace vulkan {
 
-Framebuffer::Framebuffer(Device* device, const CreateInfo& info)
-	:
+Framebuffer::Framebuffer(Device* device, const CreateInfo& info) :
+	SwapchainDependant(info.swapchain),
 	p_device(device),
-	m_vk_device(device->vk_object()),
-	m_buffers_count(info.count)
+	m_vk_device(device->vk_object())
 {
-	m_framebuffers.resize(m_buffers_count);
-	create_framebuffers(info);
+	create(info);
 }
 
 Framebuffer::~Framebuffer()
 {
+	destroy();
+}
+
+void Framebuffer::create(const CreateInfo& info)
+{
+	m_buffers_count = 1;
+	if (info.swapchain != nullptr)
+		m_buffers_count = info.swapchain->images_count();
+	m_framebuffers.resize(m_buffers_count);
+	create_framebuffers(info);
+}
+
+void Framebuffer::destroy()
+{
 	for (auto& framebuffer : m_framebuffers) {
 		vkDestroyFramebuffer(m_vk_device, framebuffer, nullptr);
 	}
+}
+
+void Framebuffer::recreate(Swapchain* swapchain)
+{
+	// Don't recreate if the swapchain has the same number of images.
+	if (swapchain->images_count() == m_buffers_count)
+		return;
+	destroy();
+	create(m_info);
 }
 
 void Framebuffer::create_framebuffers(const CreateInfo& info)
