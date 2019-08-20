@@ -28,31 +28,31 @@ public:
 	virtual void begin() = 0;
 	virtual void end() = 0;
 
-	virtual void begin_render_pass(const RenderPass::BeginInfo& info);
-	virtual void end_render_pass();
+	virtual void begin_render_pass(const RenderPass::BeginInfo& info) = 0;
+	virtual void end_render_pass() = 0;
 
-	virtual void bind_pipeline(Pipeline* pipeline);
+	virtual void bind_pipeline(Pipeline* pipeline) = 0;
 
-	virtual void copy_buffer(Buffer* src, Buffer* dest, uint32_t size);
+	virtual void copy_buffer(Buffer* src, Buffer* dest, uint32_t size) = 0;
 
 	virtual void bind_index_buffer(
-		Buffer* index_buffer, IndexType type, uint32_t offset);
+		Buffer* index_buffer, IndexType type, uint32_t offset) = 0;
 
 	virtual void bind_vertex_buffer(
-		Buffer* vertex_buffer, uint32_t offset);
+		Buffer* vertex_buffer, uint32_t offset) = 0;
 
 	virtual void bind_descriptor_sets(
-		Pipeline* pipeline, size_t count, DescriptorSet** sets);
+		Pipeline* pipeline, size_t count, DescriptorSet** sets) = 0;
 
-	virtual void set_viewport(Viewport viewport);
-	virtual void set_scissor(Rect2D scissor);
+	virtual void set_viewport(Viewport viewport) = 0;
+	virtual void set_scissor(Rect2D scissor) = 0;
 
 	virtual void draw(
 		uint32_t vertex_count,
 		uint32_t instance_count,
 		uint32_t first_vertex,
 		uint32_t first_instance
-	);
+	) = 0;
 
 	virtual void draw_indexed(
 		uint32_t index_count,
@@ -60,7 +60,7 @@ public:
 		uint32_t first_index,
 		uint32_t vertex_offset,
 		uint32_t first_instance
-	);
+	) = 0;
 };
 
 }

@@ -8,6 +8,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 #include "framebuffer.hpp"
+#include "commands.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -50,6 +51,8 @@ void CommandBuffer::destroy()
 
 CommandBuffer::~CommandBuffer()
 {
+	for (auto command : m_recorded_commands)
+		delete command;
 	destroy();
 }
 
@@ -99,6 +102,9 @@ void CommandBuffer::begin()
 
 void CommandBuffer::end()
 {
+	for (auto command : m_recorded_commands) {
+		command->record();
+	}
 	for (auto& buffer : m_buffers) {
 		if (vkEndCommandBuffer(buffer) != VK_SUCCESS) {
 			throw std::runtime_error("Failed to record command buffer!");
@@ -108,163 +114,72 @@ void CommandBuffer::end()
 
 void CommandBuffer::begin_render_pass(const ngal::RenderPass::BeginInfo& info)
 {
-	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
-		VkRenderPassBeginInfo render_pass_info = {};
-		render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-		render_pass_info.renderPass
-			= static_cast<const RenderPass*>(info.render_pass)->vk_object();
-		render_pass_info.framebuffer
-			= static_cast<const Framebuffer*>(info.framebuffer)->vk_object(i);
-		render_pass_info.renderArea.offset = {0, 0};
-		render_pass_info.renderArea.extent = { info.extent.w, info.extent.h };
-		std::array<VkClearValue, 2> clear_values = {};
-		clear_values[0].color = {
-			info.clear_color.r,
-			info.clear_color.b,
-			info.clear_color.g,
-			info.clear_color.a
-		};
-		clear_values[1].depthStencil = {1.0f, 0};
-		render_pass_info.clearValueCount = clear_values.size();
-		render_pass_info.pClearValues = clear_values.data();
-
-		vkCmdBeginRenderPass(
-			m_buffers[i],
-			&render_pass_info,
-			VK_SUBPASS_CONTENTS_INLINE
-		);
-	}
+	m_recorded_commands.push_back(new Commands::BeginRenderPass(this, info));
 }
 
 void CommandBuffer::end_render_pass()
 {
-	for (auto& buffer : m_buffers) {
-		vkCmdEndRenderPass(buffer);
-	}
+	m_recorded_commands.push_back(new Commands::EndRenderPass(this));
 }
 
 void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
 {
-	for (auto& buffer : m_buffers) {
-		vkCmdBindPipeline(
-			buffer,
-			VK_PIPELINE_BIND_POINT_GRAPHICS,
-			static_cast<Pipeline*>(pipeline)->vk_object()
-		);
-	}
+	auto vk_pipeline = static_cast<Pipeline*>(pipeline);
+	m_recorded_commands.push_back(
+		new Commands::BindPipeline(this, vk_pipeline));
 }
 
-void CommandBuffer::copy_buffer(ngal::Buffer* src, ngal::Buffer* dest, uint32_t size)
+void CommandBuffer::copy_buffer(
+	ngal::Buffer* src, ngal::Buffer* dest, uint32_t size)
 {
-	VkBufferCopy copy_region = {};
-	copy_region.srcOffset = 0;
-	copy_region.dstOffset = 0;
-	copy_region.size = size;
-	for (auto& buffer : m_buffers) {
-		vkCmdCopyBuffer(
-			buffer,
-			static_cast<Buffer*>(src)->vk_object(),
-			static_cast<Buffer*>(dest)->vk_object(),
-			1, &copy_region
-		);
-	}
+	m_recorded_commands.push_back(new Commands::CopyBuffer(
+		this,
+		static_cast<Buffer*>(src),
+		static_cast<Buffer*>(dest),
+		size
+	));
 }
 
 void CommandBuffer::bind_index_buffer(
 	ngal::Buffer* index_buffer, ngal::IndexType type, uint32_t offset)
 {
-	VkIndexType vk_type;
-	switch (type) {
-		case ngal::IndexType::UInt16:
-			vk_type = VK_INDEX_TYPE_UINT16;
-			break;
-		case ngal::IndexType::UInt32:
-			vk_type = VK_INDEX_TYPE_UINT32;
-			break;
-	}
-
-	for (auto& buffer : m_buffers) {
-		vkCmdBindIndexBuffer(
-			buffer,
-			static_cast<Buffer*>(index_buffer)->vk_object(),
-			offset, vk_type
-		);
-	}
+	m_recorded_commands.push_back(new Commands::BindIndexBuffer(
+		this,
+		static_cast<Buffer*>(index_buffer),
+		type,
+		offset
+	));
 }
 
 void CommandBuffer::bind_vertex_buffer(
 	ngal::Buffer* vertex_buffer, uint32_t offset)
 {
-	for (auto& buffer : m_buffers) {
-		VkBuffer vertex_buffers[] = {
-			static_cast<Buffer*>(vertex_buffer)->vk_object()
-		};
-		VkDeviceSize offsets[] = {offset};
-		vkCmdBindVertexBuffers(buffer, 0, 1, vertex_buffers, offsets);
-	}
+	m_recorded_commands.push_back(new Commands::BindVertexBuffer(
+		this,
+		static_cast<Buffer*>(vertex_buffer),
+		offset
+	));
 }
 
 void CommandBuffer::bind_descriptor_sets(
 	ngal::Pipeline* pipeline, size_t count, ngal::DescriptorSet** sets)
 {
-	// Pipeline layout.
-	VkPipelineLayout layout
-		= static_cast<Pipeline*>(pipeline)->pipeline_layout();
-
-	// Vulkan sets vector.
-	std::vector<VkDescriptorSet> vk_sets(count);
-	for (uint32_t i = 0; i < m_buffers.size(); ++i) {
-
-		// Get each set of current image.
-		for (uint32_t j = 0; j < count; ++j) {
-			vk_sets[j] = static_cast<DescriptorSet*>(sets[j])->vk_object(i);
-		}
-
-		// Bind the sets.
-		vkCmdBindDescriptorSets(
-			m_buffers[i],
-			VK_PIPELINE_BIND_POINT_GRAPHICS,
-			layout,
-			0, count, vk_sets.data(),
-			0, nullptr
-		);
-	}
+	m_recorded_commands.push_back(new Commands::BindDescriptorSets(
+		this,
+		static_cast<Pipeline*>(pipeline),
+		count,
+		sets
+	));
 }
 
 void CommandBuffer::set_viewport(ngal::Viewport viewport)
 {
-	VkViewport vk_viewport;
-	vk_viewport.x = viewport.x;
-	vk_viewport.y = viewport.y;
-	vk_viewport.width = viewport.w;
-	vk_viewport.height = viewport.h;
-	vk_viewport.minDepth = 0.0f;
-	vk_viewport.maxDepth = 1.0f;
-
-	for (auto& buffer : m_buffers) {
-		vkCmdSetViewport(
-			buffer,
-			0, 1,
-			&vk_viewport
-		);
-	}
+	m_recorded_commands.push_back(new Commands::SetViewport(this, viewport));
 }
 
 void CommandBuffer::set_scissor(ngal::Rect2D scissor)
 {
-	VkRect2D vk_scissor;
-	vk_scissor.offset.x = scissor.offset.x;
-	vk_scissor.offset.y = scissor.offset.y;
-	vk_scissor.extent.width = scissor.extent.w;
-	vk_scissor.extent.height = scissor.extent.h;
-
-	for (auto& buffer : m_buffers) {
-		vkCmdSetScissor(
-			buffer,
-			0, 1,
-			&vk_scissor
-		);
-	}
+	m_recorded_commands.push_back(new Commands::SetScissor(this, scissor));
 }
 
 void CommandBuffer::draw(
@@ -273,15 +188,13 @@ void CommandBuffer::draw(
 	uint32_t first_vertex,
 	uint32_t first_instance)
 {
-	for (auto& buffer : m_buffers) {
-		vkCmdDraw(
-			buffer,
-			vertex_count,
-			instance_count,
-			first_vertex,
-			first_instance
-		);
-	}
+	m_recorded_commands.push_back(new Commands::Draw(
+		this,
+		vertex_count,
+		instance_count,
+		first_vertex,
+		first_instance
+	));
 }
 
 void CommandBuffer::draw_indexed(
@@ -291,16 +204,14 @@ void CommandBuffer::draw_indexed(
 	uint32_t vertex_offset,
 	uint32_t first_instance)
 {
-	for (auto& buffer : m_buffers) {
-		vkCmdDrawIndexed(
-			buffer,
-			index_count,
-			instance_count,
-			first_index,
-			vertex_offset,
-			first_instance
-		);
-	}
+	m_recorded_commands.push_back(new Commands::DrawIndexed(
+		this,
+		index_count,
+		instance_count,
+		first_index,
+		vertex_offset,
+		first_instance
+	));
 }
 
 }}

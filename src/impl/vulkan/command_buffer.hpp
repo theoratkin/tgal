@@ -11,6 +11,11 @@ namespace vulkan {
 
 class CommandBuffer : public ngal::CommandBuffer, public SwapchainDependant {
 public:
+	struct Command {
+		virtual ~Command() {}
+		virtual void record() = 0;
+	};
+
 	CommandBuffer(
 		Device* device,
 		const CreateInfo& info,
@@ -59,6 +64,9 @@ public:
 	) override;
 
 	VkCommandBuffer vk_object(uint32_t index = 0) const { return m_buffers[index]; }
+	VkDevice vk_device() const { return m_vk_device; }
+	uint32_t buffers_count() const { return m_buffers_count; }
+	std::vector<VkCommandBuffer>& vk_command_buffers() { return m_buffers; }
 
 private:
 	void create(const CreateInfo& info);
@@ -72,6 +80,7 @@ private:
 	VkDevice m_vk_device;
 	VkCommandPool m_pool;
 	std::vector<VkCommandBuffer> m_buffers;
+	std::vector<Command*> m_recorded_commands;
 	uint32_t m_buffers_count;
 	bool m_one_time_submit;
 };

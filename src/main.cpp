@@ -150,6 +150,7 @@ public:
 
 	void create_pipeline()
 	{
+		// TODO: Pipeline can depend on swapchain too.
 		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
@@ -367,6 +368,7 @@ public:
 		{
 			render_pass_info.render_pass = render_pass;
 			render_pass_info.framebuffer = framebuffer;
+			// TODO: This value changes on swapchain recreation.
 			render_pass_info.extent = swapchain->extent();
 			render_pass_info.clear_color = Color();
 			// Begin render pass.
@@ -385,6 +387,7 @@ public:
 		commands->bind_descriptor_sets(pipeline, 1, &descriptor_set);
 
 		// Viewport & scissors.
+		// TODO: And these too.
 		commands->set_viewport(Viewport(0, 0, swapchain->extent()));
 		commands->set_scissor(Rect2D(0, 0, swapchain->extent()));
 

@@ -1,0 +1,193 @@
+#include "commands.hpp"
+#include "framebuffer.hpp"
+#include "descriptor_set.hpp"
+
+#include <vulkan/vulkan.h>
+
+namespace ngal_impl {
+namespace vulkan {
+
+namespace Commands {
+
+void BeginRenderPass::record()
+{
+	for (uint32_t i = 0; i < p_buffer->buffers_count(); ++i) {
+		VkRenderPassBeginInfo render_pass_info = {};
+		render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+		render_pass_info.renderPass
+			= static_cast<const RenderPass*>(m_info.render_pass)->vk_object();
+		render_pass_info.framebuffer
+			= static_cast<const Framebuffer*>(m_info.framebuffer)->vk_object(i);
+		render_pass_info.renderArea.offset = {0, 0};
+		render_pass_info.renderArea.extent = { m_info.extent.w, m_info.extent.h };
+		std::array<VkClearValue, 2> clear_values = {};
+		clear_values[0].color = {
+			m_info.clear_color.r,
+			m_info.clear_color.b,
+			m_info.clear_color.g,
+			m_info.clear_color.a
+		};
+		clear_values[1].depthStencil = {1.0f, 0};
+		render_pass_info.clearValueCount = clear_values.size();
+		render_pass_info.pClearValues = clear_values.data();
+
+		vkCmdBeginRenderPass(
+			p_buffer->vk_command_buffers()[i],
+			&render_pass_info,
+			VK_SUBPASS_CONTENTS_INLINE
+		);
+	}
+}
+
+void EndRenderPass::record()
+{
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdEndRenderPass(buffer);
+	}
+}
+
+void BindPipeline::record()
+{
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdBindPipeline(
+			buffer,
+			VK_PIPELINE_BIND_POINT_GRAPHICS,
+			p_pipeline->vk_object()
+		);
+	}
+}
+
+void CopyBuffer::record()
+{
+	VkBufferCopy copy_region = {};
+	copy_region.srcOffset = 0;
+	copy_region.dstOffset = 0;
+	copy_region.size = m_size;
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdCopyBuffer(
+			buffer,
+			p_src->vk_object(),
+			p_dst->vk_object(),
+			1, &copy_region
+		);
+	}
+}
+
+void BindIndexBuffer::record()
+{
+	VkIndexType vk_type;
+	switch (m_type) {
+		case ngal::IndexType::UInt16:
+			vk_type = VK_INDEX_TYPE_UINT16;
+			break;
+		case ngal::IndexType::UInt32:
+			vk_type = VK_INDEX_TYPE_UINT32;
+			break;
+	}
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdBindIndexBuffer(
+			buffer,
+			p_index_buffer->vk_object(),
+			m_offset, vk_type
+		);
+	}
+}
+
+void BindVertexBuffer::record()
+{
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		VkBuffer vertex_buffers[] = { p_vertex_buffer->vk_object() };
+		VkDeviceSize offsets[] = { m_offset };
+		vkCmdBindVertexBuffers(buffer, 0, 1, vertex_buffers, offsets);
+	}
+}
+
+void BindDescriptorSets::record()
+{
+	// Pipeline layout.
+	VkPipelineLayout layout = p_pipeline->pipeline_layout();
+
+	// Vulkan sets vector.
+	std::vector<VkDescriptorSet> vk_sets(m_count);
+	for (uint32_t i = 0; i < p_buffer->buffers_count(); ++i) {
+		// Get each set of current image.
+		for (uint32_t j = 0; j < m_count; ++j) {
+			vk_sets[j] = static_cast<DescriptorSet*>(p_sets[j])->vk_object(i);
+		}
+
+		// Bind the sets.
+		vkCmdBindDescriptorSets(
+			p_buffer->vk_command_buffers()[i],
+			VK_PIPELINE_BIND_POINT_GRAPHICS,
+			layout,
+			0, m_count, vk_sets.data(),
+			0, nullptr
+		);
+	}
+}
+
+void SetViewport::record()
+{
+	VkViewport vk_viewport;
+	vk_viewport.x = m_viewport.x;
+	vk_viewport.y = m_viewport.y;
+	vk_viewport.width = m_viewport.w;
+	vk_viewport.height = m_viewport.h;
+	vk_viewport.minDepth = 0.0f;
+	vk_viewport.maxDepth = 1.0f;
+
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdSetViewport(
+			buffer,
+			0, 1,
+			&vk_viewport
+		);
+	}
+}
+
+void SetScissor::record()
+{
+	VkRect2D vk_scissor;
+	vk_scissor.offset.x = m_scissor.offset.x;
+	vk_scissor.offset.y = m_scissor.offset.y;
+	vk_scissor.extent.width = m_scissor.extent.w;
+	vk_scissor.extent.height = m_scissor.extent.h;
+
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdSetScissor(
+			buffer,
+			0, 1,
+			&vk_scissor
+		);
+	}
+}
+
+void Draw::record()
+{
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdDraw(
+			buffer,
+			m_vertex_count,
+			m_instance_count,
+			m_first_vertex,
+			m_first_instance
+		);
+	}
+}
+
+void DrawIndexed::record()
+{
+	for (auto& buffer : p_buffer->vk_command_buffers()) {
+		vkCmdDrawIndexed(
+			buffer,
+			m_index_count,
+			m_instance_count,
+			m_first_index,
+			m_vertex_offset,
+			m_first_instance
+		);
+	}
+}
+
+}}} // namespace ngal_impl::vulkan::Commands
+
