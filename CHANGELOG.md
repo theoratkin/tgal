@@ -11,7 +11,6 @@ adheres to [Semantic Versioning][semver].
 ## [TODO]
 ### Add
 - Automatic cleanup.
-- Commands re-recording.
 - Proper descriptor set allocation.
 - Different command buffer for single time commands.
 - Different queue for commands.
@@ -23,6 +22,7 @@ adheres to [Semantic Versioning][semver].
 ## [Unreleased]
 ### Add
 - Automatic swapchain recreation.
+- Commands re-recording.
 
 
 ## [0.2.0] - 2019-07-26

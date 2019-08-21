@@ -10,7 +10,7 @@ Framebuffer::Framebuffer(Device* device, const CreateInfo& info) :
 	p_device(device),
 	m_vk_device(device->vk_object())
 {
-	create(info);
+	create();
 }
 
 Framebuffer::~Framebuffer()
@@ -18,13 +18,16 @@ Framebuffer::~Framebuffer()
 	destroy();
 }
 
-void Framebuffer::create(const CreateInfo& info)
+void Framebuffer::create()
 {
 	m_buffers_count = 1;
-	if (info.swapchain != nullptr)
-		m_buffers_count = info.swapchain->images_count();
+	if (m_info.swapchain != nullptr) {
+		m_buffers_count = m_info.swapchain->images_count();
+		m_info.width = m_info.swapchain->extent().w;
+		m_info.height = m_info.swapchain->extent().h;
+	}
 	m_framebuffers.resize(m_buffers_count);
-	create_framebuffers(info);
+	create_framebuffers(m_info);
 }
 
 void Framebuffer::destroy()
@@ -42,7 +45,7 @@ void Framebuffer::recreate(Swapchain* swapchain)
 		return;
 #endif
 	destroy();
-	create(m_info);
+	create();
 }
 
 void Framebuffer::create_framebuffers(const CreateInfo& info)

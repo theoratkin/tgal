@@ -11,6 +11,9 @@ namespace Commands {
 
 void BeginRenderPass::record()
 {
+	if (p_buffer->swapchain() != nullptr)
+		m_info.extent = p_buffer->swapchain()->extent();
+
 	for (uint32_t i = 0; i < p_buffer->buffers_count(); ++i) {
 		VkRenderPassBeginInfo render_pass_info = {};
 		render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -128,6 +131,12 @@ void BindDescriptorSets::record()
 
 void SetViewport::record()
 {
+	if (p_buffer->swapchain() != nullptr)
+	{
+		m_viewport.w = p_buffer->swapchain()->extent().w;
+		m_viewport.h = p_buffer->swapchain()->extent().h;
+	}
+
 	VkViewport vk_viewport;
 	vk_viewport.x = m_viewport.x;
 	vk_viewport.y = m_viewport.y;
@@ -147,6 +156,11 @@ void SetViewport::record()
 
 void SetScissor::record()
 {
+	if (p_buffer->swapchain() != nullptr)
+	{
+		m_scissor.extent  = p_buffer->swapchain()->extent();
+	}
+
 	VkRect2D vk_scissor;
 	vk_scissor.offset.x = m_scissor.offset.x;
 	vk_scissor.offset.y = m_scissor.offset.y;
@@ -190,4 +204,3 @@ void DrawIndexed::record()
 }
 
 }}} // namespace ngal_impl::vulkan::Commands
-

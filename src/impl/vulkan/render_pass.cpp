@@ -27,6 +27,18 @@ RenderPass::~RenderPass()
 	destroy();
 }
 
+void RenderPass::destroy()
+{
+	vkDestroyRenderPass(p_device->vk_object(), m_render_pass, nullptr);
+	m_attachments.clear();
+}
+
+void RenderPass::recreate(Swapchain* swapchain)
+{
+	destroy();
+	create(m_info);
+}
+
 void RenderPass::create(const CreateInfo& info)
 {
 	// Create attachments.
@@ -49,14 +61,16 @@ void RenderPass::create(const CreateInfo& info)
 		if (depth_stencil)
 		{
 			depth_attachment_ref.attachment = i;
-			depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+			depth_attachment_ref.layout =
+				VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 			has_depth_attachment = true;
 		}
 		else
 		{
 			VkAttachmentReference color_attachment_ref = {};
 			color_attachment_ref.attachment = i;
-			color_attachment_ref.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+			color_attachment_ref.layout =
+				VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 			color_attachments_ref.push_back(color_attachment_ref);
 		}
 	}
@@ -126,18 +140,6 @@ VkAttachmentDescription RenderPass::create_attachment_desc(
 			attachment_desc.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 
 		return attachment_desc;
-}
-
-void RenderPass::destroy()
-{
-	vkDestroyRenderPass(p_device->vk_object(), m_render_pass, nullptr);
-	m_attachments.clear();
-}
-
-void RenderPass::recreate(Swapchain* swapchain)
-{
-	destroy();
-	create(m_info);
 }
 
 }}

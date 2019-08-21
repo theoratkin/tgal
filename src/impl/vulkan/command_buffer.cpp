@@ -28,15 +28,24 @@ CommandBuffer::CommandBuffer(
 	create(info);
 }
 
+void CommandBuffer::record()
+{
+	for (auto command : m_recorded_commands) {
+		command->record();
+	}
+}
+
+void CommandBuffer::rerecord()
+{
+	begin();
+	end();
+}
+
 void CommandBuffer::recreate(Swapchain* swapchain)
 {
-	// Don't recreate if the swapchain has the same number of images.
-#if 0
-	if (swapchain->images_count() == m_buffers_count)
-		return;
-#endif
 	destroy();
 	create(m_info);
+	rerecord();
 }
 
 void CommandBuffer::destroy()
@@ -102,9 +111,7 @@ void CommandBuffer::begin()
 
 void CommandBuffer::end()
 {
-	for (auto command : m_recorded_commands) {
-		command->record();
-	}
+	record();
 	for (auto& buffer : m_buffers) {
 		if (vkEndCommandBuffer(buffer) != VK_SUCCESS) {
 			throw std::runtime_error("Failed to record command buffer!");

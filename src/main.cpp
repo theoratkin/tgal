@@ -475,7 +475,6 @@ public:
 
 	void cleanup_swapchain()
 	{
-		// TODO: Rerecord commands.
 		delete commands;
 		delete descriptor_set;
 		delete uniform_buffer;

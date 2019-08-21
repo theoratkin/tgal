@@ -70,6 +70,8 @@ public:
 
 private:
 	void create(const CreateInfo& info);
+	void record();
+	void rerecord();
 	void allocate_buffers();
 	void destroy();
 	void create_buffer(VkCommandBuffer* buffer);

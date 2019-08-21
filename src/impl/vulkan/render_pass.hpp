@@ -20,7 +20,7 @@ public:
 
 	VkRenderPass vk_object() const { return m_render_pass; }
 
-	std::vector<const ImageImpl*> attachments() const
+	const std::vector<const ImageImpl*> attachments() const
 	{ return m_attachments; };
 
 private:

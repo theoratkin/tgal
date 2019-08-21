@@ -17,7 +17,7 @@ public:
 	virtual void recreate(Swapchain* swapchain) override;
 
 private:
-	void create(const CreateInfo& info);
+	void create();
 	void destroy();
 	void create_framebuffers(const CreateInfo& info);
 
