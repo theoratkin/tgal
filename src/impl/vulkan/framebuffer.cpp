@@ -6,6 +6,7 @@ namespace vulkan {
 
 Framebuffer::Framebuffer(Device* device, const CreateInfo& info) :
 	SwapchainDependant(info.swapchain),
+	m_info(info),
 	p_device(device),
 	m_vk_device(device->vk_object())
 {
@@ -36,8 +37,10 @@ void Framebuffer::destroy()
 void Framebuffer::recreate(Swapchain* swapchain)
 {
 	// Don't recreate if the swapchain has the same number of images.
+#if 0
 	if (swapchain->images_count() == m_buffers_count)
 		return;
+#endif
 	destroy();
 	create(m_info);
 }
