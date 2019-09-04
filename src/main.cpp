@@ -60,29 +60,25 @@ public:
 		selector = new DriverSelector(DriverType::Vulkan);
 
 		// Window.
-		Window::CreateInfo window_info;
-		{
+		Window::CreateInfo window_info; {
 			window_info.title  = "NGal Test";
 			window_info.width  = 1024;
 			window_info.height = 768;
 			window_info.x      = SDL_WINDOWPOS_CENTERED;
 			window_info.y      = SDL_WINDOWPOS_CENTERED;
 			window_info.flags  = SDL_WINDOW_RESIZABLE;
-
-			window = selector->create_window(window_info);
 		}
+		window = selector->create_window(window_info);
 
 		// Instance.
-		Instance::CreateInfo instance_info;
-		{
+		Instance::CreateInfo instance_info; {
 			instance_info.application_name    = "NGal Test";
 			instance_info.application_version = Version(0, 1, 0);
 			instance_info.engine_name         = "NGal Test Engine";
 			instance_info.engine_version      = Version(0, 1, 0);
 			instance_info.window              = window;
-
-			instance = selector->create_instance(instance_info);
 		}
+		instance = selector->create_instance(instance_info);
 
 		// Physical device.
 		physical_dev = instance->pick_physical_device();
@@ -92,21 +88,18 @@ public:
 
 	void create_swapchain()
 	{
-		Swapchain::CreateInfo info;
-		{
+		Swapchain::CreateInfo info; {
 			info.window = instance->window();
-			swapchain = device->create_swapchain(info);
 		}
+		swapchain = device->create_swapchain(info);
 	}
 
 	void create_depth_image()
 	{
-		Image::CreateInfo info;
-		{
+		Image::CreateInfo info; {
 			info.format = Format::D32SF;
 			info.usage = ImageUsage::DepthStencilAttachment;
 			info.access = MemoryAccess::GpuOnly;
-			// Depth image depends on swapchain extent.
 			info.swapchain = swapchain;
 		}
 		depth_image = device->create_image(info);
@@ -114,21 +107,17 @@ public:
 
 	void create_render_pass()
 	{
-		RenderPass::CreateInfo info;
-		{
+		RenderPass::CreateInfo info; {
 			info.attachments = { swapchain->image(), depth_image };
-			render_pass = device->create_render_pass(info);
 		}
+		render_pass = device->create_render_pass(info);
 	}
 
 	void create_framebuffer()
 	{
 		// Create framebuffers.
-		Framebuffer::CreateInfo info;
-		{
+		Framebuffer::CreateInfo info; {
 			info.render_pass = render_pass;
-			info.width = swapchain->extent().w;
-			info.height = swapchain->extent().h;
 			info.swapchain = swapchain;
 		}
 		framebuffer = device->create_framebuffer(info);
@@ -137,14 +126,20 @@ public:
 
 	void create_descriptor_set_layout()
 	{
-		DescriptorSetLayout::CreateInfo info;
-		info.descriptors = {
-			// MVP matrices.
-			{0, 1, DescriptorType::UniformBuffer, ShaderStage::Vert},
-			// Image sampler.
-			{1, 1, DescriptorType::CombinedImageSampler, ShaderStage::Frag}
-		};
+		std::vector<Descriptor> desc(2); {
+			desc[0].binding = 0;
+			desc[0].count   = 1;
+			desc[0].type    = DescriptorType::UniformBuffer;
+			desc[0].stages  = ShaderStage::Vert;
 
+			desc[1].binding = 1;
+			desc[1].count   = 1;
+			desc[1].type    = DescriptorType::CombinedImageSampler;
+			desc[1].stages  = ShaderStage::Frag;
+		}
+		DescriptorSetLayout::CreateInfo info; {
+			info.descriptors = desc;
+		}
 		descriptor_set_layout = device->create_descriptor_set_layout(info);
 	}
 
@@ -154,26 +149,26 @@ public:
 		Pipeline::CreateInfo pipeline_info;
 
 		// Shaders.
-		ShaderModule *vert_shader, *frag_shader;
-		{
-			ShaderModule::CreateInfo shader_info;
-			{
-				shader_info.src_lang = SourceLang::GLSL;
-			}
-			vert_shader = device->create_shader_module(shader_info);
-			frag_shader = device->create_shader_module(shader_info);
-			vert_shader->load("shader/shader.vert");
-			frag_shader->load("shader/shader.frag");
-
-			pipeline_info.stages = {
-				ShaderStage(vert_shader, ShaderStage::Vert, "main"),
-				ShaderStage(frag_shader, ShaderStage::Frag, "main")
-			};
+		ShaderModule::CreateInfo shader_info; {
+			shader_info.src_lang = SourceLang::GLSL;
 		}
 
+		ShaderModule* vert_shader; {
+			vert_shader = device->create_shader_module(shader_info);
+			vert_shader->load("shader/shader.vert");
+		}
+		ShaderModule* frag_shader; {
+			frag_shader = device->create_shader_module(shader_info);
+			frag_shader->load("shader/shader.frag");
+		}
+
+		pipeline_info.stages = {
+			ShaderStage(vert_shader, ShaderStage::Vert, "main"),
+			ShaderStage(frag_shader, ShaderStage::Frag, "main")
+		};
+
 		// Vertex input.
-		VertexInput vertex;
-		{
+		VertexInput vertex; {
 			// Binding descripton.
 			vertex.bindings = {
 				{0, sizeof(Vertex), VertexInput::Rate::Vertex}
@@ -191,16 +186,14 @@ public:
 		}
 
 		// Input assembly.
-		InputAssembly input_assembly;
-		{
+		InputAssembly input_assembly; {
 			input_assembly.topology = PrimitiveTopology::TriangleList;
 			input_assembly.primitive_restart = false;
 			pipeline_info.input_assembly = input_assembly;
 		}
 
 		// Rasterization.
-		Rasterization rasterization;
-		{
+		Rasterization rasterization; {
 			rasterization.polygon_mode = Rasterization::PolygonMode::Fill;
 			rasterization.cull_mode = Rasterization::CullMode::None;
 			pipeline_info.rasterization = rasterization;
@@ -271,8 +264,7 @@ public:
 		}
 
 		// Creating the texture.
-		Image::CreateInfo info;
-		{
+		Image::CreateInfo info; {
 			info.width = surface->w;
 			info.height = surface->h;
 			info.format = Format::RGBA8UN;
@@ -294,8 +286,7 @@ public:
 
 	void create_index_buffer()
 	{
-		Buffer::CreateInfo buffer_info;
-		{
+		Buffer::CreateInfo buffer_info; {
 			buffer_info.usage = BufferUsage::IndexBuffer;
 			buffer_info.access = MemoryAccess::GpuOnly;
 			buffer_info.size = sizeof(indices[0]) * indices.size();
@@ -306,8 +297,7 @@ public:
 
 	void create_vertex_buffer()
 	{
-		Buffer::CreateInfo buffer_info;
-		{
+		Buffer::CreateInfo buffer_info; {
 			buffer_info.usage = BufferUsage::VertexBuffer;
 			buffer_info.access = MemoryAccess::GpuOnly;
 			buffer_info.size = sizeof(vertices[0]) * vertices.size();
@@ -318,8 +308,7 @@ public:
 
 	void create_uniform_buffer()
 	{
-		Buffer::CreateInfo buffer_info;
-		{
+		Buffer::CreateInfo buffer_info; {
 			buffer_info.size = sizeof(UniformBufferObject);
 			buffer_info.usage = BufferUsage::UniformBuffer;
 			buffer_info.access = MemoryAccess::CpuOnly;
@@ -330,8 +319,7 @@ public:
 
 	void create_descriptor_set()
 	{
-		DescriptorSet::CreateInfo info;
-		{
+		DescriptorSet::CreateInfo info; {
 			// Buffer info.
 			DescriptorBufferInfo buffer_info(
 				uniform_buffer, 0, sizeof(UniformBufferObject)
@@ -363,17 +351,13 @@ public:
 		// Begin commands.
 		commands->begin();
 
-		// Render pass.
-		RenderPass::BeginInfo render_pass_info;
-		{
+		// Begin render pass.
+		RenderPass::BeginInfo render_pass_info; {
 			render_pass_info.render_pass = render_pass;
 			render_pass_info.framebuffer = framebuffer;
-			// TODO: This value changes on swapchain recreation.
-			render_pass_info.extent = swapchain->extent();
 			render_pass_info.clear_color = Color();
-			// Begin render pass.
-			commands->begin_render_pass(render_pass_info);
 		}
+		commands->begin_render_pass(render_pass_info);
 
 		// Bind graphics pipeline.
 		commands->bind_pipeline(pipeline);
@@ -387,7 +371,6 @@ public:
 		commands->bind_descriptor_sets(pipeline, 1, &descriptor_set);
 
 		// Viewport & scissors.
-		// TODO: And these too.
 		commands->set_viewport(Viewport(0, 0, swapchain->extent()));
 		commands->set_scissor(Rect2D(0, 0, swapchain->extent()));
 
@@ -473,33 +456,31 @@ public:
 
 	/* Cleanup */
 
-	void cleanup_swapchain()
+	void cleanup()
 	{
+		device->wait_idle();
+
 		delete commands;
 		delete descriptor_set;
 		delete uniform_buffer;
+		delete vertex_buffer;
+		delete index_buffer;
+		delete texture;
+
+		delete pipeline;
+		delete descriptor_set_layout;
 
 		delete framebuffer;
 		delete render_pass;
 		delete depth_image;
 		delete swapchain;
-	}
 
-	void cleanup()
-	{
-		device->wait_idle();
-
-		cleanup_swapchain();
-
-		delete pipeline;
-		delete descriptor_set_layout;
-		delete texture;
-		delete index_buffer;
-		delete vertex_buffer;
 		delete device;
 		delete physical_dev;
+
 		delete instance;
 		delete window;
+
 		delete selector;
 	}
 
