@@ -79,15 +79,9 @@ void CopyBuffer::record()
 
 void BindIndexBuffer::record()
 {
-	VkIndexType vk_type;
-	switch (m_type) {
-		case IndexType::UInt16:
-			vk_type = VK_INDEX_TYPE_UINT16;
-			break;
-		case IndexType::UInt32:
-			vk_type = VK_INDEX_TYPE_UINT32;
-			break;
-	}
+	VkIndexType vk_type = VK_INDEX_TYPE_UINT32;
+	if (m_type == IndexType::UInt16)
+		vk_type = VK_INDEX_TYPE_UINT16;
 	for (auto& buffer : p_buffer->vk_command_buffers()) {
 		vkCmdBindIndexBuffer(
 			buffer,
