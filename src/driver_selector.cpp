@@ -31,7 +31,7 @@ Window* DriverSelector::create_window(
 			return new ngal::opengl::Window(info);
 	}
 
-	throw std::runtime_error("Unknow backend selected.");
+	throw std::runtime_error("Unknown backend selected.");
 }
 
 Instance* DriverSelector::create_instance(
@@ -44,7 +44,7 @@ Instance* DriverSelector::create_instance(
 			return new ngal::opengl::Instance(info);
 	}
 
-	throw std::runtime_error("Unknow backend selected.");
+	throw std::runtime_error("Unknown backend selected.");
 }
 
 }
