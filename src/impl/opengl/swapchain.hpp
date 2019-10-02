@@ -21,7 +21,7 @@ public:
 		glGetIntegerv(GL_VIEWPORT, dims);
 		GLint w = dims[2];
 		GLint h = dims[3];
-		return Extent(1680, 1050);
+		return Extent(w, h);
 	}
 	virtual uint32_t images_count() const override { return 1; }
 
