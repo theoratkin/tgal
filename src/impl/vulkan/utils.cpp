@@ -10,6 +10,8 @@ VkFormat get_vk_format(Format format) noexcept
 {
 	switch (format) {
 		/* R */
+		case Format::Unknown:
+			return VK_FORMAT_UNDEFINED;
 
 		case Format::R8UN:
 			return VK_FORMAT_R8_UNORM;
@@ -124,6 +126,28 @@ VkFormat get_vk_format(Format format) noexcept
 			return VK_FORMAT_R32G32B32A32_UINT;
 		case Format::RGBA32SF:
 			return VK_FORMAT_R32G32B32A32_SFLOAT;
+
+		/* BGR */
+
+		case Format::BGR8UN:
+			return VK_FORMAT_B8G8R8_UNORM;
+		case Format::BGR8SN:
+			return VK_FORMAT_B8G8R8_SNORM;
+		case Format::BGR8UI:
+			return VK_FORMAT_B8G8R8_UINT;
+		case Format::BGR8SI:
+			return VK_FORMAT_B8G8R8_SINT;
+
+		/* BGRA */
+
+		case Format::BGRA8UN:
+			return VK_FORMAT_B8G8R8A8_UNORM;
+		case Format::BGRA8SN:
+			return VK_FORMAT_B8G8R8A8_SNORM;
+		case Format::BGRA8UI:
+			return VK_FORMAT_B8G8R8A8_UINT;
+		case Format::BGRA8SI:
+			return VK_FORMAT_B8G8R8A8_SINT;
 
 		/* Depth */
 
