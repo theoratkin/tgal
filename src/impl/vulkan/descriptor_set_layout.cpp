@@ -4,7 +4,7 @@
 #include "descriptor_set_layout.hpp"
 #include "device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 DescriptorSetLayout::DescriptorSetLayout(
@@ -53,12 +53,12 @@ DescriptorSetLayout::~DescriptorSetLayout()
 	vkDestroyDescriptorSetLayout(m_vk_device, m_descriptor_set_layout, nullptr);
 }
 
-VkDescriptorType DescriptorSetLayout::get_vk_type(ngal::DescriptorType type)
+VkDescriptorType DescriptorSetLayout::get_vk_type(DescriptorType type)
 {
 	switch (type) {
-		case ngal::DescriptorType::CombinedImageSampler:
+		case DescriptorType::CombinedImageSampler:
 			return VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-		case ngal::DescriptorType::UniformBuffer:
+		case DescriptorType::UniformBuffer:
 			return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 	}
 

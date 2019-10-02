@@ -1,7 +1,7 @@
 #include "framebuffer.hpp"
 #include "render_pass.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 Framebuffer::Framebuffer(Device* device, const CreateInfo& info) :

@@ -5,7 +5,7 @@
 #include "command_buffer.hpp"
 #include "utils.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 Buffer::Buffer(Device* device, const CreateInfo& info) :
@@ -101,7 +101,7 @@ void Buffer::create_buffer(
 	Device* device,
 	uint32_t size,
 	VkBufferUsageFlagBits usage,
-	ngal::MemoryAccess access,
+	MemoryAccess access,
 	VkSharingMode sharing_mode,
 	VkBuffer* buffer,
 	VmaAllocation* alloc)
@@ -136,7 +136,7 @@ void Buffer::create_staging_buffer(
 		device,
 		size,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-		ngal::MemoryAccess::CpuOnly,
+		MemoryAccess::CpuOnly,
 		VK_SHARING_MODE_EXCLUSIVE,
 		buffer,
 		alloc
@@ -152,11 +152,11 @@ void Buffer::create_staging_buffer(
 bool Buffer::need_staging_buffer(const CreateInfo& info) const noexcept
 {
 #if 0
-	return ((static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(ngal::BufferUsage::IndexBuffer)) ||
-		    (static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(ngal::BufferUsage::VertexBuffer))) &&
-		   info.access != ngal::MemoryAccess::CpuOnly;
+	return ((static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(BufferUsage::IndexBuffer)) ||
+		    (static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(BufferUsage::VertexBuffer))) &&
+		   info.access != MemoryAccess::CpuOnly;
 #endif
-	return info.usage == ngal::BufferUsage::IndexBuffer || info.usage == ngal::BufferUsage::VertexBuffer;
+	return info.usage == BufferUsage::IndexBuffer || info.usage == BufferUsage::VertexBuffer;
 }
 
 void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
@@ -174,7 +174,7 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 
 	for (uint32_t i = 0; i < m_buffers_count; ++i) {
 		// Copying buffers.
-		ngal::CommandBuffer::CreateInfo cmd_buffer_info;
+		CommandBuffer::CreateInfo cmd_buffer_info;
 		cmd_buffer_info.one_time_submit = true;
 		CommandBuffer* single_time_cmd
 			= static_cast<CommandBuffer*>(p_device->create_command_buffer(cmd_buffer_info));
@@ -202,14 +202,14 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 	vmaDestroyBuffer(m_allocator, staging_buffer, staging_buffer_alloc);
 }
 
-VkBufferUsageFlagBits Buffer::get_vk_usage(ngal::BufferUsage usage) const noexcept
+VkBufferUsageFlagBits Buffer::get_vk_usage(BufferUsage usage) const noexcept
 {
 	switch (usage) {
-		case ngal::BufferUsage::IndexBuffer:
+		case BufferUsage::IndexBuffer:
 			return VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
-		case ngal::BufferUsage::VertexBuffer:
+		case BufferUsage::VertexBuffer:
 			return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
-		case ngal::BufferUsage::UniformBuffer:
+		case BufferUsage::UniformBuffer:
 			return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
 	}
 

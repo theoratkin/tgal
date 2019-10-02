@@ -6,7 +6,7 @@
 #include "command_buffer.hpp"
 #include "image.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 Swapchain::Swapchain(

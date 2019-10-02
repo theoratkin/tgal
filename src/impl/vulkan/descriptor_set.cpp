@@ -7,7 +7,7 @@
 #include "buffer.hpp"
 #include "image.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 DescriptorSet::DescriptorSet(
@@ -80,7 +80,7 @@ void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
 }
 
 void DescriptorSet::create_descriptor_set(
-	const ngal::DescriptorSet::CreateInfo& info)
+	const DescriptorSet::CreateInfo& info)
 {
 	auto layout = static_cast<DescriptorSetLayout*>(m_layout);
 	std::vector<VkDescriptorSetLayout> layouts(m_count, layout->vk_object());

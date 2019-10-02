@@ -13,7 +13,7 @@
 #include "descriptor_set_layout.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 Device::Device(
@@ -48,41 +48,41 @@ Device::~Device()
 
 /* Interface */
 
-ngal::Swapchain* Device::create_swapchain(const ngal::Swapchain::CreateInfo& info)
+ngal::Swapchain* Device::create_swapchain(const Swapchain::CreateInfo& info)
 {
 	return m_swapchain_creator.create_swapchain(static_cast<Window*>(info.window));
 }
 
 ngal::ShaderModule* Device::create_shader_module(
-	const ngal::ShaderModule::CreateInfo& info)
+	const ShaderModule::CreateInfo& info)
 {
 	return new ShaderModule(this, info);
 }
 
-ngal::RenderPass* Device::create_render_pass(const ngal::RenderPass::CreateInfo& info)
+ngal::RenderPass* Device::create_render_pass(const RenderPass::CreateInfo& info)
 {
 	return new RenderPass(this, info);
 }
 
-ngal::Framebuffer* Device::create_framebuffer(const ngal::Framebuffer::CreateInfo& info)
+ngal::Framebuffer* Device::create_framebuffer(const Framebuffer::CreateInfo& info)
 {
 	return new Framebuffer(this, info);
 }
 
-ngal::Pipeline* Device::create_pipeline(const ngal::Pipeline::CreateInfo& info)
+ngal::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
 {
 	return new Pipeline(this, info);
 }
 
 ngal::CommandBuffer*
-Device::create_command_buffer(const ngal::CommandBuffer::CreateInfo& info)
+Device::create_command_buffer(const CommandBuffer::CreateInfo& info)
 {
 	return new CommandBuffer(this, info, m_graphics_command_pool);
 }
 
 CommandBuffer* Device::begin_single_time_commands()
 {
-	ngal::CommandBuffer::CreateInfo info;
+	CommandBuffer::CreateInfo info;
 	info.one_time_submit = true;
 
 	return new CommandBuffer(this, info, m_graphics_command_pool);
@@ -100,24 +100,24 @@ void Device::submit_single_time_commands(ngal::CommandBuffer* buffer)
 	vkQueueWaitIdle(m_graphics_queue);
 }
 
-ngal::Buffer* Device::create_buffer(const ngal::Buffer::CreateInfo& info)
+ngal::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
 {
 	return new Buffer(this, info);
 }
 
-ngal::Image* Device::create_image(const ngal::Image::CreateInfo& info)
+ngal::Image* Device::create_image(const Image::CreateInfo& info)
 {
 	return new Image(this, info);
 }
 
 ngal::DescriptorSetLayout* Device::create_descriptor_set_layout(
-	const ngal::DescriptorSetLayout::CreateInfo& info)
+	const DescriptorSetLayout::CreateInfo& info)
 {
 	return new DescriptorSetLayout(this, info);
 }
 
 ngal::DescriptorSet* Device::create_descriptor_set(
-	const ngal::DescriptorSet::CreateInfo& info)
+	const DescriptorSet::CreateInfo& info)
 {
 	return new DescriptorSet(this, info);
 }

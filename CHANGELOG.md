@@ -18,6 +18,11 @@ adheres to [Semantic Versioning][semver].
 - Shader caching.
 
 
+## [Unreleased]
+### Add
+- Rename namespace `ngal_impl` to `ngal`.
+
+
 ## [0.3.0] - 2019-10-02
 ### Add
 - OpenGL support.

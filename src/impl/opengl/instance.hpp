@@ -3,7 +3,7 @@
 #include <SDL2/SDL.h>
 #include "interface/instance.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class Device;

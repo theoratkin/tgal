@@ -5,7 +5,7 @@
 
 #include "interface/window.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Window : public ngal::Window {

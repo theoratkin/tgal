@@ -3,7 +3,7 @@
 #include <vector>
 #include "interface/descriptor_set_layout.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 struct DescriptorSetLayout : public ngal::DescriptorSetLayout {

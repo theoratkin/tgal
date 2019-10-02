@@ -2,7 +2,7 @@
 
 using namespace ngal;
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 namespace utils {
 
@@ -140,18 +140,18 @@ VkFormat get_vk_format(Format format) noexcept
 	return VK_FORMAT_UNDEFINED;
 }
 
-VmaMemoryUsage get_vma_memory_usage(ngal::MemoryAccess access) noexcept
+VmaMemoryUsage get_vma_memory_usage(MemoryAccess access) noexcept
 {
 	switch (access) {
-		case ngal::MemoryAccess::GpuOnly:
+		case MemoryAccess::GpuOnly:
 			return VMA_MEMORY_USAGE_GPU_ONLY;
-		case ngal::MemoryAccess::CpuOnly:
+		case MemoryAccess::CpuOnly:
 			return VMA_MEMORY_USAGE_CPU_ONLY;
-		case ngal::MemoryAccess::CpuToGpu:
+		case MemoryAccess::CpuToGpu:
 			return VMA_MEMORY_USAGE_CPU_TO_GPU;
-		case ngal::MemoryAccess::GpuToCpu:
+		case MemoryAccess::GpuToCpu:
 			return VMA_MEMORY_USAGE_GPU_TO_CPU;
-		case ngal::MemoryAccess::Unknown:
+		case MemoryAccess::Unknown:
 			return VMA_MEMORY_USAGE_UNKNOWN;
 	}
 

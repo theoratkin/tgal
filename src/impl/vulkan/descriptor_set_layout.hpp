@@ -3,7 +3,7 @@
 #include <vulkan/vulkan.h>
 #include "interface/descriptor_set_layout.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Device;
@@ -19,7 +19,7 @@ public:
 	VkDescriptorSetLayout vk_object() const
 	{ return m_descriptor_set_layout; }
 
-	static VkDescriptorType get_vk_type(ngal::DescriptorType type);
+	static VkDescriptorType get_vk_type(DescriptorType type);
 
 private:
 	VkDevice m_vk_device;

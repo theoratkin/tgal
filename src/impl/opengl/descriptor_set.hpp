@@ -2,7 +2,7 @@
 
 #include "interface/descriptor_set.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 struct DescriptorSet : public ngal::DescriptorSet {

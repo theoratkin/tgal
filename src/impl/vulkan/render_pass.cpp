@@ -2,7 +2,7 @@
 #include "render_pass.hpp"
 #include "utils.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 RenderPass::RenderPass(Device* device, const CreateInfo& info) :
@@ -52,7 +52,7 @@ void RenderPass::create(const CreateInfo& info)
 		m_attachments.push_back(image);
 
 		bool depth_stencil
-			= image->usage() == ngal::ImageUsage::DepthStencilAttachment;
+			= image->usage() == ImageUsage::DepthStencilAttachment;
 
 		auto attachment_desc = create_attachment_desc(
 			image->vk_format(), depth_stencil);

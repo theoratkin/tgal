@@ -4,7 +4,7 @@
 #include "opengl.h"
 #include "interface/shader.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class ShaderModule : public ngal::ShaderModule {
@@ -13,7 +13,7 @@ public:
 
 	const CreateInfo& info() const noexcept { return m_info; }
 
-	static GLenum get_gl_stage(ngal::ShaderStage::Stage stage);
+	static GLenum get_gl_stage(ShaderStage::Stage stage);
 
 private:
 	CreateInfo m_info;

@@ -3,7 +3,7 @@
 #include <SDL2/SDL.h>
 #include "interface/window.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class Window : public ngal::Window {

@@ -3,7 +3,7 @@
 #include "interface/buffer.hpp"
 #include "opengl.h"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class Buffer : public ngal::Buffer {

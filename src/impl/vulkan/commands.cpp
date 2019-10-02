@@ -4,7 +4,7 @@
 
 #include <vulkan/vulkan.h>
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 namespace Commands {
@@ -81,10 +81,10 @@ void BindIndexBuffer::record()
 {
 	VkIndexType vk_type;
 	switch (m_type) {
-		case ngal::IndexType::UInt16:
+		case IndexType::UInt16:
 			vk_type = VK_INDEX_TYPE_UINT16;
 			break;
-		case ngal::IndexType::UInt32:
+		case IndexType::UInt32:
 			vk_type = VK_INDEX_TYPE_UINT32;
 			break;
 	}
@@ -217,4 +217,4 @@ void DrawIndexed::record()
 	}
 }
 
-}}} // namespace ngal_impl::vulkan::Commands
+}}} // namespace ngal::vulkan::Commands

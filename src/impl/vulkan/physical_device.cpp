@@ -7,7 +7,7 @@
 #include "physical_device_selector.hpp"
 #include "device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 PhysicalDevice::PhysicalDevice(

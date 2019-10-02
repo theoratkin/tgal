@@ -3,7 +3,7 @@
 #include <vector>
 #include "image.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Swapchain;
@@ -18,8 +18,8 @@ public:
 	virtual VkFormat vk_format() const override { return m_vk_format; }
 	virtual uint32_t width() const noexcept override;
 	virtual uint32_t height() const noexcept override;
-	virtual ngal::ImageUsage usage() const override
-	{ return ngal::ImageUsage::ColorAttachment; }
+	virtual ImageUsage usage() const override
+	{ return ImageUsage::ColorAttachment; }
 
 	virtual VkImageView vk_image_view(size_t i = 0) const override
 	{ return m_image_views[i]; }

@@ -7,7 +7,7 @@
 #include "utils.hpp"
 #include "swapchain.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 ImageImpl::ImageImpl(Swapchain* swapchain)
@@ -59,7 +59,7 @@ void Image::create()
 	);
 
 	// Depth image.
-	if (m_info.usage == ngal::ImageUsage::DepthStencilAttachment) {
+	if (m_info.usage == ImageUsage::DepthStencilAttachment) {
 		transition_image_layout(
 			m_image, m_format, 
 			VK_IMAGE_LAYOUT_UNDEFINED,
@@ -68,7 +68,7 @@ void Image::create()
 		);
 	}
 	// Texture image.
-	else if (m_info.usage == ngal::ImageUsage::Sampled &&
+	else if (m_info.usage == ImageUsage::Sampled &&
 			need_staging_buffer(m_info))
 	{
 		create_texture_image(
@@ -77,7 +77,7 @@ void Image::create()
 
 	// Choosing aspect mask.
 	VkImageAspectFlags aspect_mask = VK_IMAGE_ASPECT_COLOR_BIT;
-	if (m_info.usage == ngal::ImageUsage::DepthStencilAttachment)
+	if (m_info.usage == ImageUsage::DepthStencilAttachment)
 		aspect_mask = VK_IMAGE_ASPECT_DEPTH_BIT;
 	// Creating image view.
 	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, m_info.mip_levels);
@@ -148,7 +148,7 @@ void Image::create_image(
 	uint32_t width, uint32_t height,
 	VkFormat format,
 	VkImageUsageFlagBits usage,
-	ngal::MemoryAccess access,
+	MemoryAccess access,
 	uint32_t mip_levels,
 	VkImage* image, VmaAllocation* alloc)
 {
@@ -304,7 +304,7 @@ void Image::copy_buffer_to_image(
 
 bool Image::need_staging_buffer(const CreateInfo& info)
 {
-	return info.access != ngal::MemoryAccess::CpuOnly;
+	return info.access != MemoryAccess::CpuOnly;
 }
 
 bool Image::has_stencil_component(VkFormat format)
@@ -313,7 +313,7 @@ bool Image::has_stencil_component(VkFormat format)
 	       format == VK_FORMAT_D24_UNORM_S8_UINT;
 }
 
-VkImageUsageFlagBits Image::get_vk_usage(ngal::ImageUsage usage) const noexcept
+VkImageUsageFlagBits Image::get_vk_usage(ImageUsage usage) const noexcept
 {
 	return static_cast<VkImageUsageFlagBits>(usage);
 }

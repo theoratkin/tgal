@@ -2,7 +2,7 @@
 
 using namespace ngal;
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 FormatInfo get_format_info(Format format)

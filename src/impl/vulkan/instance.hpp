@@ -13,7 +13,7 @@
 #include "device.hpp"
 #include "swapchain.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Instance : public ngal::Instance {

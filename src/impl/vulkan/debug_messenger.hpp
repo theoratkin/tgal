@@ -8,7 +8,7 @@
 
 #include "enum_flag_operators.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 //! Message severity.

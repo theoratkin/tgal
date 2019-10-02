@@ -4,7 +4,7 @@
 #include "window.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 Swapchain::Swapchain(const CreateInfo& info)

@@ -5,12 +5,12 @@
 
 #include "interface/types.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 namespace utils {
 
-VkFormat get_vk_format(ngal::Format format) noexcept;
+VkFormat get_vk_format(Format format) noexcept;
 
-VmaMemoryUsage get_vma_memory_usage(ngal::MemoryAccess access) noexcept;
+VmaMemoryUsage get_vma_memory_usage(MemoryAccess access) noexcept;
 
 }}}

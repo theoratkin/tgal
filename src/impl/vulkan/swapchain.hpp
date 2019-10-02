@@ -8,7 +8,7 @@
 #include "swapchain_dependant.hpp"
 #include "window.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Device;
@@ -59,8 +59,8 @@ public:
 
 	virtual const ngal::Image* image() const override
 	{ return &m_image; }
-	virtual ngal::Extent extent() const override
-	{ return ngal::Extent(m_extent.width, m_extent.height); }
+	virtual Extent extent() const override
+	{ return Extent(m_extent.width, m_extent.height); }
 	virtual uint32_t images_count() const override
 	{ return m_image.m_images.size(); }
 

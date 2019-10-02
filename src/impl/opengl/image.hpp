@@ -3,7 +3,7 @@
 #include "interface/image.hpp"
 #include "opengl.h"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class Image : public ngal::Image {
@@ -15,7 +15,7 @@ public:
 	{ return info.width; }
 	virtual uint32_t height() const noexcept override
 	{ return info.height; }
-	virtual ngal::ImageUsage usage() const noexcept override
+	virtual ImageUsage usage() const noexcept override
 	{ return info.usage; }
 
 	uint32_t id() const noexcept { return m_texture_id; }

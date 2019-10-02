@@ -3,7 +3,7 @@
 #include "opengl.h"
 #include "interface/swapchain.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class Window;
@@ -15,13 +15,13 @@ public:
 
 	//! Presents image.
 	virtual const ngal::Image* image() const override { return nullptr; }
-	virtual ngal::Extent extent() const override
+	virtual Extent extent() const override
 	{
 		GLint dims[4] = {0};
 		glGetIntegerv(GL_VIEWPORT, dims);
 		GLint w = dims[2];
 		GLint h = dims[3];
-		return ngal::Extent(1680, 1050);
+		return Extent(1680, 1050);
 	}
 	virtual uint32_t images_count() const override { return 1; }
 

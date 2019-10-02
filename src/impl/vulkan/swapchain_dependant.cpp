@@ -1,7 +1,7 @@
 #include "swapchain_dependant.hpp"
 #include "swapchain.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 SwapchainDependant::SwapchainDependant(ngal::Swapchain* swapchain)

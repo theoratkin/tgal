@@ -4,7 +4,7 @@
 
 #include "shader.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 bool ShaderModule::glslang_initialized = false;
@@ -92,19 +92,19 @@ EShLanguage ShaderModule::get_shader_stage(const std::string& stage) const
 	return EShLangCount;
 }
 
-VkShaderStageFlagBits ShaderModule::vk_shader_stage(ngal::ShaderStage::Stage stage)
+VkShaderStageFlagBits ShaderModule::vk_shader_stage(ShaderStage::Stage stage)
 {
-	if (stage == ngal::ShaderStage::Comp)
+	if (stage == ShaderStage::Comp)
 		return VK_SHADER_STAGE_COMPUTE_BIT;
-	else if (stage == ngal::ShaderStage::Vert)
+	else if (stage == ShaderStage::Vert)
 		return VK_SHADER_STAGE_VERTEX_BIT;
-	else if (stage == ngal::ShaderStage::Tesc)
+	else if (stage == ShaderStage::Tesc)
 		return VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
-	else if (stage == ngal::ShaderStage::Tese)
+	else if (stage == ShaderStage::Tese)
 		return VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
-	else if (stage == ngal::ShaderStage::Geom)
+	else if (stage == ShaderStage::Geom)
 		return VK_SHADER_STAGE_GEOMETRY_BIT;
-	else if (stage == ngal::ShaderStage::Frag)
+	else if (stage == ShaderStage::Frag)
 		return VK_SHADER_STAGE_FRAGMENT_BIT;
 
 	return VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM;

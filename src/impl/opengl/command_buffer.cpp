@@ -4,7 +4,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 CommandBuffer::~CommandBuffer()
@@ -21,7 +21,7 @@ void CommandBuffer::end()
 {
 }
 
-void CommandBuffer::begin_render_pass(const ngal::RenderPass::BeginInfo& info)
+void CommandBuffer::begin_render_pass(const RenderPass::BeginInfo& info)
 {
 	m_recorded_commands.push_back(new Commands::BeginRenderPass(this, info));
 }

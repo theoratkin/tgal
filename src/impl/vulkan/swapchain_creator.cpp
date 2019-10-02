@@ -6,7 +6,7 @@
 #include "swapchain_creator.hpp"
 #include "device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 SwapchainCreator::SwapchainCreator(

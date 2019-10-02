@@ -3,7 +3,7 @@
 #include "interface/format.hpp"
 #include "opengl.h"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 struct FormatInfo {
@@ -29,7 +29,7 @@ struct FormatInfo {
 	{}
 };
 
-FormatInfo get_format_info(ngal::Format format);
-int get_gl_format(ngal::Format format);
+FormatInfo get_format_info(Format format);
+int get_gl_format(Format format);
 
 }}

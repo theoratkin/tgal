@@ -2,7 +2,7 @@
 #include "interface/framebuffer.hpp"
 #include "swapchain.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Device;

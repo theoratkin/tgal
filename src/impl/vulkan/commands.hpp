@@ -5,7 +5,7 @@
 #include "pipeline.hpp"
 #include "buffer.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 namespace Commands {
@@ -69,7 +69,7 @@ struct BindIndexBuffer : public CommandBuffer::Command {
 	BindIndexBuffer(
 		CommandBuffer* buffer,
 		Buffer* index_buffer,
-		ngal::IndexType type,
+		IndexType type,
 		uint32_t offset
 	) :
 		p_buffer(buffer),
@@ -82,7 +82,7 @@ struct BindIndexBuffer : public CommandBuffer::Command {
 private:
 	CommandBuffer* p_buffer;
 	Buffer *p_index_buffer;
-	ngal::IndexType m_type;
+	IndexType m_type;
 	uint32_t m_offset;
 };
 
@@ -136,7 +136,7 @@ private:
 struct SetViewport : public CommandBuffer::Command {
 	SetViewport(
 		CommandBuffer* buffer,
-		ngal::Viewport viewport
+		Viewport viewport
 	) :
 		p_buffer(buffer),
 		m_viewport(viewport)
@@ -146,14 +146,14 @@ struct SetViewport : public CommandBuffer::Command {
 
 private:
 	CommandBuffer* p_buffer;
-	ngal::Viewport m_viewport;
+	Viewport m_viewport;
 };
 
 
 struct SetScissor : public CommandBuffer::Command {
 	SetScissor(
 		CommandBuffer* buffer,
-		ngal::Rect2D scissor
+		Rect2D scissor
 	) :
 		p_buffer(buffer),
 		m_scissor(scissor)
@@ -163,7 +163,7 @@ struct SetScissor : public CommandBuffer::Command {
 
 private:
 	CommandBuffer* p_buffer;
-	ngal::Rect2D m_scissor;
+	Rect2D m_scissor;
 };
 
 

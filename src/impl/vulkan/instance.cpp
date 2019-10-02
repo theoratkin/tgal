@@ -11,7 +11,7 @@
 #define MAKE_VERSION(VERSION) \
 	VK_MAKE_VERSION(VERSION.major, VERSION.minor, VERSION.patch)
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 Instance::Instance(const CreateInfo& info)

@@ -26,9 +26,9 @@ Window* DriverSelector::create_window(
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
-			return new ngal_impl::vulkan::Window(info);
+			return new ngal::vulkan::Window(info);
 		case DriverType::OpenGL:
-			return new ngal_impl::opengl::Window(info);
+			return new ngal::opengl::Window(info);
 	}
 
 	throw std::runtime_error("Unknow backend selected.");
@@ -39,9 +39,9 @@ Instance* DriverSelector::create_instance(
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
-			return new ngal_impl::vulkan::Instance(info);
+			return new ngal::vulkan::Instance(info);
 		case DriverType::OpenGL:
-			return new ngal_impl::opengl::Instance(info);
+			return new ngal::opengl::Instance(info);
 	}
 
 	throw std::runtime_error("Unknow backend selected.");

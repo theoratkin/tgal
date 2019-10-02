@@ -8,7 +8,7 @@
 #include "image.hpp"
 #include "swapchain_dependant.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class RenderPass : public ngal::RenderPass, public SwapchainDependant {

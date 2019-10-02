@@ -5,7 +5,7 @@
 
 #include "interface/physical_device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class PhysicalDeviceSelector;

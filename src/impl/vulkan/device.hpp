@@ -5,16 +5,16 @@
 
 #include "interface/device.hpp"
 #include "interface/shader.hpp"
+#include "command_buffer.hpp"
 
 #include "swapchain_creator.hpp"
 
 #include "vk_mem_alloc.h"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class PhysicalDevice;
-class CommandBuffer;
 
 class Device : public ngal::Device {
 public:
@@ -29,38 +29,38 @@ public:
 	/* Interface */
 
 	virtual ngal::Swapchain* create_swapchain(
-		const ngal::Swapchain::CreateInfo& info) override;
+		const Swapchain::CreateInfo& info) override;
 
 	virtual ngal::ShaderModule* create_shader_module(
-		const ngal::ShaderModule::CreateInfo& info) override;
+		const ShaderModule::CreateInfo& info) override;
 
 	virtual ngal::RenderPass* create_render_pass(
-		const ngal::RenderPass::CreateInfo& info) override;
+		const RenderPass::CreateInfo& info) override;
 
 	virtual ngal::Framebuffer* create_framebuffer(
-		const ngal::Framebuffer::CreateInfo& info) override;
+		const Framebuffer::CreateInfo& info) override;
 
 	virtual ngal::Pipeline* create_pipeline(
-		const ngal::Pipeline::CreateInfo& info) override;
+		const Pipeline::CreateInfo& info) override;
 
 	virtual ngal::CommandBuffer* create_command_buffer(
-		const ngal::CommandBuffer::CreateInfo& info) override;
+		const CommandBuffer::CreateInfo& info) override;
 
 	CommandBuffer* begin_single_time_commands();
 
 	virtual void submit_single_time_commands(ngal::CommandBuffer* buffer) override;
 
 	virtual ngal::Buffer* create_buffer(
-		const ngal::Buffer::CreateInfo& info) override;
+		const Buffer::CreateInfo& info) override;
 
 	virtual ngal::Image* create_image(
-		const ngal::Image::CreateInfo& info) override;
+		const Image::CreateInfo& info) override;
 
 	virtual ngal::DescriptorSetLayout* create_descriptor_set_layout(
-		const ngal::DescriptorSetLayout::CreateInfo& info) override;
+		const DescriptorSetLayout::CreateInfo& info) override;
 
 	virtual ngal::DescriptorSet* create_descriptor_set(
-		const ngal::DescriptorSet::CreateInfo& info) override;
+		const DescriptorSet::CreateInfo& info) override;
 
 	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
 

@@ -10,7 +10,7 @@
 #include "framebuffer.hpp"
 #include "commands.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 CommandBuffer::CommandBuffer(
@@ -119,7 +119,7 @@ void CommandBuffer::end()
 	}
 }
 
-void CommandBuffer::begin_render_pass(const ngal::RenderPass::BeginInfo& info)
+void CommandBuffer::begin_render_pass(const RenderPass::BeginInfo& info)
 {
 	m_recorded_commands.push_back(new Commands::BeginRenderPass(this, info));
 }
@@ -180,12 +180,12 @@ void CommandBuffer::bind_descriptor_sets(
 	));
 }
 
-void CommandBuffer::set_viewport(ngal::Viewport viewport)
+void CommandBuffer::set_viewport(Viewport viewport)
 {
 	m_recorded_commands.push_back(new Commands::SetViewport(this, viewport));
 }
 
-void CommandBuffer::set_scissor(ngal::Rect2D scissor)
+void CommandBuffer::set_scissor(Rect2D scissor)
 {
 	m_recorded_commands.push_back(new Commands::SetScissor(this, scissor));
 }

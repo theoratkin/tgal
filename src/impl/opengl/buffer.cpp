@@ -1,21 +1,21 @@
 #include "buffer.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 Buffer::Buffer(const CreateInfo& info)
 {
 	GLenum usage;
 	switch(info.usage) {
-		case ngal::BufferUsage::IndexBuffer:
+		case BufferUsage::IndexBuffer:
 			m_target = GL_ELEMENT_ARRAY_BUFFER;
 			usage = GL_STATIC_DRAW;
 			break;
-		case ngal::BufferUsage::VertexBuffer:
+		case BufferUsage::VertexBuffer:
 			m_target = GL_ARRAY_BUFFER;
 			usage = GL_STATIC_DRAW;
 			break;
-		case ngal::BufferUsage::UniformBuffer:
+		case BufferUsage::UniformBuffer:
 			m_target = GL_UNIFORM_BUFFER;
 			usage = GL_DYNAMIC_DRAW;
 			break;

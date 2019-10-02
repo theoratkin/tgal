@@ -6,7 +6,7 @@
 #include "interface/image.hpp"
 #include "swapchain_dependant.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class Device;
@@ -30,13 +30,13 @@ public:
 	{ return m_info.width; }
 	virtual uint32_t height() const noexcept override
 	{ return m_info.height; }
-	virtual ngal::ImageUsage usage() const override { return m_usage; }
+	virtual ImageUsage usage() const override { return m_usage; }
 
 	void create_image(
 		uint32_t width, uint32_t height,
 		VkFormat format,
 		VkImageUsageFlagBits usage,
-		ngal::MemoryAccess access,
+		MemoryAccess access,
 		uint32_t mip_levels,
 		VkImage* image, VmaAllocation* alloc
 	);
@@ -75,7 +75,7 @@ private:
 
 	bool has_stencil_component(VkFormat format);
 
-	VkImageUsageFlagBits get_vk_usage(ngal::ImageUsage usage) const noexcept;
+	VkImageUsageFlagBits get_vk_usage(ImageUsage usage) const noexcept;
 
 private:
 	CreateInfo m_info;
@@ -86,7 +86,7 @@ private:
 	VmaAllocator m_allocator;
 	VmaAllocation m_allocation;
 
-	ngal::ImageUsage m_usage;
+	ImageUsage m_usage;
 	VkFormat m_format;
 
 	VkImage m_image;

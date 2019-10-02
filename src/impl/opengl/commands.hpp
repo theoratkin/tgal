@@ -4,7 +4,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 namespace Commands {
@@ -12,14 +12,14 @@ namespace Commands {
 struct BeginRenderPass : public CommandBuffer::Command {
 	BeginRenderPass(
 		CommandBuffer* buffer,
-		const ngal::RenderPass::BeginInfo& info
+		const RenderPass::BeginInfo& info
 	) : p_buffer(buffer), m_info(info) {}
 
 	virtual void execute() override;
 
 private:
 	CommandBuffer* p_buffer;
-	ngal::RenderPass::BeginInfo m_info;
+	RenderPass::BeginInfo m_info;
 };
 
 
@@ -41,7 +41,7 @@ struct BindIndexBuffer : public CommandBuffer::Command {
 	BindIndexBuffer(
 		CommandBuffer* buffer,
 		Buffer* index_buffer,
-		ngal::IndexType type
+		IndexType type
 	) :
 		p_buffer(buffer),
 		p_index_buffer(index_buffer),
@@ -53,7 +53,7 @@ struct BindIndexBuffer : public CommandBuffer::Command {
 private:
 	CommandBuffer* p_buffer;
 	Buffer *p_index_buffer;
-	ngal::IndexType m_type;
+	IndexType m_type;
 };
 
 

@@ -9,7 +9,7 @@
 #include "interface/shader.hpp"
 #include "device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 class ShaderModule : public ngal::ShaderModule {
@@ -19,7 +19,7 @@ public:
 
 	VkShaderModule vk_object() const { return m_shader_module; }
 
-	static VkShaderStageFlagBits vk_shader_stage(ngal::ShaderStage::Stage stage);
+	static VkShaderStageFlagBits vk_shader_stage(ShaderStage::Stage stage);
 
 private:
 	void load(const char* data, size_t size);

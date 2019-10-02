@@ -12,7 +12,7 @@
 #include "descriptor_set.hpp"
 #include "descriptor_set_layout.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 Pipeline::Pipeline(Device* device, const CreateInfo& info)
@@ -57,13 +57,13 @@ void Pipeline::bind()
 	glBindVertexArray(m_vertex_array);
 }
 
-void Pipeline::bind_index_buffer(Buffer* buffer, ngal::IndexType index_type)
+void Pipeline::bind_index_buffer(Buffer* buffer, IndexType index_type)
 {
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer->id());
 	switch (index_type) {
-		case ngal::IndexType::UInt16:
+		case IndexType::UInt16:
 			m_index_type = GL_UNSIGNED_SHORT;
-		case ngal::IndexType::UInt32:
+		case IndexType::UInt32:
 			m_index_type = GL_UNSIGNED_INT;
 	}
 }
@@ -91,7 +91,7 @@ void Pipeline::bind_vertex_buffers(uint32_t first_binding, uint32_t binding_coun
 				);
 				glVertexAttribDivisor(
 					attrib.location,
-					binding.rate == ngal::VertexInput::Rate::Vertex ? 0 : 1
+					binding.rate == VertexInput::Rate::Vertex ? 0 : 1
 				);
 			}
 		}
@@ -109,7 +109,7 @@ void Pipeline::bind_descriptor_sets(
 		for (uint32_t j = 0; j < layout.bindings().size(); ++j) {
 			const auto& binding = layout.bindings()[j];
 			const auto& write = set.writes()[j];
-			if (binding.type == ngal::DescriptorType::UniformBuffer) {
+			if (binding.type == DescriptorType::UniformBuffer) {
 				Buffer* buffer = dynamic_cast<Buffer*>(
 					write.buffer_info().buffer
 				);
@@ -119,7 +119,7 @@ void Pipeline::bind_descriptor_sets(
 					buffer->id()
 				);
 			}
-			else if (binding.type == ngal::DescriptorType::CombinedImageSampler) {
+			else if (binding.type == DescriptorType::CombinedImageSampler) {
 				Image* image = dynamic_cast<Image*>(
 					write.image_info().image
 				);
@@ -157,7 +157,7 @@ void Pipeline::draw(size_t vertices_count)
 
 /* Shaders */
 
-void Pipeline::load_stage(const char* data, GLint size, ngal::ShaderStage stage)
+void Pipeline::load_stage(const char* data, GLint size, ShaderStage stage)
 {
 	GLenum type   = ShaderModule::get_gl_stage(stage.stage);
 	GLuint shader = glCreateShader(type);

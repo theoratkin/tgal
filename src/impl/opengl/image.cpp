@@ -1,7 +1,7 @@
 #include "image.hpp"
 #include "format.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 Image::Image(const CreateInfo& info)

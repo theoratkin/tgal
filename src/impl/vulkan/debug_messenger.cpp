@@ -4,7 +4,7 @@
 
 #include "debug_messenger.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace vulkan {
 
 VkResult CreateDebugUtilsMessengerEXT(

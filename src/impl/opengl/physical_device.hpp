@@ -3,7 +3,7 @@
 #include "interface/physical_device.hpp"
 #include "interface/device.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 class PhysicalDevice : public ngal::PhysicalDevice {

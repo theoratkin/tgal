@@ -4,7 +4,7 @@
 
 #include "window.hpp"
 
-namespace ngal_impl {
+namespace ngal {
 namespace opengl {
 
 Window::Window(const CreateInfo& info)
