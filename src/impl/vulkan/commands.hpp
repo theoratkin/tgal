@@ -90,31 +90,35 @@ private:
 struct BindVertexBuffer : public CommandBuffer::Command {
 	BindVertexBuffer(
 		CommandBuffer* buffer,
-		Buffer* vertex_buffer,
-		uint32_t offset
+		uint32_t first_binding,
+		uint32_t bindings_count,
+		Buffer* vertex_buffers
 	) :
 		p_buffer(buffer),
-		p_vertex_buffer(vertex_buffer),
-		m_offset(offset) {}
+		m_first_binding(first_binding),
+		m_bindings_count(bindings_count),
+		p_vertex_buffers(vertex_buffers)
+	{}
 
 	virtual void record() override;
 
 private:
 	CommandBuffer* p_buffer;
-	Buffer *p_vertex_buffer;
-	uint32_t m_offset;
+	uint32_t m_first_binding;
+	uint32_t m_bindings_count;
+	Buffer *p_vertex_buffers;
 };
 
 
 struct BindDescriptorSets : public CommandBuffer::Command {
 	BindDescriptorSets(
 		CommandBuffer* buffer,
-		Pipeline* pipeline,
+		uint32_t first_set,
 		size_t count,
-		ngal::DescriptorSet** sets
+		ngal::DescriptorSet* sets
 	) :
 		p_buffer(buffer),
-		p_pipeline(pipeline),
+		m_first_set(first_set),
 		m_count(count),
 		p_sets(sets)
 	{}
@@ -123,9 +127,9 @@ struct BindDescriptorSets : public CommandBuffer::Command {
 
 private:
 	CommandBuffer* p_buffer;
-	Pipeline* p_pipeline;
+	uint32_t m_first_set;
 	size_t m_count;
-	ngal::DescriptorSet** p_sets;
+	ngal::DescriptorSet* p_sets;
 };
 
 

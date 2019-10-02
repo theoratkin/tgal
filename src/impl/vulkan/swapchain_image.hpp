@@ -1,5 +1,6 @@
 #pragma once
 
+#include <vector>
 #include "image.hpp"
 
 namespace ngal_impl {
@@ -10,11 +11,13 @@ class Swapchain;
 class SwapchainImage : public ImageImpl {
 public:
 	SwapchainImage(Swapchain* swapchain)
-		: ImageImpl(nullptr), m_swapchain(swapchain) {}
+		: ImageImpl(nullptr), p_swapchain(swapchain) {}
 
 	virtual void recreate(Swapchain* swapchain) override {}
 
 	virtual VkFormat vk_format() const override { return m_vk_format; }
+	virtual uint32_t width() const noexcept override;
+	virtual uint32_t height() const noexcept override;
 	virtual ngal::ImageUsage usage() const override
 	{ return ngal::ImageUsage::ColorAttachment; }
 
@@ -24,7 +27,7 @@ public:
 private:
 	friend class Swapchain;
 
-	const Swapchain* m_swapchain;
+	const Swapchain* p_swapchain;
 
 	VkFormat m_vk_format;
 	std::vector<VkImage> m_images;

@@ -15,12 +15,12 @@ adheres to [Semantic Versioning][semver].
 - Different command buffer for single time commands.
 - Different queue for commands.
 - Choose image format correctly when loading an image from a file.
-- OpenGL support.
 - Shader caching.
 
 
-## [Unreleased]
+## [0.3.0] - 2019-10-02
 ### Add
+- OpenGL support.
 - Automatic swapchain recreation.
 - Commands re-recording.
 

@@ -22,7 +22,6 @@ public:
 
 	virtual ~Instance() {}
 
-	virtual bool initialize(const CreateInfo& info) = 0;
 	virtual PhysicalDevice* pick_physical_device() = 0;
 
 	virtual Window* window() const = 0;

@@ -14,19 +14,7 @@
 namespace ngal_impl {
 namespace vulkan {
 
-Instance::Instance()
-{
-}
-
-Instance::~Instance()
-{
-	delete p_debug_messenger;
-	delete m_physical_device_selector;
-	p_window->destroy_surface();
-	vkDestroyInstance(m_instance, nullptr);
-}
-
-bool Instance::initialize(const CreateInfo& info)
+Instance::Instance(const CreateInfo& info)
 {
 	// Creating window.
 	p_window = static_cast<Window*>(info.window);
@@ -39,8 +27,14 @@ bool Instance::initialize(const CreateInfo& info)
 
 	// Physical device selector.
 	m_physical_device_selector = new PhysicalDeviceSelector(this);
+}
 
-	return true;
+Instance::~Instance()
+{
+	delete p_debug_messenger;
+	delete m_physical_device_selector;
+	p_window->destroy_surface();
+	vkDestroyInstance(m_instance, nullptr);
 }
 
 ngal::PhysicalDevice* Instance::pick_physical_device()

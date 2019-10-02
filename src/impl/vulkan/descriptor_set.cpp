@@ -54,12 +54,12 @@ DescriptorSet::~DescriptorSet()
 
 void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
 {
-	uint32_t bindings_count = m_layout->descriptors_count();
+	uint32_t bindings_count = m_layout->bindings().size();
 
 	std::vector<VkDescriptorPoolSize> pool_sizes(bindings_count);
 
 	for (size_t i = 0; i < bindings_count; ++i) {
-		pool_sizes[i].type = static_cast<VkDescriptorType>(m_layout->descriptor(i).type);
+		pool_sizes[i].type = DescriptorSetLayout::get_vk_type(m_layout->bindings()[i].type);
 		pool_sizes[i].descriptorCount = m_count;
 	}
 
@@ -117,18 +117,18 @@ void DescriptorSet::create_writes(
 		descriptor_writes[i].dstArrayElement = 0;
 		descriptor_writes[i].descriptorCount = 1;
 
-		if (write.buffer_info) {
-			auto buffer = static_cast<Buffer*>(write.buffer_info->buffer);
+		if (write.use_buffer()) {
+			auto buffer = static_cast<Buffer*>(write.buffer_info().buffer);
 
 			buffer_info.buffer = buffer->vk_object(buffer_index);
-			buffer_info.offset = write.buffer_info->offset;
-			buffer_info.range = write.buffer_info->range;
+			buffer_info.offset = write.buffer_info().offset;
+			buffer_info.range = write.buffer_info().range;
 
 			descriptor_writes[i].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 			descriptor_writes[i].pBufferInfo = &buffer_info;
 		}
-		else if (write.image_info) {
-			auto image = static_cast<Image*>(write.image_info->image);
+		else if (write.use_image()) {
+			auto image = static_cast<Image*>(write.image_info().image);
 
 			image_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 			image_info.imageView = image->vk_image_view();

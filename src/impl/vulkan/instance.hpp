@@ -18,13 +18,10 @@ namespace vulkan {
 
 class Instance : public ngal::Instance {
 public:
-	Instance();
+	Instance(const CreateInfo& info);
 	~Instance();
 
 	/* Interface */
-
-	// Initialize the instance.
-	virtual bool initialize(const CreateInfo& info) override;
 
 	// Physical device.
 	virtual ngal::PhysicalDevice* pick_physical_device() override;

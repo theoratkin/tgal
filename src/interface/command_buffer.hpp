@@ -33,16 +33,14 @@ public:
 
 	virtual void bind_pipeline(Pipeline* pipeline) = 0;
 
-	virtual void copy_buffer(Buffer* src, Buffer* dest, uint32_t size) = 0;
-
 	virtual void bind_index_buffer(
-		Buffer* index_buffer, IndexType type, uint32_t offset) = 0;
+		Buffer* index_buffer, IndexType type) = 0;
 
-	virtual void bind_vertex_buffer(
-		Buffer* vertex_buffer, uint32_t offset) = 0;
+	virtual void bind_vertex_buffers(
+		uint32_t first_binding, uint32_t binding_count, Buffer* buffer) = 0;
 
 	virtual void bind_descriptor_sets(
-		Pipeline* pipeline, size_t count, DescriptorSet** sets) = 0;
+		uint32_t first_set, size_t count, DescriptorSet* sets) = 0;
 
 	virtual void set_viewport(Viewport viewport) = 0;
 	virtual void set_scissor(Rect2D scissor) = 0;

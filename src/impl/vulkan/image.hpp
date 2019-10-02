@@ -26,6 +26,10 @@ public:
 
 	virtual void recreate(Swapchain* swapchain) override;
 
+	virtual uint32_t width() const noexcept override
+	{ return m_info.width; }
+	virtual uint32_t height() const noexcept override
+	{ return m_info.height; }
 	virtual ngal::ImageUsage usage() const override { return m_usage; }
 
 	void create_image(

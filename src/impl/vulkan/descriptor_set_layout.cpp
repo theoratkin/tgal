@@ -12,10 +12,10 @@ DescriptorSetLayout::DescriptorSetLayout(
 	const CreateInfo& info
 ) :
 	m_vk_device(device->vk_object()),
-	m_descriptors(info.descriptors)
+	m_bindings(info.bindings)
 {
 	// Descriptor set layout bindings.
-	auto& bindings = info.descriptors;
+	auto& bindings = info.bindings;
 	std::vector<VkDescriptorSetLayoutBinding> vk_bindings;
 	vk_bindings.reserve(bindings.size());
 
@@ -23,7 +23,7 @@ DescriptorSetLayout::DescriptorSetLayout(
 		VkDescriptorSetLayoutBinding vk_binding = {};
 		vk_binding.binding = binding.binding;
 		vk_binding.descriptorCount = binding.count;
-		vk_binding.descriptorType = static_cast<VkDescriptorType>(binding.type);
+		vk_binding.descriptorType = get_vk_type(binding.type);
 		vk_binding.pImmutableSamplers = nullptr;
 		vk_binding.stageFlags = ShaderModule::vk_shader_stage(binding.stages);
 
@@ -51,6 +51,18 @@ DescriptorSetLayout::DescriptorSetLayout(
 DescriptorSetLayout::~DescriptorSetLayout()
 {
 	vkDestroyDescriptorSetLayout(m_vk_device, m_descriptor_set_layout, nullptr);
+}
+
+VkDescriptorType DescriptorSetLayout::get_vk_type(ngal::DescriptorType type)
+{
+	switch (type) {
+		case ngal::DescriptorType::CombinedImageSampler:
+			return VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+		case ngal::DescriptorType::UniformBuffer:
+			return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+	}
+
+	return VK_DESCRIPTOR_TYPE_MAX_ENUM;
 }
 
 }}

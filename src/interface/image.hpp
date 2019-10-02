@@ -26,7 +26,7 @@ public:
 		uint32_t width;
 		uint32_t height;
 		uint32_t mip_levels = 1;
-		const void* data = nullptr;
+		const void* pixels = nullptr;
 		MemoryAccess access;
 
 		float min_lod = 0;
@@ -38,6 +38,8 @@ public:
 
 	virtual ~Image() {}
 
+	virtual uint32_t width() const = 0;
+	virtual uint32_t height() const = 0;
 	virtual ImageUsage usage() const = 0;
 };
 

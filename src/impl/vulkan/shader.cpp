@@ -10,16 +10,20 @@ namespace vulkan {
 bool ShaderModule::glslang_initialized = false;
 
 ShaderModule::ShaderModule(Device* device, const CreateInfo& info) :
-	p_device(device) {}
+	p_device(device)
+{
+	m_path = info.path;
+	load(info.data, info.size);
+}
 
 ShaderModule::~ShaderModule()
 {
 	vkDestroyShaderModule(p_device->vk_object(), m_shader_module, nullptr);
 }
 
-void ShaderModule::load(const std::string& path)
+void ShaderModule::load(const char* data, size_t size)
 {
-	auto spirv = glsl_to_spirv(path);
+	auto spirv = glsl_to_spirv(data, size);
 	create_module(spirv);
 }
 
@@ -106,10 +110,8 @@ VkShaderStageFlagBits ShaderModule::vk_shader_stage(ngal::ShaderStage::Stage sta
 	return VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM;
 }
 
-std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
+std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size) const
 {
-	std::cout << "Compiling " << path << "\n\n";
-
 	// Initialize glslang.
 	if (!glslang_initialized)
 	{
@@ -117,25 +119,9 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
 		glslang_initialized = true;
 	}
 
-	// Load GLSL source into a string.
-	std::ifstream file(path);
-
-	if (!file.is_open()) 
-	{
-		std::cout << "Failed to load shader: " << path << std::endl;
-		throw std::runtime_error("Failed to open file: " + path);
-	}
-
-	std::string input_glsl((std::istreambuf_iterator<char>(file)),
-				 		   std::istreambuf_iterator<char>());
-
-	file.close();
-
-	const char* input_cstr = input_glsl.c_str();
-
-	EShLanguage shader_type = get_shader_stage(suffix(path));
+	EShLanguage shader_type = get_shader_stage(suffix(m_path));
 	glslang::TShader shader(shader_type);
-	shader.setStrings(&input_cstr, 1);
+	shader.setStrings(&data, 1);
 
 	// Set up Vulkan/Spir-V environment.
 	int client_input_semantics_version = 100; // maps to, say, #define VULKAN 100
@@ -154,14 +140,14 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
 	DirStackFileIncluder includer;
 	
 	// Get directory.
-	std::string dir = dirname(path);
+	std::string dir = dirname(m_path);
 	includer.pushExternalLocalDirectory(dir);
 
 	std::string preprocessed_glsl;
 
 	if (!shader.preprocess(&resources, default_version, ENoProfile, false, false, messages, &preprocessed_glsl, includer)) 
 	{
-		std::cout << "GLSL Preprocessing Failed for: " << path << std::endl;
+		std::cout << "GLSL Preprocessing Failed for: " << m_path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}
@@ -171,7 +157,7 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
 
 	if (!shader.parse(&resources, 100, false, messages))
 	{
-		std::cout << "GLSL Parsing Failed for: " << path << std::endl;
+		std::cout << "GLSL Parsing Failed for: " << m_path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}
@@ -181,7 +167,7 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const std::string& path) const
 
 	if(!program.link(messages))
 	{
-		std::cout << "GLSL Linking Failed for: " << path << std::endl;
+		std::cout << "GLSL Linking Failed for: " << m_path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}

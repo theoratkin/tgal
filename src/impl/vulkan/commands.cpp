@@ -58,6 +58,7 @@ void BindPipeline::record()
 			p_pipeline->vk_object()
 		);
 	}
+	p_buffer->set_current_pipeline(p_pipeline);
 }
 
 void CopyBuffer::record()
@@ -98,24 +99,37 @@ void BindIndexBuffer::record()
 
 void BindVertexBuffer::record()
 {
+	size_t buffers_count = m_bindings_count - m_first_binding;
+	std::vector<VkBuffer> vertex_buffers(buffers_count);
+	std::vector<VkDeviceSize> offsets(buffers_count);
+	for (size_t i = 0; i < buffers_count; ++i)
+	{
+		vertex_buffers[i] = p_vertex_buffers[i].vk_object();
+		offsets[i] = 0;
+	}
+
 	for (auto& buffer : p_buffer->vk_command_buffers()) {
-		VkBuffer vertex_buffers[] = { p_vertex_buffer->vk_object() };
-		VkDeviceSize offsets[] = { m_offset };
-		vkCmdBindVertexBuffers(buffer, 0, 1, vertex_buffers, offsets);
+		vkCmdBindVertexBuffers(
+			buffer,
+			m_first_binding,
+			m_bindings_count,
+			vertex_buffers.data(),
+			offsets.data()
+		);
 	}
 }
 
 void BindDescriptorSets::record()
 {
 	// Pipeline layout.
-	VkPipelineLayout layout = p_pipeline->pipeline_layout();
+	VkPipelineLayout layout = p_buffer->current_pipeline()->pipeline_layout();
 
 	// Vulkan sets vector.
 	std::vector<VkDescriptorSet> vk_sets(m_count);
 	for (uint32_t i = 0; i < p_buffer->buffers_count(); ++i) {
 		// Get each set of current image.
 		for (uint32_t j = 0; j < m_count; ++j) {
-			vk_sets[j] = static_cast<DescriptorSet*>(p_sets[j])->vk_object(i);
+			vk_sets[j] = static_cast<DescriptorSet*>(&p_sets[j])->vk_object(i);
 		}
 
 		// Bind the sets.
@@ -123,7 +137,7 @@ void BindDescriptorSets::record()
 			p_buffer->vk_command_buffers()[i],
 			VK_PIPELINE_BIND_POINT_GRAPHICS,
 			layout,
-			0, m_count, vk_sets.data(),
+			m_first_set, m_count, vk_sets.data(),
 			0, nullptr
 		);
 	}

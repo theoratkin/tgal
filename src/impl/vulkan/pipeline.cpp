@@ -360,14 +360,16 @@ VkPipelineColorBlendStateCreateInfo Pipeline::create_color_blend_info(
 
 VkPipelineLayout Pipeline::create_pipeline_layout(const CreateInfo& info)
 {
-	auto desc_set_layout
-		= static_cast<DescriptorSetLayout*>(info.layout.layout)->vk_object();
+	std::vector<VkDescriptorSetLayout> desc_set_layouts;
+	desc_set_layouts.reserve(info.layout.layouts.size());
+	for (auto layout : info.layout.layouts)
+		desc_set_layouts.push_back(static_cast<DescriptorSetLayout*>(layout)->vk_object());
 
 	// Pipeline layout.
 	VkPipelineLayoutCreateInfo pipeline_layout_info = {};
 	pipeline_layout_info.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-	pipeline_layout_info.setLayoutCount = 1;
-	pipeline_layout_info.pSetLayouts = &desc_set_layout;
+	pipeline_layout_info.setLayoutCount = desc_set_layouts.size();
+	pipeline_layout_info.pSetLayouts = desc_set_layouts.data();
 	pipeline_layout_info.pushConstantRangeCount = 0;
 	pipeline_layout_info.pPushConstantRanges = nullptr;
 

@@ -48,7 +48,7 @@ SDL_Window* Window::initialize_sdl(const CreateInfo& info)
 	SDL_Window* window = SDL_CreateWindow(
 		info.title,
 		info.x, info.y,
-		info.width, info.height,
+		info.w, info.h,
 		SDL_WINDOW_VULKAN | m_flags
 	);
 	if (!window) {

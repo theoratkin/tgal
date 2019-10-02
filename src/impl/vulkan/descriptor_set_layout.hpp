@@ -13,18 +13,18 @@ public:
 	DescriptorSetLayout(Device* device, const CreateInfo& info);
 	~DescriptorSetLayout();
 
-	virtual uint32_t descriptors_count() const
-	{ return m_descriptors.size(); };
-	virtual ngal::Descriptor descriptor(uint32_t index) const
-	{ return m_descriptors[index]; }
+	virtual const std::vector<Binding>& bindings() const
+	{ return m_bindings; }
 
 	VkDescriptorSetLayout vk_object() const
 	{ return m_descriptor_set_layout; }
 
+	static VkDescriptorType get_vk_type(ngal::DescriptorType type);
+
 private:
 	VkDevice m_vk_device;
 	VkDescriptorSetLayout m_descriptor_set_layout;
-	std::vector<ngal::Descriptor> m_descriptors;
+	std::vector<Binding> m_bindings;
 };
 
 }}

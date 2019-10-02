@@ -16,6 +16,9 @@ public:
 	Window(const CreateInfo& info);
 	~Window();
 
+	virtual SDL_Window* sdl_window() const noexcept override
+	{ return window; }
+
 	void create_surface(const VkInstance& instance);
 
 	void destroy_surface();

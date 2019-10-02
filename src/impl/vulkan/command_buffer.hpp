@@ -5,6 +5,7 @@
 #include "interface/command_buffer.hpp"
 #include "device.hpp"
 #include "swapchain.hpp"
+#include "pipeline.hpp"
 
 namespace ngal_impl {
 namespace vulkan {
@@ -33,17 +34,19 @@ public:
 
 	virtual void bind_pipeline(ngal::Pipeline* pipeline) override;
 
-	virtual void copy_buffer(
-		ngal::Buffer* src, ngal::Buffer* dest, uint32_t size) override;
+	void copy_buffer(
+		ngal::Buffer* src, ngal::Buffer* dest, uint32_t size);
 
-	virtual void bind_index_buffer(
-		ngal::Buffer* index_buffer, ngal::IndexType type, uint32_t offset) override;
+	virtual void bind_index_buffer(ngal::Buffer* buffer, ngal::IndexType type) override;
 
-	virtual void bind_vertex_buffer(
-		ngal::Buffer* vertex_buffer, uint32_t offset) override;
+	virtual void bind_vertex_buffers(
+		uint32_t first_binding,
+		uint32_t binding_count,
+		ngal::Buffer* buffer
+	) override;
 
 	virtual void bind_descriptor_sets(
-		ngal::Pipeline* pipeline, size_t count, ngal::DescriptorSet** sets) override;
+		uint32_t first_set, size_t count, ngal::DescriptorSet* sets) override;
 
 	virtual void set_viewport(ngal::Viewport viewport) override;
 	virtual void set_scissor(ngal::Rect2D scissor) override;
@@ -62,6 +65,11 @@ public:
 		uint32_t vertex_offset,
 		uint32_t first_instance
 	) override;
+
+	void set_current_pipeline(Pipeline* pipeline) noexcept
+	{ p_current_pipeline = pipeline; }
+	Pipeline* current_pipeline() const noexcept
+	{ return p_current_pipeline; }
 
 	VkCommandBuffer vk_object(uint32_t index = 0) const { return m_buffers[index]; }
 	VkDevice vk_device() const { return m_vk_device; }
@@ -85,6 +93,7 @@ private:
 	std::vector<Command*> m_recorded_commands;
 	uint32_t m_buffers_count;
 	bool m_one_time_submit;
+	Pipeline* p_current_pipeline;
 };
 
 }}

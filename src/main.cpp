@@ -23,13 +23,13 @@ using namespace ngal;
 
 struct Vertex {
 	glm::vec3 pos;
-	glm::vec3 color;
-	glm::vec2 tex_coord;
+	glm::vec3 normal;
+	glm::vec2 texcoord;
 
 	bool operator==(const Vertex& other) const {
 		return pos == other.pos &&
-			color == other.color &&
-			tex_coord == other.tex_coord;
+			normal == other.normal &&
+			texcoord == other.texcoord;
 	}
 };
 
@@ -37,16 +37,14 @@ namespace std {
     template<> struct hash<Vertex> {
         size_t operator()(Vertex const& vertex) const {
             return ((hash<glm::vec3>()(vertex.pos) ^
-                   (hash<glm::vec3>()(vertex.color) << 1)) >> 1) ^
-                   (hash<glm::vec2>()(vertex.tex_coord) << 1);
+                   (hash<glm::vec3>()(vertex.normal ) << 1)) >> 1) ^
+                   (hash<glm::vec2>()(vertex.texcoord) << 1);
         }
     };
 }
 
 struct UniformBufferObject {
-	alignas(16) glm::mat4 model;
-	alignas(16) glm::mat4 view;
-	alignas(16) glm::mat4 proj;
+	alignas(16) glm::mat4 transform;
 };
 
 
@@ -54,16 +52,20 @@ class Application {
 public:
 	/* Initialization */
 
+	Application(DriverType type) : driver_type(type)
+	{
+	}
+
 	void initialize()
 	{
 		// Selector.
-		selector = new DriverSelector(DriverType::Vulkan);
+		selector = new DriverSelector(driver_type);
 
 		// Window.
 		Window::CreateInfo window_info; {
 			window_info.title  = "NGal Test";
-			window_info.width  = 1024;
-			window_info.height = 768;
+			window_info.w      = 1024;
+			window_info.h      = 768;
 			window_info.x      = SDL_WINDOWPOS_CENTERED;
 			window_info.y      = SDL_WINDOWPOS_CENTERED;
 			window_info.flags  = SDL_WINDOW_RESIZABLE;
@@ -126,19 +128,19 @@ public:
 
 	void create_descriptor_set_layout()
 	{
-		std::vector<Descriptor> desc(2); {
-			desc[0].binding = 0;
-			desc[0].count   = 1;
-			desc[0].type    = DescriptorType::UniformBuffer;
-			desc[0].stages  = ShaderStage::Vert;
+		std::vector<DescriptorSetLayout::Binding> bindings(2); {
+			bindings[0].binding = 0;
+			bindings[0].count   = 1;
+			bindings[0].type    = DescriptorType::UniformBuffer;
+			bindings[0].stages  = ShaderStage::Vert;
 
-			desc[1].binding = 1;
-			desc[1].count   = 1;
-			desc[1].type    = DescriptorType::CombinedImageSampler;
-			desc[1].stages  = ShaderStage::Frag;
+			bindings[1].binding = 1;
+			bindings[1].count   = 1;
+			bindings[1].type    = DescriptorType::CombinedImageSampler;
+			bindings[1].stages  = ShaderStage::Frag;
 		}
 		DescriptorSetLayout::CreateInfo info; {
-			info.descriptors = desc;
+			info.bindings = bindings;
 		}
 		descriptor_set_layout = device->create_descriptor_set_layout(info);
 	}
@@ -153,13 +155,19 @@ public:
 			shader_info.src_lang = SourceLang::GLSL;
 		}
 
+		auto vertsrc = load_shader("shader/shader.vert");
 		ShaderModule* vert_shader; {
+			shader_info.path = "shader/shader.vert";
+			shader_info.data = vertsrc.data();
+			shader_info.size = vertsrc.size();
 			vert_shader = device->create_shader_module(shader_info);
-			vert_shader->load("shader/shader.vert");
 		}
+		auto fragsrc = load_shader("shader/shader.frag");
 		ShaderModule* frag_shader; {
+			shader_info.path = "shader/shader.frag";
+			shader_info.data = fragsrc.data();
+			shader_info.size = fragsrc.size();
 			frag_shader = device->create_shader_module(shader_info);
-			frag_shader->load("shader/shader.frag");
 		}
 
 		pipeline_info.stages = {
@@ -171,16 +179,16 @@ public:
 		VertexInput vertex; {
 			// Binding descripton.
 			vertex.bindings = {
-				{0, sizeof(Vertex), VertexInput::Rate::Vertex}
+				VertexInput::BindingDesc(0, sizeof(Vertex), VertexInput::Rate::Vertex)
 			};
 			// Attributes.
 			vertex.attributes = {
 				// Position.
 				{0, 0, Format::RGB32SF, offsetof(Vertex, pos)},
 				// Color.
-				{0, 1, Format::RGB32SF, offsetof(Vertex, color)},
+				{0, 1, Format::RGB32SF, offsetof(Vertex, normal)},
 				// Texture coordinates.
-				{0, 2, Format::RG32SF, offsetof(Vertex, tex_coord)}
+				{0, 2, Format::RG32SF, offsetof(Vertex, texcoord)}
 			};
 			pipeline_info.vertex_input = vertex;
 		}
@@ -200,7 +208,7 @@ public:
 		}
 
 		// Pipeline layout.
-		pipeline_info.layout.layout = descriptor_set_layout;
+		pipeline_info.layout.layouts.push_back(descriptor_set_layout);
 
 		// Render pass.
 		pipeline_info.render_pass = render_pass;
@@ -213,6 +221,26 @@ public:
 		delete frag_shader;
 	}
 
+
+	std::vector<char> load_shader(const std::string& path)
+	{
+		std::cout << "Compiling " << path << "\n\n";
+
+		std::ifstream file(path, std::ios::in | std::ios::ate);
+		if (!file.is_open())
+			throw std::runtime_error("Failed to load resource: " + path);
+
+		size_t size = file.tellg();
+		std::vector<char> res(size);
+
+		file.seekg(0);
+		file.read(res.data(), size);
+
+		file.close();
+
+		res.push_back('\0');
+		return res;
+	}
 
 	void load_model(const std::string& path)
 	{
@@ -237,12 +265,22 @@ public:
 					attrib.vertices[3 * index.vertex_index + 2]
 				};
 
-				vertex.tex_coord = {
-					attrib.texcoords[2 * index.texcoord_index + 0],
-					1.0f - attrib.texcoords[2 * index.texcoord_index + 1]
-				};
+				if (attrib.normals.size() != 0)
+				{
+					vertex.normal = {
+						attrib.normals[3 * index.normal_index + 0],
+						attrib.normals[3 * index.normal_index + 1],
+						attrib.normals[3 * index.normal_index + 2]
+					};
+				}
 
-				vertex.color = {1.0f, 1.0f, 1.0f};
+				if (attrib.texcoords.size() != 0)
+				{
+					vertex.texcoord = {
+						attrib.texcoords[2 * index.texcoord_index + 0],
+						1.0 - attrib.texcoords[2 * index.texcoord_index + 1]
+					};
+				}
 
 				if (unique_vertices.count(vertex) == 0) {
 					unique_vertices[vertex] = static_cast<uint32_t>(vertices.size());
@@ -268,7 +306,7 @@ public:
 			info.width = surface->w;
 			info.height = surface->h;
 			info.format = Format::RGBA8UN;
-			info.data = surface->pixels;
+			info.pixels = surface->pixels;
 			info.usage = ImageUsage::Sampled;
 			info.access = MemoryAccess::GpuOnly;
 			// Mipmaps
@@ -363,12 +401,12 @@ public:
 		commands->bind_pipeline(pipeline);
 
 		// Index buffer.
-		commands->bind_index_buffer(index_buffer, IndexType::UInt32, 0);
+		commands->bind_index_buffer(index_buffer, IndexType::UInt32);
 		// Vertex buffer.
-		commands->bind_vertex_buffer(vertex_buffer, 0);
+		commands->bind_vertex_buffers(0, 1, vertex_buffer);
 
 		// Bind descriptor sets.
-		commands->bind_descriptor_sets(pipeline, 1, &descriptor_set);
+		commands->bind_descriptor_sets(0, 1, descriptor_set);
 
 		// Viewport & scissors.
 		commands->set_viewport(Viewport(0, 0, swapchain->extent()));
@@ -401,24 +439,26 @@ public:
 		float time = std::chrono::duration<float, std::chrono::seconds::period>(current_time - start_time).count();
 
 		UniformBufferObject ubo = {};
-		ubo.model = glm::rotate(
+		glm::mat4 model = glm::rotate(
 			glm::mat4(1.0f),
 			time * glm::radians(20.0f),
 			glm::vec3(0.0f, 0.0f, 1.0f)
 		);
-		ubo.view = glm::lookAt(
+		glm::mat4 view = glm::lookAt(
 			glm::vec3(2.0f, 2.0f, 2.0f),
 			glm::vec3(0.0f, 0.0f, 0.0f),
 			glm::vec3(0.0f, 0.0f, 1.0f)
 		);
-		ubo.proj = glm::perspective(
+		glm::mat4 proj = glm::perspective(
 			glm::radians(45.0f),
 			swapchain->extent().w / static_cast<float>(swapchain->extent().h),
 			0.1f, 10.0f
 		);
 
-		ubo.proj[1][1] *= -1;
+		if (driver_type == DriverType::Vulkan)
+			proj[1][1] *= -1;
 
+		ubo.transform = proj * view * model;
 		uniform_buffer->write(&ubo, sizeof(ubo));
 	}
 
@@ -476,7 +516,6 @@ public:
 		delete swapchain;
 
 		delete device;
-		delete physical_dev;
 
 		delete instance;
 		delete window;
@@ -488,6 +527,7 @@ public:
 	/* Fields */
 
 private:
+	DriverType driver_type;
 	bool exit_requested = false;
 
 	DriverSelector* selector;
@@ -516,9 +556,23 @@ private:
 
 /* Main */
 
-int main()
+int main(int argc, const char** argv)
 {
-	Application app;
+	DriverType type = DriverType::Vulkan;
+	if (argc != 1)
+	{
+		std::string arg(argv[1]);
+		if (arg == "vk" || arg == "vulkan")
+			type = DriverType::Vulkan;
+		else if (arg == "gl" || arg == "opengl")
+			type = DriverType::OpenGL;
+		else
+		{
+			std::cerr << "Unknown driver type specified.\n";
+			return 1;
+		}
+	}
+	Application app(type);
 
 	try {
 		// Initialization.

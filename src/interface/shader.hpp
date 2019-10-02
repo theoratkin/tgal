@@ -13,10 +13,12 @@ class ShaderModule {
 public:
 	struct CreateInfo {
 		SourceLang src_lang;
+		const char* data;
+		size_t size;
+		std::string path;
 	};
 
 	virtual ~ShaderModule() {}
-	virtual void load(const std::string& path) = 0;
 };
 
 struct ShaderStage {

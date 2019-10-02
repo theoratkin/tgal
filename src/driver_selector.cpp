@@ -6,6 +6,9 @@
 #include "impl/vulkan/instance.hpp"
 #include "impl/vulkan/window.hpp"
 
+#include "impl/opengl/instance.hpp"
+#include "impl/opengl/window.hpp"
+
 namespace ngal {
 
 DriverSelector::DriverSelector(DriverType type)
@@ -25,8 +28,7 @@ Window* DriverSelector::create_window(
 		case DriverType::Vulkan:
 			return new ngal_impl::vulkan::Window(info);
 		case DriverType::OpenGL:
-			std::cerr << "OpenGL backend not currently supported\n";
-			return nullptr;
+			return new ngal_impl::opengl::Window(info);
 	}
 
 	throw std::runtime_error("Unknow backend selected.");
@@ -35,15 +37,11 @@ Window* DriverSelector::create_window(
 Instance* DriverSelector::create_instance(
 	const Instance::CreateInfo& info) const
 {
-	Instance* instance;
 	switch (m_type) {
 		case DriverType::Vulkan:
-			instance = new ngal_impl::vulkan::Instance();
-			instance->initialize(info);
-			return instance;
+			return new ngal_impl::vulkan::Instance(info);
 		case DriverType::OpenGL:
-			std::cerr << "OpenGL backend not currently supported\n";
-			return nullptr;
+			return new ngal_impl::opengl::Instance(info);
 	}
 
 	throw std::runtime_error("Unknow backend selected.");

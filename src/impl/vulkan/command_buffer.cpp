@@ -148,32 +148,33 @@ void CommandBuffer::copy_buffer(
 }
 
 void CommandBuffer::bind_index_buffer(
-	ngal::Buffer* index_buffer, ngal::IndexType type, uint32_t offset)
+	ngal::Buffer* index_buffer, ngal::IndexType type)
 {
 	m_recorded_commands.push_back(new Commands::BindIndexBuffer(
 		this,
 		static_cast<Buffer*>(index_buffer),
 		type,
-		offset
+		0
 	));
 }
 
-void CommandBuffer::bind_vertex_buffer(
-	ngal::Buffer* vertex_buffer, uint32_t offset)
+void CommandBuffer::bind_vertex_buffers(
+	uint32_t first_binding, uint32_t binding_count, ngal::Buffer* buffer)
 {
 	m_recorded_commands.push_back(new Commands::BindVertexBuffer(
 		this,
-		static_cast<Buffer*>(vertex_buffer),
-		offset
+		first_binding,
+		binding_count,
+		static_cast<Buffer*>(buffer)
 	));
 }
 
 void CommandBuffer::bind_descriptor_sets(
-	ngal::Pipeline* pipeline, size_t count, ngal::DescriptorSet** sets)
+	uint32_t first_set, size_t count, ngal::DescriptorSet* sets)
 {
 	m_recorded_commands.push_back(new Commands::BindDescriptorSets(
 		this,
-		static_cast<Pipeline*>(pipeline),
+		first_set,
 		count,
 		sets
 	));

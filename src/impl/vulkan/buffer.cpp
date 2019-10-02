@@ -151,9 +151,12 @@ void Buffer::create_staging_buffer(
 
 bool Buffer::need_staging_buffer(const CreateInfo& info) const noexcept
 {
-	return (static_cast<uint32_t>(info.usage & ngal::BufferUsage::IndexBuffer) ||
-		   static_cast<uint32_t>(info.usage & ngal::BufferUsage::VertexBuffer)) &&
+#if 0
+	return ((static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(ngal::BufferUsage::IndexBuffer)) ||
+		    (static_cast<uint32_t>(info.usage) & static_cast<uint32_t>(ngal::BufferUsage::VertexBuffer))) &&
 		   info.access != ngal::MemoryAccess::CpuOnly;
+#endif
+	return info.usage == ngal::BufferUsage::IndexBuffer || info.usage == ngal::BufferUsage::VertexBuffer;
 }
 
 void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
@@ -201,7 +204,16 @@ void Buffer::create_staging_buffer_and_copy_from_it(const CreateInfo& info)
 
 VkBufferUsageFlagBits Buffer::get_vk_usage(ngal::BufferUsage usage) const noexcept
 {
-	return static_cast<VkBufferUsageFlagBits>(usage);
+	switch (usage) {
+		case ngal::BufferUsage::IndexBuffer:
+			return VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+		case ngal::BufferUsage::VertexBuffer:
+			return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+		case ngal::BufferUsage::UniformBuffer:
+			return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+	}
+
+	return static_cast<VkBufferUsageFlagBits>(0);
 }
 
 }}

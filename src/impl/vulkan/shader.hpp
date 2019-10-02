@@ -17,22 +17,22 @@ public:
 	ShaderModule(Device* device, const CreateInfo& info);
 	~ShaderModule();
 
-	virtual void load(const std::string& path) override;
-
 	VkShaderModule vk_object() const { return m_shader_module; }
 
 	static VkShaderStageFlagBits vk_shader_stage(ngal::ShaderStage::Stage stage);
 
 private:
+	void load(const char* data, size_t size);
 	void create_module(const std::vector<uint32_t>& spirv);
 
 	std::vector<uint32_t> read_spirv_file(const std::string& path) const;
 	EShLanguage get_shader_stage(const std::string& stage) const;
-	std::vector<uint32_t> glsl_to_spirv(const std::string& path) const;
+	std::vector<uint32_t> glsl_to_spirv(const char* data, size_t size) const;
 
 private:
 	VkShaderModule m_shader_module;
 	Device* p_device;
+	std::string m_path;
 
 	static bool glslang_initialized;
 

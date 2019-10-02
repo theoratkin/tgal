@@ -72,7 +72,7 @@ void Image::create()
 			need_staging_buffer(m_info))
 	{
 		create_texture_image(
-			m_info.data, m_info.width, m_info.height, m_info.mip_levels);
+			m_info.pixels, m_info.width, m_info.height, m_info.mip_levels);
 	}
 
 	// Choosing aspect mask.

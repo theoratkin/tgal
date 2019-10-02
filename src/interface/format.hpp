@@ -6,6 +6,8 @@ namespace ngal {
 
 enum class Format {
 
+	Unknown,
+
 	/* R */
 
 	R8UN,
@@ -73,6 +75,20 @@ enum class Format {
 	RGBA32SI,
 	RGBA32UI,
 	RGBA32SF,
+
+	/* BGR */
+
+	BGR8UN,
+	BGR8SN,
+	BGR8UI,
+	BGR8SI,
+
+	/* BGRA */
+
+	BGRA8UN,
+	BGRA8SN,
+	BGRA8UI,
+	BGRA8SI,
 
 	/* Depth */
 
