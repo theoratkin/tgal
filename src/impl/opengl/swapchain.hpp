@@ -3,18 +3,18 @@
 #include "opengl.h"
 #include "interface/swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 class Window;
 
-class Swapchain : public ngal::Swapchain {
+class Swapchain : public tgal::Swapchain {
 public:
 	Swapchain(const CreateInfo& info);
 	~Swapchain();
 
 	//! Presents image.
-	virtual const ngal::Image* image() const override { return nullptr; }
+	virtual const tgal::Image* image() const override { return nullptr; }
 	virtual Extent extent() const override
 	{
 		GLint dims[4] = {0};
@@ -26,7 +26,7 @@ public:
 	virtual uint32_t images_count() const override { return 1; }
 
 	virtual bool acquire_next_image() override { return true; }
-	virtual void draw(ngal::CommandBuffer* commands) override;
+	virtual void draw(tgal::CommandBuffer* commands) override;
 	virtual bool present() override;
 
 	virtual uint32_t current_image_index() const override

@@ -1,10 +1,10 @@
 #include "swapchain_dependant.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-SwapchainDependant::SwapchainDependant(ngal::Swapchain* swapchain)
+SwapchainDependant::SwapchainDependant(tgal::Swapchain* swapchain)
 	: p_swapchain(dynamic_cast<Swapchain*>(swapchain))
 {
 	if (p_swapchain != nullptr)

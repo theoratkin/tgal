@@ -10,7 +10,7 @@
 #include "render_pass.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class Swapchain;
 

@@ -2,7 +2,7 @@
 #include "render_pass.hpp"
 #include "utils.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 RenderPass::RenderPass(Device* device, const CreateInfo& info) :
@@ -10,7 +10,7 @@ RenderPass::RenderPass(Device* device, const CreateInfo& info) :
 	m_info(info),
 	p_device(device)
 {
-	for (const ngal::Image* image : info.attachments)
+	for (const tgal::Image* image : info.attachments)
 	{
 		auto impl = dynamic_cast<const ImageImpl*>(image);
 		if (impl->depends_on_swapchain()) {

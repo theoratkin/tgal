@@ -4,7 +4,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 CommandBuffer::~CommandBuffer()
@@ -30,7 +30,7 @@ void CommandBuffer::end_render_pass()
 {
 }
 
-void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
+void CommandBuffer::bind_pipeline(tgal::Pipeline* pipeline)
 {
 	m_recorded_commands.push_back(new Commands::BindPipeline(
 		this, dynamic_cast<Pipeline*>(pipeline)));
@@ -38,21 +38,21 @@ void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
 	current_pipeline()->bind();
 }
 
-void CommandBuffer::bind_index_buffer(ngal::Buffer* buffer, ngal::IndexType type)
+void CommandBuffer::bind_index_buffer(tgal::Buffer* buffer, tgal::IndexType type)
 {
 	//m_recorded_commands.push_back(new Commands::BindIndexBuffer(this, dynamic_cast<Buffer*>(buffer), type));
 	current_pipeline()->bind_index_buffer(dynamic_cast<Buffer*>(buffer), type);
 }
 
 void CommandBuffer::bind_vertex_buffers(
-	uint32_t first_binding, uint32_t binding_count, ngal::Buffer* buffer)
+	uint32_t first_binding, uint32_t binding_count, tgal::Buffer* buffer)
 {
 	//m_recorded_commands.push_back(new Commands::BindVertexBuffer(this, first_binding, binding_count, dynamic_cast<Buffer*>(buffer)));
 	current_pipeline()->bind_vertex_buffers(first_binding, binding_count, dynamic_cast<Buffer*>(buffer));
 }
 
 void CommandBuffer::bind_descriptor_sets(
-	uint32_t first_set, size_t count, ngal::DescriptorSet* sets)
+	uint32_t first_set, size_t count, tgal::DescriptorSet* sets)
 {
 	m_recorded_commands.push_back(new Commands::BindDescriptorSets(
 		this,

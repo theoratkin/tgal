@@ -7,7 +7,7 @@
 #include "device.hpp"
 #include "physical_device.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 Instance::Instance(const CreateInfo& info)
@@ -23,12 +23,12 @@ Instance::~Instance()
 	SDL_GL_DeleteContext(m_context);
 }
 
-ngal::PhysicalDevice* Instance::pick_physical_device()
+tgal::PhysicalDevice* Instance::pick_physical_device()
 {
 	return p_physical_device;
 }
 
-ngal::Window* Instance::window() const
+tgal::Window* Instance::window() const
 {
 	return p_window;
 }

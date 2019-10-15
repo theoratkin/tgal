@@ -4,7 +4,7 @@
 #include "types.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 
 enum class BufferUsage {
     IndexBuffer,

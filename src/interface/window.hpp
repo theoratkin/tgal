@@ -2,7 +2,7 @@
 
 #include <SDL2/SDL.h>
 
-namespace ngal {
+namespace tgal {
 
 class Window {
 public:

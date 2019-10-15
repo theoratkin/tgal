@@ -3,12 +3,12 @@
 #include "interface/physical_device.hpp"
 #include "interface/device.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-class PhysicalDevice : public ngal::PhysicalDevice {
+class PhysicalDevice : public tgal::PhysicalDevice {
 public:
-	virtual ngal::Device* create_device() override;
+	virtual tgal::Device* create_device() override;
 	virtual const char* name() const noexcept override
 	{ return "Default"; }
 };

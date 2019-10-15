@@ -3,7 +3,7 @@
 #include <vector>
 #include "image.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Swapchain;

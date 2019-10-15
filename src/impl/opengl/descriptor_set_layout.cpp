@@ -1,6 +1,6 @@
 #include "descriptor_set_layout.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 DescriptorSetLayout::DescriptorSetLayout(const CreateInfo& info)

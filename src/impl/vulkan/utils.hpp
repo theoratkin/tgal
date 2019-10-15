@@ -5,7 +5,7 @@
 
 #include "interface/types.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 namespace utils {
 

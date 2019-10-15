@@ -1,6 +1,6 @@
 # README
 
-*ngal* - Nheel's Graphics Abstraction Library. The title is quite
+*tgal* - Theo's Graphics Abstraction Library. The title is quite
 self-explanatory. It provides a single interface for different graphics
 backends: Vulkan and OpenGL in particluar. But other backends can be easily
 implemented if needed. It uses *SDL 2* for window management.

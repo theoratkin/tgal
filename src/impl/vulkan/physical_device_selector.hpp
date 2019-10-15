@@ -6,7 +6,7 @@
 
 #include "physical_device.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Instance;

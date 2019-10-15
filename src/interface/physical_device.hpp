@@ -2,7 +2,7 @@
 
 #include "device.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class PhysicalDevice {
 public:

@@ -7,7 +7,7 @@
 #include "buffer.hpp"
 #include "image.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 DescriptorSet::DescriptorSet(

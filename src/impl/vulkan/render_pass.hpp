@@ -8,10 +8,10 @@
 #include "image.hpp"
 #include "swapchain_dependant.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class RenderPass : public ngal::RenderPass, public SwapchainDependant {
+class RenderPass : public tgal::RenderPass, public SwapchainDependant {
 public:
 	RenderPass(Device* device, const CreateInfo& info);
 	~RenderPass();

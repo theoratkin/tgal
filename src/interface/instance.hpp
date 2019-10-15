@@ -5,7 +5,7 @@
 #include "window.hpp"
 #include "physical_device.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class Instance {
 public:

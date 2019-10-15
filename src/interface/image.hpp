@@ -3,7 +3,7 @@
 #include "types.hpp"
 #include "enum_flag_operators.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class Swapchain;
 

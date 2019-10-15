@@ -2,14 +2,14 @@
 
 #include "interface/swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Swapchain;
 
 class SwapchainDependant {
 public:
-	SwapchainDependant(ngal::Swapchain* swapchain);
+	SwapchainDependant(tgal::Swapchain* swapchain);
 
 	virtual ~SwapchainDependant();
 

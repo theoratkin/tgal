@@ -8,7 +8,7 @@
 #include "descriptor_set_layout.hpp"
 #include "utils.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Pipeline::Pipeline(Device* device, CreateInfo info)

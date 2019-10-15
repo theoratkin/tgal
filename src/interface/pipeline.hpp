@@ -9,7 +9,7 @@
 #include "render_pass.hpp"
 #include "vertex_input.hpp"
 
-namespace ngal {
+namespace tgal {
 
 enum class PrimitiveTopology {
 	PointList,

@@ -5,7 +5,7 @@
 #include "command_buffer.hpp"
 #include "utils.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Buffer::Buffer(Device* device, const CreateInfo& info) :

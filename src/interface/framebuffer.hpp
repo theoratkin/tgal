@@ -2,7 +2,7 @@
 
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class RenderPass;
 

@@ -3,12 +3,12 @@
 #include <vulkan/vulkan.h>
 #include "interface/descriptor_set_layout.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Device;
 
-class DescriptorSetLayout : public ngal::DescriptorSetLayout {
+class DescriptorSetLayout : public tgal::DescriptorSetLayout {
 public:
 	DescriptorSetLayout(Device* device, const CreateInfo& info);
 	~DescriptorSetLayout();

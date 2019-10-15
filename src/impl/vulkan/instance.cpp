@@ -11,7 +11,7 @@
 #define MAKE_VERSION(VERSION) \
 	VK_MAKE_VERSION(VERSION.major, VERSION.minor, VERSION.patch)
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Instance::Instance(const CreateInfo& info)
@@ -37,7 +37,7 @@ Instance::~Instance()
 	vkDestroyInstance(m_instance, nullptr);
 }
 
-ngal::PhysicalDevice* Instance::pick_physical_device()
+tgal::PhysicalDevice* Instance::pick_physical_device()
 {
 	return m_physical_device_selector->pick_device();
 }

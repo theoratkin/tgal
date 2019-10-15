@@ -5,7 +5,7 @@
 #include "image.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 
 class Swapchain;
 class Framebuffer;

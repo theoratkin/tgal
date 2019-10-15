@@ -13,7 +13,7 @@
 #include "descriptor_set_layout.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Device::Device(
@@ -48,33 +48,33 @@ Device::~Device()
 
 /* Interface */
 
-ngal::Swapchain* Device::create_swapchain(const Swapchain::CreateInfo& info)
+tgal::Swapchain* Device::create_swapchain(const Swapchain::CreateInfo& info)
 {
 	return m_swapchain_creator.create_swapchain(static_cast<Window*>(info.window));
 }
 
-ngal::ShaderModule* Device::create_shader_module(
+tgal::ShaderModule* Device::create_shader_module(
 	const ShaderModule::CreateInfo& info)
 {
 	return new ShaderModule(this, info);
 }
 
-ngal::RenderPass* Device::create_render_pass(const RenderPass::CreateInfo& info)
+tgal::RenderPass* Device::create_render_pass(const RenderPass::CreateInfo& info)
 {
 	return new RenderPass(this, info);
 }
 
-ngal::Framebuffer* Device::create_framebuffer(const Framebuffer::CreateInfo& info)
+tgal::Framebuffer* Device::create_framebuffer(const Framebuffer::CreateInfo& info)
 {
 	return new Framebuffer(this, info);
 }
 
-ngal::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
+tgal::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
 {
 	return new Pipeline(this, info);
 }
 
-ngal::CommandBuffer*
+tgal::CommandBuffer*
 Device::create_command_buffer(const CommandBuffer::CreateInfo& info)
 {
 	return new CommandBuffer(this, info, m_graphics_command_pool);
@@ -88,7 +88,7 @@ CommandBuffer* Device::begin_single_time_commands()
 	return new CommandBuffer(this, info, m_graphics_command_pool);
 }
 
-void Device::submit_single_time_commands(ngal::CommandBuffer* buffer)
+void Device::submit_single_time_commands(tgal::CommandBuffer* buffer)
 {
 	VkSubmitInfo submit_info = {};
 	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -100,23 +100,23 @@ void Device::submit_single_time_commands(ngal::CommandBuffer* buffer)
 	vkQueueWaitIdle(m_graphics_queue);
 }
 
-ngal::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
+tgal::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
 {
 	return new Buffer(this, info);
 }
 
-ngal::Image* Device::create_image(const Image::CreateInfo& info)
+tgal::Image* Device::create_image(const Image::CreateInfo& info)
 {
 	return new Image(this, info);
 }
 
-ngal::DescriptorSetLayout* Device::create_descriptor_set_layout(
+tgal::DescriptorSetLayout* Device::create_descriptor_set_layout(
 	const DescriptorSetLayout::CreateInfo& info)
 {
 	return new DescriptorSetLayout(this, info);
 }
 
-ngal::DescriptorSet* Device::create_descriptor_set(
+tgal::DescriptorSet* Device::create_descriptor_set(
 	const DescriptorSet::CreateInfo& info)
 {
 	return new DescriptorSet(this, info);

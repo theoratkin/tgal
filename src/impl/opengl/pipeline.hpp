@@ -7,14 +7,14 @@
 
 #include "opengl.h"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 class Device;
 class Buffer;
 class DescriptorSet;
 
-class Pipeline : public ngal::Pipeline {
+class Pipeline : public tgal::Pipeline {
 public:
 	Pipeline(Device* device, const CreateInfo& info);
 	~Pipeline();

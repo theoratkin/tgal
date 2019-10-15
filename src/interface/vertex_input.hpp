@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace ngal {
+namespace tgal {
 
 struct VertexInput {
 	enum class Rate { Vertex, Instance };

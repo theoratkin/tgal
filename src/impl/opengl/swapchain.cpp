@@ -4,7 +4,7 @@
 #include "window.hpp"
 #include "command_buffer.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 Swapchain::Swapchain(const CreateInfo& info)
@@ -16,7 +16,7 @@ Swapchain::~Swapchain()
 {
 }
 
-void Swapchain::draw(ngal::CommandBuffer* commands)
+void Swapchain::draw(tgal::CommandBuffer* commands)
 {
 	dynamic_cast<CommandBuffer*>(commands)->execute();
 }

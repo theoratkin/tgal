@@ -1,6 +1,6 @@
 *.o
-*.os
 *.so
+*.a
+*.os
 *.swp
 .sconsign.dblite
-ngal

@@ -4,7 +4,7 @@
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 namespace Commands {

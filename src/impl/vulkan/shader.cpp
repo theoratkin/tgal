@@ -4,7 +4,7 @@
 
 #include "shader.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 bool ShaderModule::glslang_initialized = false;

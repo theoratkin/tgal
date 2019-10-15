@@ -10,7 +10,7 @@
 #include "descriptor_set_layout.hpp"
 #include "descriptor_set.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 Device::Device()
@@ -20,45 +20,45 @@ Device::Device()
 
 /* Creation methods */
 
-ngal::Swapchain* Device::create_swapchain(const Swapchain::CreateInfo& info)
+tgal::Swapchain* Device::create_swapchain(const Swapchain::CreateInfo& info)
 {
 	return new Swapchain(info);
 }
 
-ngal::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
+tgal::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
 {
 	return new Buffer(info);
 }
 
-ngal::Image* Device::create_image(
+tgal::Image* Device::create_image(
 	const Image::CreateInfo& info)
 {
 	return new Image(info);
 }
 
-ngal::ShaderModule* Device::create_shader_module(const ShaderModule::CreateInfo& info)
+tgal::ShaderModule* Device::create_shader_module(const ShaderModule::CreateInfo& info)
 {
 	return new ShaderModule(info);
 }
 
-ngal::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
+tgal::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
 {
 	return new Pipeline(this, info);
 }
 
-ngal::DescriptorSetLayout* Device::create_descriptor_set_layout(
+tgal::DescriptorSetLayout* Device::create_descriptor_set_layout(
 	const DescriptorSetLayout::CreateInfo& info)
 {
 	return new DescriptorSetLayout(info);
 }
 
-ngal::DescriptorSet* Device::create_descriptor_set(
+tgal::DescriptorSet* Device::create_descriptor_set(
 	const DescriptorSet::CreateInfo& info)
 {
 	return new DescriptorSet(info);
 }
 
-ngal::CommandBuffer* Device::create_command_buffer(
+tgal::CommandBuffer* Device::create_command_buffer(
 	const CommandBuffer::CreateInfo& info)
 {
 	return new CommandBuffer();

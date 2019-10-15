@@ -8,7 +8,7 @@
 #include "swapchain_dependant.hpp"
 #include "window.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Device;
@@ -21,7 +21,7 @@ struct SwapchainSupportDetails {
 	std::vector<VkPresentModeKHR> present_modes;
 };
 
-class Swapchain : public ngal::Swapchain {
+class Swapchain : public tgal::Swapchain {
 public:
 	Swapchain(
 		SwapchainCreator* creator,
@@ -41,7 +41,7 @@ public:
 	/* Rendering. */
 
 	virtual bool acquire_next_image() override;
-	virtual void draw(ngal::CommandBuffer* commands) override;
+	virtual void draw(tgal::CommandBuffer* commands) override;
 	virtual bool present() override;
 
 	virtual uint32_t current_image_index() const override
@@ -57,7 +57,7 @@ public:
 
 	/* Getters */
 
-	virtual const ngal::Image* image() const override
+	virtual const tgal::Image* image() const override
 	{ return &m_image; }
 	virtual Extent extent() const override
 	{ return Extent(m_extent.width, m_extent.height); }

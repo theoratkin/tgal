@@ -4,10 +4,10 @@
 #include "opengl.h"
 #include "interface/shader.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-class ShaderModule : public ngal::ShaderModule {
+class ShaderModule : public tgal::ShaderModule {
 public:
 	ShaderModule(const CreateInfo& info) : m_info(info) {}
 

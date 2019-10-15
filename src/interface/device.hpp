@@ -12,7 +12,7 @@
 #include "image.hpp"
 #include "framebuffer.hpp"
 
-namespace ngal {
+namespace tgal {
 
 /*! \brief Interface for logical devices.
  * 

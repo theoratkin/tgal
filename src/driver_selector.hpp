@@ -3,7 +3,7 @@
 #include "interface/instance.hpp"
 #include "interface/window.hpp"
 
-namespace ngal {
+namespace tgal {
 
 enum class DriverType {
 	Vulkan,

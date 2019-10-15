@@ -3,7 +3,7 @@
 #include <vector>
 #include "shader.hpp"
 
-namespace ngal {
+namespace tgal {
 
 enum DescriptorType {
     CombinedImageSampler,

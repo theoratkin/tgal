@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace ngal {
+namespace tgal {
 
 enum class SourceLang {
 	GLSL, HLSL, SPIRV

@@ -3,10 +3,10 @@
 #include <SDL2/SDL.h>
 #include "interface/window.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-class Window : public ngal::Window {
+class Window : public tgal::Window {
 public:
 	Window(const CreateInfo& info);
 	~Window();

@@ -10,7 +10,7 @@
 #include "framebuffer.hpp"
 #include "commands.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 CommandBuffer::CommandBuffer(
@@ -129,7 +129,7 @@ void CommandBuffer::end_render_pass()
 	m_recorded_commands.push_back(new Commands::EndRenderPass(this));
 }
 
-void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
+void CommandBuffer::bind_pipeline(tgal::Pipeline* pipeline)
 {
 	auto vk_pipeline = static_cast<Pipeline*>(pipeline);
 	m_recorded_commands.push_back(
@@ -137,7 +137,7 @@ void CommandBuffer::bind_pipeline(ngal::Pipeline* pipeline)
 }
 
 void CommandBuffer::copy_buffer(
-	ngal::Buffer* src, ngal::Buffer* dest, uint32_t size)
+	tgal::Buffer* src, tgal::Buffer* dest, uint32_t size)
 {
 	m_recorded_commands.push_back(new Commands::CopyBuffer(
 		this,
@@ -148,7 +148,7 @@ void CommandBuffer::copy_buffer(
 }
 
 void CommandBuffer::bind_index_buffer(
-	ngal::Buffer* index_buffer, ngal::IndexType type)
+	tgal::Buffer* index_buffer, tgal::IndexType type)
 {
 	m_recorded_commands.push_back(new Commands::BindIndexBuffer(
 		this,
@@ -159,7 +159,7 @@ void CommandBuffer::bind_index_buffer(
 }
 
 void CommandBuffer::bind_vertex_buffers(
-	uint32_t first_binding, uint32_t binding_count, ngal::Buffer* buffer)
+	uint32_t first_binding, uint32_t binding_count, tgal::Buffer* buffer)
 {
 	m_recorded_commands.push_back(new Commands::BindVertexBuffer(
 		this,
@@ -170,7 +170,7 @@ void CommandBuffer::bind_vertex_buffers(
 }
 
 void CommandBuffer::bind_descriptor_sets(
-	uint32_t first_set, size_t count, ngal::DescriptorSet* sets)
+	uint32_t first_set, size_t count, tgal::DescriptorSet* sets)
 {
 	m_recorded_commands.push_back(new Commands::BindDescriptorSets(
 		this,

@@ -9,7 +9,7 @@
 #include "impl/opengl/instance.hpp"
 #include "impl/opengl/window.hpp"
 
-namespace ngal {
+namespace tgal {
 
 DriverSelector::DriverSelector(DriverType type)
 	: m_type(type)
@@ -26,9 +26,9 @@ Window* DriverSelector::create_window(
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
-			return new ngal::vulkan::Window(info);
+			return new tgal::vulkan::Window(info);
 		case DriverType::OpenGL:
-			return new ngal::opengl::Window(info);
+			return new tgal::opengl::Window(info);
 	}
 
 	throw std::runtime_error("Unknown backend selected.");
@@ -39,9 +39,9 @@ Instance* DriverSelector::create_instance(
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
-			return new ngal::vulkan::Instance(info);
+			return new tgal::vulkan::Instance(info);
 		case DriverType::OpenGL:
-			return new ngal::opengl::Instance(info);
+			return new tgal::opengl::Instance(info);
 	}
 
 	throw std::runtime_error("Unknown backend selected.");

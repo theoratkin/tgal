@@ -6,7 +6,7 @@
 #include "swapchain.hpp"
 #include "descriptor_set_layout.hpp"
 
-namespace ngal {
+namespace tgal {
 
 struct DescriptorBufferInfo {
 	Buffer* buffer;

@@ -1,6 +1,6 @@
 #include "buffer.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 Buffer::Buffer(const CreateInfo& info)

@@ -3,10 +3,10 @@
 #include "interface/image.hpp"
 #include "opengl.h"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-class Image : public ngal::Image {
+class Image : public tgal::Image {
 public:
 	Image(const CreateInfo& info);
 	~Image();

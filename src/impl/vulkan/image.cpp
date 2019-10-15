@@ -7,11 +7,11 @@
 #include "utils.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 ImageImpl::ImageImpl(Swapchain* swapchain)
-	: SwapchainDependant(static_cast<ngal::Swapchain*>(swapchain))
+	: SwapchainDependant(static_cast<tgal::Swapchain*>(swapchain))
 {}
 
 Image::Image(Device* device, const CreateInfo& info) :

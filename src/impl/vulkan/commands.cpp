@@ -4,7 +4,7 @@
 
 #include <vulkan/vulkan.h>
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 namespace Commands {
@@ -211,4 +211,4 @@ void DrawIndexed::record()
 	}
 }
 
-}}} // namespace ngal::vulkan::Commands
+}}} // namespace tgal::vulkan::Commands

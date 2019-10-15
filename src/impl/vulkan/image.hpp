@@ -6,12 +6,12 @@
 #include "interface/image.hpp"
 #include "swapchain_dependant.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Device;
 
-class ImageImpl : public ngal::Image, public SwapchainDependant {
+class ImageImpl : public tgal::Image, public SwapchainDependant {
 public:
 	ImageImpl(Swapchain* swapchain);
 

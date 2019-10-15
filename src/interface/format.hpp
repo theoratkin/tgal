@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ngal {
+namespace tgal {
 
 /* Format */
 

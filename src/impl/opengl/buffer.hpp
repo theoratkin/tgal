@@ -3,10 +3,10 @@
 #include "interface/buffer.hpp"
 #include "opengl.h"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-class Buffer : public ngal::Buffer {
+class Buffer : public tgal::Buffer {
 public:
 	Buffer(const CreateInfo& info);
 	~Buffer();

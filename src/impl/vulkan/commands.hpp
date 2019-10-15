@@ -5,7 +5,7 @@
 #include "pipeline.hpp"
 #include "buffer.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 namespace Commands {
@@ -115,7 +115,7 @@ struct BindDescriptorSets : public CommandBuffer::Command {
 		CommandBuffer* buffer,
 		uint32_t first_set,
 		size_t count,
-		ngal::DescriptorSet* sets
+		tgal::DescriptorSet* sets
 	) :
 		p_buffer(buffer),
 		m_first_set(first_set),
@@ -129,7 +129,7 @@ private:
 	CommandBuffer* p_buffer;
 	uint32_t m_first_set;
 	size_t m_count;
-	ngal::DescriptorSet* p_sets;
+	tgal::DescriptorSet* p_sets;
 };
 
 

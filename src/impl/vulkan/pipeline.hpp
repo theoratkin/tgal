@@ -4,10 +4,10 @@
 #include "interface/pipeline.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class Pipeline : public ngal::Pipeline {
+class Pipeline : public tgal::Pipeline {
 public:
 	Pipeline(Device* device, CreateInfo info);
 	~Pipeline();

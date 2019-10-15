@@ -3,7 +3,7 @@
 #include "enum_flag_operators.hpp"
 #include "format.hpp"
 
-namespace ngal {
+namespace tgal {
 
 struct Offset {
 	uint32_t x, y;

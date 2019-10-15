@@ -53,7 +53,7 @@ flags += ' -fdiagnostics-color'
 
 namespace = ARGUMENTS.get('namespace')
 if namespace:
-    flags += ' -Dngal=' + namespace
+    flags += ' -Dtgal=' + namespace
 
 if ARGUMENTS.get('shared') == '1':
     # Make shaded library.
@@ -78,6 +78,6 @@ else:
 #         shutil.copyfile(header, dst)
 #         # Replacing namespace
 #         with open(dst) as f:
-#             res = f.read().replace('ngal', namespace)
+#             res = f.read().replace('tgal', namespace)
 #         with open(dst, 'w') as f:
 #             f.write(res)

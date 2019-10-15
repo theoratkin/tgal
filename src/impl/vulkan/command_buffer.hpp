@@ -7,10 +7,10 @@
 #include "swapchain.hpp"
 #include "pipeline.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class CommandBuffer : public ngal::CommandBuffer, public SwapchainDependant {
+class CommandBuffer : public tgal::CommandBuffer, public SwapchainDependant {
 public:
 	struct Command {
 		virtual ~Command() {}
@@ -32,21 +32,21 @@ public:
 	virtual void begin_render_pass(const RenderPass::BeginInfo& info) override;
 	virtual void end_render_pass() override;
 
-	virtual void bind_pipeline(ngal::Pipeline* pipeline) override;
+	virtual void bind_pipeline(tgal::Pipeline* pipeline) override;
 
 	void copy_buffer(
-		ngal::Buffer* src, ngal::Buffer* dest, uint32_t size);
+		tgal::Buffer* src, tgal::Buffer* dest, uint32_t size);
 
-	virtual void bind_index_buffer(ngal::Buffer* buffer, ngal::IndexType type) override;
+	virtual void bind_index_buffer(tgal::Buffer* buffer, tgal::IndexType type) override;
 
 	virtual void bind_vertex_buffers(
 		uint32_t first_binding,
 		uint32_t binding_count,
-		ngal::Buffer* buffer
+		tgal::Buffer* buffer
 	) override;
 
 	virtual void bind_descriptor_sets(
-		uint32_t first_set, size_t count, ngal::DescriptorSet* sets) override;
+		uint32_t first_set, size_t count, tgal::DescriptorSet* sets) override;
 
 	virtual void set_viewport(Viewport viewport) override;
 	virtual void set_scissor(Rect2D scissor) override;

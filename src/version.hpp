@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ngal {
+namespace tgal {
 
 // Semantic version representation.
 // Initializer list isn't used because major and minor can be predefined.

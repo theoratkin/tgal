@@ -2,14 +2,14 @@
 
 #include "interface/descriptor_set.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-struct DescriptorSet : public ngal::DescriptorSet {
+struct DescriptorSet : public tgal::DescriptorSet {
 	DescriptorSet(const CreateInfo& info)
 		: m_info(info) {}
 
-	const std::vector<ngal::DescriptorWrite>& writes() const
+	const std::vector<tgal::DescriptorWrite>& writes() const
 	{ return m_info.writes; }
 
 private:

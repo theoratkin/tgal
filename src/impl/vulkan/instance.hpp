@@ -13,10 +13,10 @@
 #include "device.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class Instance : public ngal::Instance {
+class Instance : public tgal::Instance {
 public:
 	Instance(const CreateInfo& info);
 	~Instance();
@@ -24,7 +24,7 @@ public:
 	/* Interface */
 
 	// Physical device.
-	virtual ngal::PhysicalDevice* pick_physical_device() override;
+	virtual tgal::PhysicalDevice* pick_physical_device() override;
 
 	// Window.
 	virtual Window* window() const override { return p_window; }

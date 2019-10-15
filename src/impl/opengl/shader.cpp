@@ -1,6 +1,6 @@
 #include "shader.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 GLenum ShaderModule::get_gl_stage(ShaderStage::Stage stage)

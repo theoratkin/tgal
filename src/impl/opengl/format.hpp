@@ -3,7 +3,7 @@
 #include "interface/format.hpp"
 #include "opengl.h"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 struct FormatInfo {

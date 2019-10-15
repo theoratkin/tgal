@@ -12,7 +12,7 @@
 #include "descriptor_set.hpp"
 #include "descriptor_set_layout.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 Pipeline::Pipeline(Device* device, const CreateInfo& info)
@@ -103,7 +103,7 @@ void Pipeline::bind_descriptor_sets(
 {
 	// Enumerating through layouts.
 	for (uint32_t i = first_set; i < first_set + count; ++i) {
-		const ngal::DescriptorSetLayout& layout = *m_info.layout.layouts[i];
+		const tgal::DescriptorSetLayout& layout = *m_info.layout.layouts[i];
 		const DescriptorSet& set = sets[i - first_set];
 		// Enumerating through bindings.
 		for (uint32_t j = 0; j < layout.bindings().size(); ++j) {

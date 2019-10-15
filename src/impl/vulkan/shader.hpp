@@ -9,10 +9,10 @@
 #include "interface/shader.hpp"
 #include "device.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class ShaderModule : public ngal::ShaderModule {
+class ShaderModule : public tgal::ShaderModule {
 public:
 	ShaderModule(Device* device, const CreateInfo& info);
 	~ShaderModule();

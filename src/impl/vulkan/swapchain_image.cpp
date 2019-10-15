@@ -1,7 +1,7 @@
 #include "swapchain_image.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 uint32_t SwapchainImage::width() const noexcept

@@ -1,8 +1,8 @@
 #include "format.hpp"
 
-using namespace ngal;
+using namespace tgal;
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
 FormatInfo get_format_info(Format format)

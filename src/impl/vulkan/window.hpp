@@ -5,10 +5,10 @@
 
 #include "interface/window.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
-class Window : public ngal::Window {
+class Window : public tgal::Window {
 public:
 	SDL_Window* window;
 	VkSurfaceKHR surface;

@@ -1,7 +1,7 @@
 #include "commands.hpp"
 #include "pipeline.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 namespace Commands {
 	

@@ -3,10 +3,10 @@
 #include <vector>
 #include "interface/descriptor_set_layout.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace opengl {
 
-struct DescriptorSetLayout : public ngal::DescriptorSetLayout {
+struct DescriptorSetLayout : public tgal::DescriptorSetLayout {
 	DescriptorSetLayout(const CreateInfo& info);
 
 	virtual const std::vector<Binding>& bindings() const override

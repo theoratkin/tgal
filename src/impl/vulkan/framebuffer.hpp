@@ -2,12 +2,12 @@
 #include "interface/framebuffer.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Device;
 
-class Framebuffer : public ngal::Framebuffer, public SwapchainDependant {
+class Framebuffer : public tgal::Framebuffer, public SwapchainDependant {
 public:
 	Framebuffer(Device* device, const CreateInfo& info);
 	~Framebuffer();

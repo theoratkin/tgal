@@ -3,7 +3,7 @@
 
 #include "window.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Window::Window(const CreateInfo& info)

@@ -6,12 +6,12 @@
 #include "swapchain.hpp"
 #include "vk_mem_alloc.h"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class Device;
 
-class Buffer : public ngal::Buffer, public SwapchainDependant {
+class Buffer : public tgal::Buffer, public SwapchainDependant {
 public:
 	Buffer(Device* device, const CreateInfo& info);
 	~Buffer();

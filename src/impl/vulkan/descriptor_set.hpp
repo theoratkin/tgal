@@ -5,13 +5,13 @@
 #include "interface/descriptor_set.hpp"
 #include "swapchain.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 class DescriptorPool;
 class Device;
 
-class DescriptorSet : public ngal::DescriptorSet, public SwapchainDependant {
+class DescriptorSet : public tgal::DescriptorSet, public SwapchainDependant {
 public:
 	DescriptorSet(
 		Device* device,
@@ -35,7 +35,7 @@ private:
 	CreateInfo m_info;
 	Device* p_device;
 	VkDevice m_vk_device;
-	ngal::DescriptorSetLayout* m_layout;
+	tgal::DescriptorSetLayout* m_layout;
 	VkDescriptorPool m_descriptor_pool;
 	std::vector<VkDescriptorSet> m_sets;
 	uint32_t m_count;

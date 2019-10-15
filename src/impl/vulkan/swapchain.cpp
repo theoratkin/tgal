@@ -6,7 +6,7 @@
 #include "command_buffer.hpp"
 #include "image.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 Swapchain::Swapchain(
@@ -193,7 +193,7 @@ bool Swapchain::acquire_next_image()
 	return true;
 }
 
-void Swapchain::draw(ngal::CommandBuffer* commands)
+void Swapchain::draw(tgal::CommandBuffer* commands)
 {
 	VkSubmitInfo submit_info = {};
 	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;

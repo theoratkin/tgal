@@ -7,7 +7,7 @@
 #include "instance.hpp"
 #include "swapchain_creator.hpp"
 
-namespace ngal {
+namespace tgal {
 namespace vulkan {
 
 PhysicalDeviceSelector::PhysicalDeviceSelector(
