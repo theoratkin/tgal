@@ -20,6 +20,8 @@ adheres to [Semantic Versioning][semver].
 
 ## [Unreleased]
 ### Add
+- Remove test renderer and all assets. This repository now only contains the
+  library.
 - Rename namespace `ngal_impl` to `ngal`.
 
 
