@@ -3,23 +3,66 @@
 import os
 import shutil
 import glob
+import shutil 
 
-# Source directory.
-src_dir = 'src'
-lib_dir = 'lib'
+# Program/library name.
+progname = 'tgal'
 
-# Environment variables.
+# SCons environment.
 env = Environment()
 
-if ARGUMENTS.get('verbose') != '1':
+#########################################################################
+# OPTIONS ###############################################################
+#########################################################################
+
+AddOption(
+    '--prefix',
+    dest='prefix',
+    nargs=1, type='string',
+    action='store',
+    metavar='DIR',
+    default='install',
+    help='Installation prefix.'
+)
+
+AddOption(
+    '--build-prefix',
+    dest='buildpfx',
+    nargs=1, type='string',
+    action='store',
+    metavar='DIR',
+    default='build',
+    help='Build prefix.'
+)
+
+AddOption(
+    '--verbose',
+    dest='verbose',
+    action='store_true',
+    default=False,
+    help='Verbose output.'
+)
+
+#########################################################################
+# VERBOSITY #############################################################
+#########################################################################
+
+if not GetOption('verbose'):
     env.Append(
+        CXXCOMSTR = "\033[32mCompiling `\033[39;1m$TARGET\033[32;21;24m'\033[0m",
+        LINKCOMSTR = "\033[36mLinking `\033[39;1m$TARGET\033[36;21;24m'\033[0m",
         ARCOMSTR = "\033[32mArchiving `\033[39;1m$TARGET\033[32;21;24m'\033[0m",
         RANLIBCOMSTR = "\033[32mMaking library `\033[39;1m$TARGET\033[32;21;24m'\033[0m",
-        CXXCOMSTR = "\033[32mCompiling `\033[39;1m$TARGET\033[32;21;24m'\033[0m",
-        LINKCOMSTR = "\033[36mLinking `\033[39;1m$TARGET\033[36;21;24m'\033[0m"
+        INSTALLSTR = "\033[34mInstall `\033[39;1m$TARGET\033[34;21;24m'\033[0m",
+        CLEANSTR = "\033[31mRemove `\033[39;1m$TARGET\033[31;21;24m'\033[0m"
     )
 
-# Libraries
+
+#########################################################################
+# LIBRARIES #############################################################
+#########################################################################
+
+# Libraries.
 env.Append(LIBS = [
     'SDL2',
     'SDL2_image',
@@ -30,54 +73,141 @@ env.Append(LIBS = [
     'SPIRV'
 ])
 
+#########################################################################
+# BUILD TYPE ############################################################
+#########################################################################
+
+# Build type.
+if ARGUMENTS.get('build') != 'release':
+    build_type = 'debug'
+else:
+    build_type = 'release'
+
+
+#########################################################################
+# DIRECTORIES ###########################################################
+#########################################################################
+
+src_dir = 'src'
+lib_dir = 'lib'
+
+# Build prefix.
+build_pfx = GetOption('buildpfx')
+
+# Adding build type.
+build_dir = build_pfx + '/' + build_type
+
+build_lib_dir = build_dir + '/lib'
+build_obj_dir = build_dir + '/obj'
+
+target_path = build_lib_dir + '/' + progname
+
+# Installation prefix.
+install_pfx = GetOption('prefix')
+
+install_inc_dir = install_pfx + '/include/' + progname
+install_lib_dir = install_pfx + '/lib'
+
+env.VariantDir(build_obj_dir, src_dir, duplicate=0)
+
 # Including all subdirectories recursively.
 sources = []
 headers = []
 for dir in [x[0] for x in os.walk(src_dir)]:
-    sources += Glob(dir + '/*.cpp')
-    headers += glob.glob(dir + '/*.hpp')
-    headers += glob.glob(dir + '/*.h')
+    headers += Glob(dir + '/*.hpp')
+    headers += Glob(dir + '/*.h')
+    wo_basedir = dir[len(src_dir):]
+    if len(wo_basedir) == 0:
+        continue
+    sources += Glob(build_obj_dir + '/' + wo_basedir + '/*.cpp')
 
-# Compiler flags.
+
+#########################################################################
+# FLAGS #################################################################
+#########################################################################
+
+# Show all warnings.
 flags  = ' -Wall'
 
-if ARGUMENTS.get('build') != 'release':
+# Build type.
+if build_type == 'debug':
     flags += ' -g -rdynamic'
 else:
     flags += ' -O3 -DNDEBUG'
 
+# C11 standard.
 flags += ' -std=c11'
-flags += ' -I' + src_dir
-flags += ' -isystem' + lib_dir
-flags += ' -fdiagnostics-color'
 
+# Source directory.
+flags += ' -I' + src_dir
+
+# Libraries directory.
+flags += ' -isystem' + lib_dir
+
+# Custom namespace.
 namespace = ARGUMENTS.get('namespace')
 if namespace:
-    flags += ' -Dtgal=' + namespace
+    flags += ' -D%s=' % progname + namespace
+
+# Colored output.
+flags += ' -fdiagnostics-color'
+
+
+#########################################################################
+# BUILD #################################################################
+#########################################################################
 
 if ARGUMENTS.get('shared') == '1':
     # Make shaded library.
-    env.SharedLibrary('tgal', sources, parse_flags = flags)
+    target = env.SharedLibrary(target_path, sources, parse_flags = flags)
 else:
     # Make static library.
-    env.StaticLibrary('tgal', sources, parse_flags = flags)
+    target = env.StaticLibrary(target_path, sources, parse_flags = flags)
 
-# try:
-#     shutil.rmtree('./include')
-#     os.mkdir('./include')
-# except FileNotFoundError:
-#     pass
-# except FileExistsError:
-#     pass
-# 
-# if (namespace):
-#     print('Making headers')
-#     for header in headers:
-#         dst = './include/' + header[len(src_dir) + 1:]
-#         os.makedirs(os.path.dirname(dst), exist_ok=True)
-#         shutil.copyfile(header, dst)
-#         # Replacing namespace
-#         with open(dst) as f:
-#             res = f.read().replace('tgal', namespace)
-#         with open(dst, 'w') as f:
-#             f.write(res)
+
+#########################################################################
+# INSTALL ###############################################################
+#########################################################################
+
+install = 'install' in COMMAND_LINE_TARGETS
+install_action = None
+
+if install:
+    for header in headers:
+        dir = os.path.dirname(header.path)[len(src_dir):]
+        dest = install_inc_dir + dir
+        env.Install(dest, header)
+        env.Alias('install', dest)
+
+    env.Install(install_lib_dir, target)
+    install_action = env.Alias('install', install_lib_dir)
+
+
+#########################################################################
+# CLEAN #################################################################
+#########################################################################
+
+def rm_empty_dirs(path, rmroot=True):
+    'Function to remove empty folders'
+    if not os.path.isdir(path):
+        return
+
+    # remove empty subfolders
+    files = os.listdir(path)
+    if len(files):
+        for f in files:
+            fullpath = os.path.join(path, f)
+            if os.path.isdir(fullpath):
+                rm_empty_dirs(fullpath)
+
+    # if folder empty, delete it
+    files = os.listdir(path)
+    if len(files) == 0 and rmroot:
+        print('Remove empty directory: %s' % path)
+        os.rmdir(path)
+
+# Remove empty directories recursively.
+# TODO: You need to call `scons -c` twice for it to work.
+if GetOption('clean'):
+    rm_empty_dirs(build_pfx)
+    rm_empty_dirs(install_pfx)

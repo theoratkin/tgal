@@ -23,6 +23,7 @@ adheres to [Semantic Versioning][semver].
 - Remove test renderer and all assets. This repository now only contains the
   library.
 - Rename namespaces `ngal_impl` and `ngal` to `tgal`.
+- Support different build types and installation.
 
 
 ## [0.3.0] - 2019-10-02
