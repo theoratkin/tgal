@@ -144,11 +144,6 @@ flags += ' -I' + src_dir
 # Libraries directory.
 flags += ' -isystem' + lib_dir
 
-# Custom namespace.
-namespace = ARGUMENTS.get('namespace')
-if namespace:
-    flags += ' -D%s=' % progname + namespace
-
 # Colored output.
 flags += ' -fdiagnostics-color'
 
