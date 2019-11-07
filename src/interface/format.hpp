@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace tgal {
 
 /* Format */
@@ -97,5 +99,7 @@ enum class Format {
 	D32S8,
 	D32SF
 };
+
+Format format_from_sdl(uint32_t format);
 
 }
