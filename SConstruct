@@ -16,6 +16,17 @@ env = Environment()
 #########################################################################
 
 AddOption(
+    '--progname',
+    dest='progname',
+    nargs=1, type='string',
+    action='store',
+    metavar='name',
+    default=progname,
+    help='Build & install program by given name.'
+)
+progname = GetOption('progname')
+
+AddOption(
     '--prefix',
     dest='prefix',
     nargs=1, type='string',
