@@ -1,6 +1,6 @@
 #pragma once
 
-#include "enum_flag_operators.hpp"
+#include "../enum_flag_operators.hpp"
 #include "types.hpp"
 #include "swapchain.hpp"
 

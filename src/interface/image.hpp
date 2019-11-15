@@ -1,7 +1,7 @@
 #pragma once
 
 #include "types.hpp"
-#include "enum_flag_operators.hpp"
+#include "../enum_flag_operators.hpp"
 
 namespace tgal {
 
