@@ -7,7 +7,7 @@
 
 namespace tgal {
 
-Format format_from_sdl_format(uint32_t format)
+Format format_from_sdl(uint32_t format)
 {
 	std::string name;
 	switch (format) {
