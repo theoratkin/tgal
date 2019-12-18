@@ -59,7 +59,7 @@ void Window::print_sdl_info()
 	// Linked version.
 	SDL_version linked;
 	SDL_GetVersion(&linked);
-	printf("Linked against SDL %d.%d.%d.\n",
+	printf("Linked against SDL %d.%d.%d.\n\n",
 		   linked.major, linked.minor, linked.patch);
 }
 
