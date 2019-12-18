@@ -129,7 +129,7 @@ for dir in [x[0] for x in os.walk(src_dir)]:
     headers += Glob(dir + '/*.h')
     wo_basedir = dir[len(src_dir):]
     if len(wo_basedir) == 0:
-        continue
+        wo_basedir = '/'
     sources += Glob(build_obj_dir + '/' + wo_basedir + '/*.cpp')
 
 
