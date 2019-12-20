@@ -32,13 +32,17 @@ Swapchain::Swapchain(
 {
 	m_image.m_vk_format = m_surface_format.format;
 
-	create();
 	create_sync_objects();
+	create();
 }
 
 Swapchain::~Swapchain()
 {
 	destroy();
+
+	for (size_t i = 0; i < p_device->max_frames_in_flight(); ++i) {
+		vkDestroySemaphore(m_vk_device, m_image_available_semaphores[i], nullptr);
+	}
 }
 
 void Swapchain::create()
@@ -61,10 +65,6 @@ void Swapchain::destroy()
 	}
 
 	vkDestroySwapchainKHR(m_vk_device, m_swapchain, nullptr);
-
-	for (size_t i = 0; i < p_device->max_frames_in_flight(); ++i) {
-		vkDestroySemaphore(m_vk_device, m_image_available_semaphores[i], nullptr);
-	}
 }
 
 void Swapchain::recreate()
@@ -159,7 +159,7 @@ bool Swapchain::acquire_next_image()
 		p_device->vk_object(),
 		m_swapchain,
 		std::numeric_limits<uint64_t>::max(),
-		image_available_semaphore(),
+		m_image_available_semaphores[p_device->current_in_flight_frame()],
 		VK_NULL_HANDLE,
 		&m_current_image_index
 	);
