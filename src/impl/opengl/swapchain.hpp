@@ -26,7 +26,6 @@ public:
 	virtual uint32_t images_count() const override { return 1; }
 
 	virtual bool acquire_next_image() override { return true; }
-	virtual void draw(tgal::CommandBuffer* commands) override;
 	virtual bool present() override;
 
 	virtual uint32_t current_image_index() const override

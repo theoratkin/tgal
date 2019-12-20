@@ -23,7 +23,6 @@ public:
 	virtual uint32_t images_count() const = 0;
 
 	virtual bool acquire_next_image() = 0;
-	virtual void draw(CommandBuffer* commands) = 0;
 	virtual bool present() = 0;
 
 	virtual uint32_t current_image_index() const = 0;

@@ -64,6 +64,8 @@ public:
 
 	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
 
+	virtual void draw(tgal::CommandBuffer* commands) override;
+
 	/* Public methods */
 
 	VkImageView create_image_view(
@@ -72,6 +74,9 @@ public:
 		VkImageAspectFlags aspect_mask,
 		uint32_t mip_levels
 	);
+
+	void increment_current_in_flight_frame() noexcept
+	{ m_current_in_flight_frame = (m_current_in_flight_frame + 1) % m_max_frames_in_flight; }
 	
 	/* Getters */
 
@@ -83,8 +88,21 @@ public:
 
 	VmaAllocator allocator() const { return m_allocator; }
 
+	uint32_t max_frames_in_flight() const noexcept
+	{ return m_max_frames_in_flight; }
+
+	uint32_t current_in_flight_frame() const noexcept
+	{ return m_current_in_flight_frame; }
+
+	VkFence* in_flight_fence()
+	{ return &m_in_flight_fences[m_current_in_flight_frame]; }
+
+	VkSemaphore render_finished_semaphore()
+	{ return m_render_finished_semaphores[m_current_in_flight_frame]; }
+
 private:
 	void create_command_pools();
+	void create_sync_objects();
 
 private:
 	PhysicalDevice* p_physical_device;
@@ -96,6 +114,16 @@ private:
 	VkCommandPool m_graphics_command_pool;
 
 	VmaAllocator m_allocator;
+
+	/* Sync objects */
+
+	std::vector<VkSemaphore> m_render_finished_semaphores;
+	std::vector<VkFence> m_in_flight_fences;
+
+	/* Frames in-flight */
+
+	const uint32_t m_max_frames_in_flight = 3;
+	uint32_t m_current_in_flight_frame = 0;
 };
 
 }}

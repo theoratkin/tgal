@@ -41,7 +41,6 @@ public:
 	/* Rendering. */
 
 	virtual bool acquire_next_image() override;
-	virtual void draw(tgal::CommandBuffer* commands) override;
 	virtual bool present() override;
 
 	virtual uint32_t current_image_index() const override
@@ -67,6 +66,8 @@ public:
 	VkFormat vk_image_format() const { return m_image.m_vk_format; }
 	VkExtent2D vk_extent() const { return m_extent; }
 
+	VkSemaphore image_available_semaphore() const noexcept;
+
 private:
 	void create_image_views();
 	void create_sync_objects();
@@ -79,7 +80,6 @@ private:
 	Device* p_device;
 	VkDevice m_vk_device;
 
-	VkQueue m_graphics_queue;
 	VkQueue m_present_queue;
 
 	/* Swapchain objects */
@@ -100,13 +100,6 @@ private:
 	/* Sync objects */
 
 	std::vector<VkSemaphore> m_image_available_semaphores;
-	std::vector<VkSemaphore> m_render_finished_semaphores;
-	std::vector<VkFence> m_in_flight_fences;
-
-	/* Frames in-flight */
-
-	const uint32_t m_max_frames_in_flight = 3;
-	uint32_t m_current_frame = 0;
 
 	/* Resize */
 

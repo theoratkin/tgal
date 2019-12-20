@@ -64,4 +64,9 @@ tgal::CommandBuffer* Device::create_command_buffer(
 	return new CommandBuffer();
 }
 
+void Device::draw(tgal::CommandBuffer* commands)
+{
+	dynamic_cast<CommandBuffer*>(commands)->execute();
+}
+
 }}

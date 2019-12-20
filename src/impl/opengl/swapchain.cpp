@@ -16,11 +16,6 @@ Swapchain::~Swapchain()
 {
 }
 
-void Swapchain::draw(tgal::CommandBuffer* commands)
-{
-	dynamic_cast<CommandBuffer*>(commands)->execute();
-}
-
 bool Swapchain::present()
 {
 	SDL_GL_SwapWindow(p_window->sdl_window());

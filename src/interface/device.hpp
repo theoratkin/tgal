@@ -68,6 +68,8 @@ public:
 
 	virtual void wait_idle() = 0;
 	virtual void submit_single_time_commands(CommandBuffer* buffer) = 0;
+
+	virtual void draw(CommandBuffer* commands) = 0;
 };
 
 }

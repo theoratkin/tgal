@@ -37,14 +37,51 @@ Device::Device(
 	allocator_info.device = m_device;
 
 	vmaCreateAllocator(&allocator_info, &m_allocator);
+
+	create_sync_objects();
 }
 
 Device::~Device()
 {
+	for (size_t i = 0; i < m_max_frames_in_flight; ++i) {
+		vkDestroySemaphore(m_device, m_render_finished_semaphores[i], nullptr);
+		vkDestroyFence(m_device, m_in_flight_fences[i], nullptr);
+	}
+
 	vmaDestroyAllocator(m_allocator);
 	vkDestroyCommandPool(m_device, m_graphics_command_pool, nullptr);
 	vkDestroyDevice(m_device, nullptr);
 }
+
+void Device::create_sync_objects()
+{
+	m_render_finished_semaphores.resize(m_max_frames_in_flight);
+	m_in_flight_fences.resize(m_max_frames_in_flight);
+
+	VkSemaphoreCreateInfo semaphore_info = {};
+	semaphore_info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+	VkFenceCreateInfo fence_info = {};
+	fence_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+	fence_info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+	for (size_t i = 0; i < m_max_frames_in_flight; ++i) {
+		int render_sem_res = vkCreateSemaphore(
+			m_device, &semaphore_info,
+			nullptr, &m_render_finished_semaphores[i]);
+
+		int fence_res = vkCreateFence(
+			m_device, &fence_info,
+			nullptr, &m_in_flight_fences[i]);
+
+		if (render_sem_res != VK_SUCCESS ||
+			fence_res      != VK_SUCCESS)
+		{
+			throw std::runtime_error("Failed to create sync objects!");
+		}
+	}
+}
+
 
 /* Interface */
 
@@ -120,6 +157,38 @@ tgal::DescriptorSet* Device::create_descriptor_set(
 	const DescriptorSet::CreateInfo& info)
 {
 	return new DescriptorSet(this, info);
+}
+
+void Device::draw(tgal::CommandBuffer* commands)
+{
+	auto vk_commands = static_cast<CommandBuffer*>(commands);
+	auto swapchain = vk_commands->swapchain();
+
+	VkSubmitInfo submit_info = {};
+	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+	VkSemaphore wait_semaphores[] = { swapchain->image_available_semaphore() };
+	VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+	submit_info.waitSemaphoreCount = 1;
+	submit_info.pWaitSemaphores = wait_semaphores;
+	submit_info.pWaitDstStageMask = waitStages;
+	submit_info.commandBufferCount = 1;
+	auto vk_buffer = vk_commands->vk_object(swapchain->current_image_index());
+	submit_info.pCommandBuffers = &vk_buffer;
+	VkSemaphore signal_semaphores[] = {m_render_finished_semaphores[m_current_in_flight_frame]};
+	submit_info.signalSemaphoreCount = 1;
+	submit_info.pSignalSemaphores = signal_semaphores;
+
+	vkResetFences(m_device, 1, &m_in_flight_fences[m_current_in_flight_frame]);
+
+	int res = vkQueueSubmit(
+		m_graphics_queue,
+		1, &submit_info,
+		m_in_flight_fences[m_current_in_flight_frame]
+	);
+
+	if (res != VK_SUCCESS) {
+		throw std::runtime_error("Failed to submit draw command buffer!");
+	}
 }
 
 /* Public methods */

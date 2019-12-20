@@ -21,7 +21,6 @@ Swapchain::Swapchain(
 	p_creator(creator),
 	p_device(creator->device()),
 	m_vk_device(p_device->vk_object()),
-	m_graphics_queue(p_device->graphics_queue()),
 	m_present_queue(p_device->present_queue()),
 	p_window(window),
 	m_swapchain(swapchain),
@@ -40,12 +39,6 @@ Swapchain::Swapchain(
 Swapchain::~Swapchain()
 {
 	destroy();
-
-	for (size_t i = 0; i < m_max_frames_in_flight; ++i) {
-		vkDestroySemaphore(m_vk_device, m_image_available_semaphores[i], nullptr);
-		vkDestroySemaphore(m_vk_device, m_render_finished_semaphores[i], nullptr);
-		vkDestroyFence(m_vk_device, m_in_flight_fences[i], nullptr);
-	}
 }
 
 void Swapchain::create()
@@ -68,6 +61,10 @@ void Swapchain::destroy()
 	}
 
 	vkDestroySwapchainKHR(m_vk_device, m_swapchain, nullptr);
+
+	for (size_t i = 0; i < p_device->max_frames_in_flight(); ++i) {
+		vkDestroySemaphore(m_vk_device, m_image_available_semaphores[i], nullptr);
+	}
 }
 
 void Swapchain::recreate()
@@ -125,42 +122,26 @@ void Swapchain::create_image_views()
 		);
 	}
 }
-
 void Swapchain::create_sync_objects()
 {
-	m_image_available_semaphores.resize(m_max_frames_in_flight);
-	m_render_finished_semaphores.resize(m_max_frames_in_flight);
-	m_in_flight_fences.resize(m_max_frames_in_flight);
+	m_image_available_semaphores.resize(p_device->max_frames_in_flight());
 
 	VkSemaphoreCreateInfo semaphore_info = {};
 	semaphore_info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-	VkFenceCreateInfo fence_info = {};
-	fence_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-	fence_info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-
-	VkDevice device = p_device->vk_object();
-
-	for (size_t i = 0; i < m_max_frames_in_flight; ++i) {
+	for (size_t i = 0; i < p_device->max_frames_in_flight(); ++i) {
 		int img_sem_res = vkCreateSemaphore(
-			device, &semaphore_info,
+			m_vk_device, &semaphore_info,
 			nullptr, &m_image_available_semaphores[i]);
 
-		int render_sem_res = vkCreateSemaphore(
-			device, &semaphore_info,
-			nullptr, &m_render_finished_semaphores[i]);
-
-		int fence_res = vkCreateFence(
-			device, &fence_info,
-			nullptr, &m_in_flight_fences[i]);
-
-		if (img_sem_res    != VK_SUCCESS ||
-			render_sem_res != VK_SUCCESS ||
-			fence_res      != VK_SUCCESS)
-		{
+		if (img_sem_res != VK_SUCCESS)
 			throw std::runtime_error("Failed to create sync objects!");
-		}
 	}
+}
+
+VkSemaphore Swapchain::image_available_semaphore() const noexcept
+{
+	return m_image_available_semaphores[p_device->current_in_flight_frame()];
 }
 
 bool Swapchain::acquire_next_image()
@@ -168,7 +149,7 @@ bool Swapchain::acquire_next_image()
 	// Waiting for fences.
 	vkWaitForFences(
 		p_device->vk_object(),
-		1, &m_in_flight_fences[m_current_frame],
+		1, p_device->in_flight_fence(),
 		VK_TRUE,
 		std::numeric_limits<uint64_t>::max()
 	);
@@ -178,7 +159,7 @@ bool Swapchain::acquire_next_image()
 		p_device->vk_object(),
 		m_swapchain,
 		std::numeric_limits<uint64_t>::max(),
-		m_image_available_semaphores[m_current_frame],
+		image_available_semaphore(),
 		VK_NULL_HANDLE,
 		&m_current_image_index
 	);
@@ -193,41 +174,12 @@ bool Swapchain::acquire_next_image()
 	return true;
 }
 
-void Swapchain::draw(tgal::CommandBuffer* commands)
-{
-	VkSubmitInfo submit_info = {};
-	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-	VkSemaphore wait_semaphores[] = {m_image_available_semaphores[m_current_frame]};
-	VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
-	submit_info.waitSemaphoreCount = 1;
-	submit_info.pWaitSemaphores = wait_semaphores;
-	submit_info.pWaitDstStageMask = waitStages;
-	submit_info.commandBufferCount = 1;
-	auto vk_buffer = static_cast<CommandBuffer*>(commands)->vk_object(m_current_image_index);
-	submit_info.pCommandBuffers = &vk_buffer;
-	VkSemaphore signal_semaphores[] = {m_render_finished_semaphores[m_current_frame]};
-	submit_info.signalSemaphoreCount = 1;
-	submit_info.pSignalSemaphores = signal_semaphores;
-
-	vkResetFences(p_device->vk_object(), 1, &m_in_flight_fences[m_current_frame]);
-
-	int res = vkQueueSubmit(
-		m_graphics_queue,
-		1, &submit_info,
-		m_in_flight_fences[m_current_frame]
-	);
-
-	if (res != VK_SUCCESS) {
-		throw std::runtime_error("Failed to submit draw command buffer!");
-	}
-}
-
 bool Swapchain::present()
 {
 	VkPresentInfoKHR present_info = {};
 	present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
 	present_info.waitSemaphoreCount = 1;
-	VkSemaphore signal_semaphores[] = {m_render_finished_semaphores[m_current_frame]};
+	VkSemaphore signal_semaphores[] = { p_device->render_finished_semaphore() };
 	present_info.pWaitSemaphores = signal_semaphores;
 	VkSwapchainKHR swap_chains[] = {m_swapchain};
 	present_info.swapchainCount = 1;
@@ -249,7 +201,7 @@ bool Swapchain::present()
 		throw std::runtime_error("Failed to present swap chain image!");
 	}
 
-	m_current_frame = (m_current_frame + 1) % m_max_frames_in_flight;
+	p_device->increment_current_in_flight_frame();
 	return !need_recreate;
 }
 

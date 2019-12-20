@@ -45,6 +45,8 @@ public:
 
 	virtual void submit_single_time_commands(
 		tgal::CommandBuffer* buffer) override { }
+
+	virtual void draw(tgal::CommandBuffer* commands) override;
 };
 
 }}
