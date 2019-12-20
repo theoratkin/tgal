@@ -17,11 +17,10 @@ Format format_from_sdl(uint32_t format)
 		case SDL_PIXELFORMAT_BGR888:
 			return Format::BGR8UN;
 		case SDL_PIXELFORMAT_RGBA8888:
+		case SDL_PIXELFORMAT_RGBA32:
 			return Format::RGBA8UN;
 		case SDL_PIXELFORMAT_BGRA8888:
 			return Format::BGRA8UN;
-		case SDL_PIXELFORMAT_RGBA32:
-			return Format::RGBA32UI;
 		case SDL_PIXELFORMAT_UNKNOWN:
 			name = "SDL_PIXELFORMAT_UNKNOWN";
 			break;
