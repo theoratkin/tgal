@@ -25,13 +25,11 @@ public:
 	}
 	virtual uint32_t images_count() const override { return 1; }
 
-	virtual bool acquire_next_image() override { return true; }
-	virtual bool present() override;
+	virtual void acquire_next_image() override {}
+	virtual void present() override;
 
 	virtual uint32_t current_image_index() const override
 	{ return 0; }
-
-	virtual void recreate() override {} 
 
 #if 0
 	//! Set FPS limit (0 for unlimited).

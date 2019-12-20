@@ -16,10 +16,9 @@ Swapchain::~Swapchain()
 {
 }
 
-bool Swapchain::present()
+void Swapchain::present()
 {
 	SDL_GL_SwapWindow(p_window->sdl_window());
-	return true;
 }
 
 }}

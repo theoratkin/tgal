@@ -144,7 +144,7 @@ VkSemaphore Swapchain::image_available_semaphore() const noexcept
 	return m_image_available_semaphores[p_device->current_in_flight_frame()];
 }
 
-bool Swapchain::acquire_next_image()
+void Swapchain::acquire_next_image()
 {
 	// Waiting for fences.
 	vkWaitForFences(
@@ -165,16 +165,15 @@ bool Swapchain::acquire_next_image()
 	);
 
 	if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-		return false;
+		recreate();
+		acquire_next_image();
 	}
 	else if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
 		throw std::runtime_error("Failed to acquire swap chain image!");
 	}
-
-	return true;
 }
 
-bool Swapchain::present()
+void Swapchain::present()
 {
 	VkPresentInfoKHR present_info = {};
 	present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -202,7 +201,9 @@ bool Swapchain::present()
 	}
 
 	p_device->increment_current_in_flight_frame();
-	return !need_recreate;
+
+	if (need_recreate)
+		recreate();
 }
 
 }}

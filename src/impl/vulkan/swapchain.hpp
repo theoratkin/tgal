@@ -40,15 +40,13 @@ public:
 
 	/* Rendering. */
 
-	virtual bool acquire_next_image() override;
-	virtual bool present() override;
+	virtual void acquire_next_image() override;
+	virtual void present() override;
 
 	virtual uint32_t current_image_index() const override
 	{ return m_current_image_index; };
 
 	/* Dependants */
-
-	virtual void recreate() override;
 
 	void add_dependant(SwapchainDependant* dep);
 
@@ -71,6 +69,8 @@ public:
 private:
 	void create_image_views();
 	void create_sync_objects();
+
+	void recreate();
 
 private:
 	/* Device objects */
