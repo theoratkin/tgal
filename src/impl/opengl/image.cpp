@@ -35,6 +35,10 @@ Image::Image(const CreateInfo& info)
 	// Enable filtering.
 	glTexParameteri(m_target, GL_TEXTURE_MAG_FILTER, get_gl_filter(info.mag_filter));
 	glTexParameteri(m_target, GL_TEXTURE_MIN_FILTER, get_gl_filter(info.min_filter));
+
+	// Mipmaps.
+	if (info.gen_mipmap)
+		glGenerateMipmap(GL_TEXTURE_2D);
 }
 
 Image::~Image()

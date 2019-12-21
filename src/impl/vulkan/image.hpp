@@ -77,6 +77,8 @@ private:
 
 	VkImageUsageFlagBits get_vk_usage(ImageUsage usage) const noexcept;
 
+	static unsigned calc_mip_levels(unsigned width, unsigned height);
+
 	static VkFilter get_vk_filter(Filter filter);
 
 private:

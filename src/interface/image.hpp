@@ -27,18 +27,14 @@ class Image {
 public:
 	struct CreateInfo {
 		ImageUsage usage;
+		MemoryAccess access;
 		Format format;
 		uint32_t width;
 		uint32_t height;
-		uint32_t mip_levels = 1;
-		Filter mag_filter;
-		Filter min_filter;
 		const void* pixels = nullptr;
-		MemoryAccess access;
-
-		float min_lod = 0;
-		float max_lod;
-		float mip_lod_bias = 0;
+		Filter mag_filter = Filter::Linear;
+		Filter min_filter = Filter::Linear;
+		bool gen_mipmap = false;
 
 		Swapchain* swapchain = nullptr;
 	};

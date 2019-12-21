@@ -1,4 +1,5 @@
 #include <stdexcept>
+#include <algorithm>
 
 #include "device.hpp"
 #include "image.hpp"
@@ -48,13 +49,19 @@ void Image::create()
 			VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 	}
 
+	unsigned mip_levels = 1;
+	if (m_info.gen_mipmap)
+	{
+		mip_levels = calc_mip_levels(m_info.width, m_info.height);
+	}
+
 	// Creating the image.
 	create_image(
 		m_info.width, m_info.height,
 		m_format,
 		static_cast<VkImageUsageFlagBits>(usage),
 		m_info.access,
-		m_info.mip_levels,
+		mip_levels,
 		&m_image, &m_allocation
 	);
 
@@ -72,7 +79,7 @@ void Image::create()
 			need_staging_buffer(m_info))
 	{
 		create_texture_image(
-			m_info.pixels, m_info.width, m_info.height, m_info.mip_levels);
+			m_info.pixels, m_info.width, m_info.height, mip_levels);
 	}
 
 	// Choosing aspect mask.
@@ -80,7 +87,7 @@ void Image::create()
 	if (m_info.usage == ImageUsage::DepthStencilAttachment)
 		aspect_mask = VK_IMAGE_ASPECT_DEPTH_BIT;
 	// Creating image view.
-	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, m_info.mip_levels);
+	m_view = p_device->create_image_view(m_image, m_format, aspect_mask, mip_levels);
 
 	// Creating sampler.
 	create_sampler(m_info);
@@ -334,9 +341,9 @@ void Image::create_sampler(const CreateInfo& info)
 	sampler_info.compareEnable = VK_FALSE;
 	sampler_info.compareOp = VK_COMPARE_OP_ALWAYS;
 	sampler_info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-	sampler_info.mipLodBias = info.mip_lod_bias;
-	sampler_info.minLod = info.min_lod;
-	sampler_info.maxLod = info.max_lod;
+	sampler_info.mipLodBias = 0;
+	sampler_info.minLod = 0;
+	sampler_info.maxLod = calc_mip_levels(info.width, info.height);
 
 	int res = vkCreateSampler(
 		m_vk_device, &sampler_info, nullptr, &m_sampler);
@@ -461,6 +468,11 @@ VkFilter Image::get_vk_filter(Filter filter)
 	}
 
 	throw std::runtime_error("Unknown filter specified.");
+}
+
+unsigned Image::calc_mip_levels(unsigned width, unsigned height)
+{
+	return std::floor(std::log2(std::max(width, height))) + 1;
 }
 
 }}
