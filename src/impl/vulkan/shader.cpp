@@ -119,6 +119,8 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 		glslang_initialized = true;
 	}
 
+	std::cout << "Converting `" + m_path + "' to SPIR-V.\n\n";
+
 	EShLanguage shader_type = get_shader_stage(suffix(m_path));
 	glslang::TShader shader(shader_type);
 	shader.setStrings(&data, 1);
