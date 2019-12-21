@@ -77,6 +77,8 @@ private:
 
 	VkImageUsageFlagBits get_vk_usage(ImageUsage usage) const noexcept;
 
+	static VkFilter get_vk_filter(Filter filter);
+
 private:
 	CreateInfo m_info;
 

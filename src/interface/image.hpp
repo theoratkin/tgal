@@ -18,6 +18,11 @@ enum class ImageUsage {
     FragmentDensityMap = 0x00000200
 }; DEFINE_ENUM_FLAG_OPERATORS(ImageUsage)
 
+enum class Filter {
+	Nearest,
+	Linear
+};
+
 class Image {
 public:
 	struct CreateInfo {
@@ -26,6 +31,8 @@ public:
 		uint32_t width;
 		uint32_t height;
 		uint32_t mip_levels = 1;
+		Filter mag_filter;
+		Filter min_filter;
 		const void* pixels = nullptr;
 		MemoryAccess access;
 

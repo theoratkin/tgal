@@ -322,8 +322,8 @@ void Image::create_sampler(const CreateInfo& info)
 {
 	VkSamplerCreateInfo sampler_info = {};
 	sampler_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-	sampler_info.magFilter = VK_FILTER_LINEAR;
-	sampler_info.minFilter = VK_FILTER_LINEAR;
+	sampler_info.magFilter = get_vk_filter(info.mag_filter);
+	sampler_info.minFilter = get_vk_filter(info.min_filter);
 	sampler_info.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
 	sampler_info.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
 	sampler_info.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
@@ -449,6 +449,18 @@ void Image::generate_mipmaps(
 	single_time_cmd->end();
 	p_device->submit_single_time_commands(single_time_cmd);
 	delete single_time_cmd;
+}
+
+VkFilter Image::get_vk_filter(Filter filter)
+{
+	switch (filter) {
+		case Filter::Nearest:
+			return VK_FILTER_NEAREST;
+		case Filter::Linear:
+			return VK_FILTER_LINEAR;
+	}
+
+	throw std::runtime_error("Unknown filter specified.");
 }
 
 }}

@@ -22,6 +22,9 @@ public:
 	GLenum target() const noexcept { return m_target; }
 
 private:
+	static GLint get_gl_filter(Filter filter);
+
+private:
 	CreateInfo info;
 
 	uint32_t m_texture_id;

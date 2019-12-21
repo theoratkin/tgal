@@ -1,3 +1,5 @@
+#include <stdexcept>
+
 #include "image.hpp"
 #include "format.hpp"
 
@@ -31,19 +33,25 @@ Image::Image(const CreateInfo& info)
 	);
 
 	// Enable filtering.
-	// TODO: Control it by a boolean.
-#if 0
-	glTexParameteri(m_target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(m_target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-#else
-	glTexParameteri(m_target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(m_target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-#endif
+	glTexParameteri(m_target, GL_TEXTURE_MAG_FILTER, get_gl_filter(info.mag_filter));
+	glTexParameteri(m_target, GL_TEXTURE_MIN_FILTER, get_gl_filter(info.min_filter));
 }
 
 Image::~Image()
 {
 	glDeleteTextures(1, &m_texture_id);
+}
+
+GLint Image::get_gl_filter(Filter filter)
+{
+	switch (filter) {
+		case Filter::Nearest:
+			return GL_NEAREST;
+		case Filter::Linear:
+			return GL_LINEAR;
+	}
+
+	throw std::runtime_error("Unknown filter specified.");
 }
 
 }}
