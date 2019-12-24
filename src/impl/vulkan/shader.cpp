@@ -1,6 +1,6 @@
 #include <iostream>
 #include <SPIRV/GlslangToSpv.h>
-#include "dir_stack_file_includer.hpp"
+#include "includer.hpp"
 
 #include "shader.hpp"
 
@@ -12,19 +12,13 @@ bool ShaderModule::glslang_initialized = false;
 ShaderModule::ShaderModule(Device* device, const CreateInfo& info) :
 	p_device(device)
 {
-	m_path = info.path;
-	load(info.data, info.size);
+	auto spirv = glsl_to_spirv(info.reader, info.path);
+	create_module(spirv);
 }
 
 ShaderModule::~ShaderModule()
 {
 	vkDestroyShaderModule(p_device->vk_object(), m_shader_module, nullptr);
-}
-
-void ShaderModule::load(const char* data, size_t size)
-{
-	auto spirv = glsl_to_spirv(data, size);
-	create_module(spirv);
 }
 
 void ShaderModule::create_module(const std::vector<uint32_t>& spirv)
@@ -40,26 +34,6 @@ void ShaderModule::create_module(const std::vector<uint32_t>& spirv)
 	if (res != VK_SUCCESS) {
 		throw std::runtime_error("Failed to create shader module!");
 	}
-}
-
-std::vector<uint32_t> ShaderModule::read_spirv_file(const std::string& path) const
-{
-	std::cout << "Loading " << path << '\n';
-
-	std::ifstream file(path, std::ios::ate | std::ios::binary);
-
-	if (!file.is_open()) {
-		throw std::runtime_error(path + ": Failed to open file!");
-	}
-
-	size_t file_size = (size_t) file.tellg();
-	std::vector<uint32_t> buffer(file_size);
-
-	file.seekg(0);
-	file.read(reinterpret_cast<char*>(buffer.data()), file_size);
-
-	file.close();
-	return buffer;
 }
 
 static std::string dirname(const std::string& str)
@@ -110,7 +84,7 @@ VkShaderStageFlagBits ShaderModule::vk_shader_stage(ShaderStage::Stage stage)
 	return VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM;
 }
 
-std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size) const
+std::vector<uint32_t> ShaderModule::glsl_to_spirv(ShaderReader* reader, const std::string& path) const
 {
 	// Initialize glslang.
 	if (!glslang_initialized)
@@ -119,11 +93,18 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 		glslang_initialized = true;
 	}
 
-	std::cout << "Converting `" + m_path + "' to SPIR-V.\n\n";
+	std::cout << "Converting `" + path + "' to SPIR-V.\n\n";
 
-	EShLanguage shader_type = get_shader_stage(suffix(m_path));
+	// Getting source.
+	reader->open(path.c_str());
+	char* source = new char[reader->length() + 1];
+	reader->read(source);
+	source[reader->length()] = '\0';
+	reader->close();
+
+	EShLanguage shader_type = get_shader_stage(suffix(path));
 	glslang::TShader shader(shader_type);
-	shader.setStrings(&data, 1);
+	shader.setStrings(&source, 1);
 
 	// Set up Vulkan/Spir-V environment.
 	int client_input_semantics_version = 100; // maps to, say, #define VULKAN 100
@@ -139,17 +120,17 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 
 	const int default_version = 100;
 
-	DirStackFileIncluder includer;
+	DirStackFileIncluder includer(reader);
 	
 	// Get directory.
-	std::string dir = dirname(m_path);
-	includer.pushExternalLocalDirectory(dir);
+	std::string dir = dirname(path);
+	includer.push_extern_local_dir(dir);
 
 	std::string preprocessed_glsl;
 
 	if (!shader.preprocess(&resources, default_version, ENoProfile, false, false, messages, &preprocessed_glsl, includer)) 
 	{
-		std::cout << "GLSL Preprocessing Failed for: " << m_path << std::endl;
+		std::cout << "GLSL Preprocessing Failed for: " << path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}
@@ -159,7 +140,7 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 
 	if (!shader.parse(&resources, 100, false, messages))
 	{
-		std::cout << "GLSL Parsing Failed for: " << m_path << std::endl;
+		std::cout << "GLSL Parsing Failed for: " << path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}
@@ -169,7 +150,7 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 
 	if(!program.link(messages))
 	{
-		std::cout << "GLSL Linking Failed for: " << m_path << std::endl;
+		std::cout << "GLSL Linking Failed for: " << path << std::endl;
 		std::cout << shader.getInfoLog() << std::endl;
 		std::cout << shader.getInfoDebugLog() << std::endl;
 	}
@@ -196,6 +177,7 @@ std::vector<uint32_t> ShaderModule::glsl_to_spirv(const char* data, size_t size)
 
 	//glslang::FinalizeProcess();
 
+	delete [] source;
 	return spirv;
 }
 

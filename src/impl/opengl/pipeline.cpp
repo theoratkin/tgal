@@ -24,7 +24,14 @@ Pipeline::Pipeline(Device* device, const CreateInfo& info)
 	// Loading shaders.
 	for (auto& stage : info.stages) {
 		auto module = dynamic_cast<ShaderModule*>(stage.module);
-		load_stage(module->info().data, module->info().size, stage);
+		ShaderReader* reader = module->info().reader;
+		reader->open(module->info().path.c_str());
+		char* source = new char[reader->length() + 1];
+		reader->read(source);
+		source[reader->length()] = '\0';
+		load_stage(source, reader->length(), stage);
+		reader->close();
+		delete [] source;
 	}
 	link_shader();
 }
