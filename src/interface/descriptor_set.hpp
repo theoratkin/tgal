@@ -34,8 +34,13 @@ class DescriptorWrite {
 public:
 	DescriptorWrite(DescriptorBufferInfo& buffer_info)
 		: m_buffer_info(buffer_info), m_use_buffer(true) {}
+	DescriptorWrite(Buffer* buffer, uint32_t offset, uint32_t range)
+		: m_buffer_info(buffer, offset, range), m_use_buffer(true) {}
+
 	DescriptorWrite(DescriptorImageInfo& image_info)
 		: m_image_info(image_info), m_use_image(true) {}
+	DescriptorWrite(Image* image)
+		: m_image_info(image), m_use_image(true) {}
 
 	DescriptorBufferInfo buffer_info() const noexcept { return m_buffer_info; }
 	DescriptorImageInfo image_info() const noexcept { return m_image_info; }
