@@ -40,14 +40,14 @@ void CommandBuffer::bind_pipeline(tgal::Pipeline* pipeline)
 
 void CommandBuffer::bind_index_buffer(tgal::Buffer* buffer, tgal::IndexType type)
 {
-	//m_recorded_commands.push_back(new Commands::BindIndexBuffer(this, dynamic_cast<Buffer*>(buffer), type));
+	m_recorded_commands.push_back(new Commands::BindIndexBuffer(this, dynamic_cast<Buffer*>(buffer), type));
 	current_pipeline()->bind_index_buffer(dynamic_cast<Buffer*>(buffer), type);
 }
 
 void CommandBuffer::bind_vertex_buffers(
 	uint32_t first_binding, uint32_t binding_count, tgal::Buffer* buffer)
 {
-	//m_recorded_commands.push_back(new Commands::BindVertexBuffer(this, first_binding, binding_count, dynamic_cast<Buffer*>(buffer)));
+	m_recorded_commands.push_back(new Commands::BindVertexBuffer(this, first_binding, binding_count, dynamic_cast<Buffer*>(buffer)));
 	current_pipeline()->bind_vertex_buffers(first_binding, binding_count, dynamic_cast<Buffer*>(buffer));
 }
 
