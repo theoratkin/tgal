@@ -62,9 +62,15 @@ public:
 	virtual tgal::DescriptorSet* create_descriptor_set(
 		const DescriptorSet::CreateInfo& info) override;
 
+
 	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
 
-	virtual void draw(tgal::CommandBuffer* commands) override;
+
+	virtual void queue(tgal::CommandBuffer* commands) override;
+
+	virtual void clear_queue() override;
+
+	virtual void submit() override;
 
 	/* Public methods */
 
@@ -114,6 +120,9 @@ private:
 	VkCommandPool m_graphics_command_pool;
 
 	VmaAllocator m_allocator;
+
+	std::vector<VkCommandBuffer> m_queued_command_buffers;
+	Swapchain* p_queued_command_buffers_swapchain;
 
 	/* Sync objects */
 

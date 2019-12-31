@@ -159,11 +159,23 @@ tgal::DescriptorSet* Device::create_descriptor_set(
 	return new DescriptorSet(this, info);
 }
 
-void Device::draw(tgal::CommandBuffer* commands)
+void Device::queue(tgal::CommandBuffer* commands)
 {
 	auto vk_commands = static_cast<CommandBuffer*>(commands);
 	auto swapchain = vk_commands->swapchain();
+	VkCommandBuffer vk_buffer = vk_commands->vk_object(swapchain->current_image_index());
+	m_queued_command_buffers.push_back(vk_buffer);
+	p_queued_command_buffers_swapchain = swapchain;
+}
 
+void Device::clear_queue()
+{
+	m_queued_command_buffers.clear();
+}
+
+void Device::submit()
+{
+	Swapchain* swapchain = p_queued_command_buffers_swapchain;
 	VkSubmitInfo submit_info = {};
 	submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 	VkSemaphore wait_semaphores[] = { swapchain->image_available_semaphore() };
@@ -171,9 +183,8 @@ void Device::draw(tgal::CommandBuffer* commands)
 	submit_info.waitSemaphoreCount = 1;
 	submit_info.pWaitSemaphores = wait_semaphores;
 	submit_info.pWaitDstStageMask = waitStages;
-	submit_info.commandBufferCount = 1;
-	auto vk_buffer = vk_commands->vk_object(swapchain->current_image_index());
-	submit_info.pCommandBuffers = &vk_buffer;
+	submit_info.commandBufferCount = m_queued_command_buffers.size();
+	submit_info.pCommandBuffers = m_queued_command_buffers.data();
 	VkSemaphore signal_semaphores[] = {m_render_finished_semaphores[m_current_in_flight_frame]};
 	submit_info.signalSemaphoreCount = 1;
 	submit_info.pSignalSemaphores = signal_semaphores;
