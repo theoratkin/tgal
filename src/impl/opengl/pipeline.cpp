@@ -24,6 +24,7 @@ Pipeline::Pipeline(Device* device, const CreateInfo& info)
 	// Loading shaders.
 	for (auto& stage : info.stages) {
 		auto module = dynamic_cast<ShaderModule*>(stage.module);
+		std::cout << "Loading shader: " << module->info().path << "\n\n";
 		ShaderReader* reader = module->info().reader;
 		reader->open(module->info().path.c_str());
 		char* source = new char[reader->length() + 1];
@@ -120,10 +121,12 @@ void Pipeline::bind_descriptor_sets(
 				Buffer* buffer = dynamic_cast<Buffer*>(
 					write.buffer_info().buffer
 				);
-				glBindBufferBase(
+				glBindBufferRange(
 					GL_UNIFORM_BUFFER,
 					j,
-					buffer->id()
+					buffer->id(),
+					write.buffer_info().offset,
+					write.buffer_info().range
 				);
 			}
 			else if (binding.type == DescriptorType::CombinedImageSampler) {

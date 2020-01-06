@@ -60,7 +60,7 @@ void DescriptorSet::create_descriptor_pool(const CreateInfo& info)
 
 	for (size_t i = 0; i < bindings_count; ++i) {
 		pool_sizes[i].type = DescriptorSetLayout::get_vk_type(m_layout->bindings()[i].type);
-		pool_sizes[i].descriptorCount = m_count;
+		pool_sizes[i].descriptorCount = m_count * m_layout->bindings()[i].count;
 	}
 
 	VkDescriptorPoolCreateInfo pool_info = {};
@@ -105,31 +105,42 @@ void DescriptorSet::create_writes(
 	const CreateInfo& info, const VkDescriptorSet& set, uint32_t buffer_index)
 {
 	std::vector<VkWriteDescriptorSet> descriptor_writes(info.writes.size());
-	VkDescriptorBufferInfo buffer_info = {};
-	VkDescriptorImageInfo image_info = {};
+	size_t writes_count = info.writes.size();
+	std::vector<std::vector<VkDescriptorBufferInfo>*> buffer_infos;
 
-	for (uint32_t i = 0; i < info.writes.size(); ++i) {
+	for (size_t i = 0; i < writes_count; ++i) {
+		auto binding = m_layout->bindings()[i];
+		size_t descriptor_count = binding.count;
+
 		auto& write = info.writes[i];
 		descriptor_writes[i] = {};
 		descriptor_writes[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 		descriptor_writes[i].dstSet = set;
 		descriptor_writes[i].dstBinding = i;
 		descriptor_writes[i].dstArrayElement = 0;
-		descriptor_writes[i].descriptorCount = 1;
+		descriptor_writes[i].descriptorCount = descriptor_count;
 
 		if (write.use_buffer()) {
 			auto buffer = static_cast<Buffer*>(write.buffer_info().buffer);
+			buffer_infos.push_back(new std::vector<VkDescriptorBufferInfo>(descriptor_count));
 
+			VkDescriptorBufferInfo buffer_info = {};
 			buffer_info.buffer = buffer->vk_object(buffer_index);
-			buffer_info.offset = write.buffer_info().offset;
-			buffer_info.range = write.buffer_info().range;
+
+			for (size_t j = 0; j < descriptor_count; ++j) {
+				size_t element_size = write.buffer_info().range;
+				buffer_info.offset = write.buffer_info().offset;
+				buffer_info.range = element_size;
+				(*buffer_infos.back())[j] = buffer_info;
+			}
 
 			descriptor_writes[i].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-			descriptor_writes[i].pBufferInfo = &buffer_info;
+			descriptor_writes[i].pBufferInfo = buffer_infos.back()->data();
 		}
 		else if (write.use_image()) {
 			auto image = static_cast<Image*>(write.image_info().image);
 
+			VkDescriptorImageInfo image_info = {};
 			image_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 			image_info.imageView = image->vk_image_view();
 			image_info.sampler = image->sampler();
@@ -147,6 +158,9 @@ void DescriptorSet::create_writes(
 		descriptor_writes.size(), descriptor_writes.data(),
 		0, nullptr
 	);
+
+	for (auto info : buffer_infos)
+		delete info;
 }
 
 }}
