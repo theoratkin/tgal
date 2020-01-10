@@ -23,6 +23,7 @@ public:
 private:
 	bool is_device_suitable(const VkPhysicalDevice& device);
 	bool check_extension_support(const VkPhysicalDevice& device);
+	VkSampleCountFlagBits get_max_usable_sample_count(const VkPhysicalDevice& device);
 
 private:
 	VkInstance m_instance;
