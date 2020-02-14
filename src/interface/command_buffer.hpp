@@ -6,9 +6,6 @@
 #include "types.hpp"
 #include "buffer.hpp"
 #include "descriptor_set.hpp"
-#include "framebuffer.hpp"
-#include "render_pass.hpp"
-#include "swapchain.hpp"
 
 namespace tgal {
 
@@ -20,7 +17,7 @@ class CommandBuffer {
 public:
 	struct CreateInfo {
 		bool one_time_submit = false;
-		Swapchain* swapchain = nullptr;
+		bool swapchain_dependant = false;
 	};
 
 	virtual ~CommandBuffer() {}
@@ -28,7 +25,7 @@ public:
 	virtual void begin() = 0;
 	virtual void end() = 0;
 
-	virtual void begin_render_pass(const RenderPass::BeginInfo& info) = 0;
+	virtual void begin_render_pass() = 0;
 	virtual void end_render_pass() = 0;
 
 	virtual void bind_pipeline(Pipeline* pipeline) = 0;

@@ -1,5 +1,4 @@
 #include <vulkan/vulkan.hpp>
-#include "interface/framebuffer.hpp"
 #include "swapchain.hpp"
 
 namespace tgal {
@@ -7,9 +6,9 @@ namespace vulkan {
 
 class Device;
 
-class Framebuffer : public tgal::Framebuffer, public SwapchainDependant {
+class Framebuffer : public SwapchainDependant {
 public:
-	Framebuffer(Device* device, const CreateInfo& info);
+	Framebuffer(Device* device);
 	~Framebuffer();
 
 	VkFramebuffer vk_object(size_t i = 0) const { return m_framebuffers[i]; }

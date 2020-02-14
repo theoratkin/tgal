@@ -4,7 +4,7 @@
 namespace tgal {
 namespace vulkan {
 
-SwapchainDependant::SwapchainDependant(tgal::Swapchain* swapchain)
+SwapchainDependant::SwapchainDependant(Swapchain* swapchain)
 	: p_swapchain(dynamic_cast<Swapchain*>(swapchain))
 {
 	if (p_swapchain != nullptr)

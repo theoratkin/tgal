@@ -37,7 +37,7 @@ Instance::~Instance()
 	vkDestroyInstance(m_instance, nullptr);
 }
 
-tgal::PhysicalDevice* Instance::pick_physical_device()
+PhysicalDevice* Instance::pick_physical_device()
 {
 	return m_physical_device_selector->pick_device();
 }

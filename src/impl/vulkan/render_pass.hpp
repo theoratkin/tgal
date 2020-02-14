@@ -3,7 +3,6 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "interface/render_pass.hpp"
 #include "device.hpp"
 #include "image.hpp"
 #include "swapchain_dependant.hpp"
@@ -11,7 +10,7 @@
 namespace tgal {
 namespace vulkan {
 
-class RenderPass : public tgal::RenderPass, public SwapchainDependant {
+class RenderPass : public SwapchainDependant {
 public:
 	RenderPass(Device* device, const CreateInfo& info);
 	~RenderPass();

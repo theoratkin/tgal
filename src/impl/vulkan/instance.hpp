@@ -4,9 +4,6 @@
 #include <vulkan/vulkan.h>
 #include <SDL2/SDL.h>
 
-#include "interface/instance.hpp"
-#include "interface/physical_device.hpp"
-
 #include "debug_messenger.hpp"
 #include "window.hpp"
 #include "physical_device.hpp"
@@ -16,7 +13,7 @@
 namespace tgal {
 namespace vulkan {
 
-class Instance : public tgal::Instance {
+class Instance
 public:
 	Instance(const CreateInfo& info);
 	~Instance();
@@ -24,10 +21,10 @@ public:
 	/* Interface */
 
 	// Physical device.
-	virtual tgal::PhysicalDevice* pick_physical_device() override;
+	PhysicalDevice* pick_physical_device() override;
 
 	// Window.
-	virtual Window* window() const override { return p_window; }
+	Window* window() const override { return p_window; }
 
 	/* Public methods */
 

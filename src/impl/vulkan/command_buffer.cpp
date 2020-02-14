@@ -119,9 +119,9 @@ void CommandBuffer::end()
 	}
 }
 
-void CommandBuffer::begin_render_pass(const RenderPass::BeginInfo& info)
+void CommandBuffer::begin_render_pass()
 {
-	m_recorded_commands.push_back(new Commands::BeginRenderPass(this, info));
+	m_recorded_commands.push_back(new Commands::BeginRenderPass(this));
 }
 
 void CommandBuffer::end_render_pass()

@@ -3,7 +3,6 @@
 #include <vector>
 #include <vulkan/vulkan.hpp>
 
-#include "interface/swapchain.hpp"
 #include "swapchain_image.hpp"
 #include "swapchain_dependant.hpp"
 #include "window.hpp"
@@ -21,7 +20,7 @@ struct SwapchainSupportDetails {
 	std::vector<VkPresentModeKHR> present_modes;
 };
 
-class Swapchain : public tgal::Swapchain {
+class Swapchain {
 public:
 	Swapchain(
 		SwapchainCreator* creator,
@@ -40,10 +39,10 @@ public:
 
 	/* Rendering. */
 
-	virtual void acquire_next_image() override;
-	virtual void present() override;
+	void acquire_next_image();
+	void present();
 
-	virtual uint32_t current_image_index() const override
+	uint32_t current_image_index() const
 	{ return m_current_image_index; };
 
 	/* Dependants */
@@ -54,11 +53,11 @@ public:
 
 	/* Getters */
 
-	virtual const tgal::Image* image() const override
+	virtual const tgal::Image* image() const
 	{ return &m_image; }
-	virtual Extent extent() const override
+	virtual Extent extent() const
 	{ return Extent(m_extent.width, m_extent.height); }
-	virtual uint32_t images_count() const override
+	virtual uint32_t images_count() const
 	{ return m_image.m_images.size(); }
 
 	VkFormat vk_image_format() const { return m_image.m_vk_format; }

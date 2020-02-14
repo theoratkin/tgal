@@ -12,15 +12,13 @@ namespace Commands {
 
 struct BeginRenderPass : public CommandBuffer::Command {
 	BeginRenderPass(
-		CommandBuffer* buffer,
-		const RenderPass::BeginInfo& info
+		CommandBuffer* buffer
 	) : p_buffer(buffer), m_info(info) {}
 
 	virtual void record() override;
 
 private:
 	CommandBuffer* p_buffer;
-	RenderPass::BeginInfo m_info;
 };
 
 

@@ -15,40 +15,24 @@ namespace tgal {
 namespace vulkan {
 
 class PhysicalDevice;
+class RenderPass;
+class Framebuffer;
 
 class Device : public tgal::Device {
 public:
-	Device(
-		PhysicalDevice* physical_device,
-		VkDevice device,
-		VkQueue graphics_queue,
-		VkQueue present_queue
-	);
+	Device(const CreateInfo& info);
 	~Device();
 
 	/* Interface */
 
-	virtual tgal::Swapchain* create_swapchain(
-		const Swapchain::CreateInfo& info) override;
-
 	virtual tgal::ShaderModule* create_shader_module(
 		const ShaderModule::CreateInfo& info) override;
-
-	virtual tgal::RenderPass* create_render_pass(
-		const RenderPass::CreateInfo& info) override;
-
-	virtual tgal::Framebuffer* create_framebuffer(
-		const Framebuffer::CreateInfo& info) override;
 
 	virtual tgal::Pipeline* create_pipeline(
 		const Pipeline::CreateInfo& info) override;
 
 	virtual tgal::CommandBuffer* create_command_buffer(
 		const CommandBuffer::CreateInfo& info) override;
-
-	CommandBuffer* begin_single_time_commands();
-
-	virtual void submit_single_time_commands(tgal::CommandBuffer* buffer) override;
 
 	virtual tgal::Buffer* create_buffer(
 		const Buffer::CreateInfo& info) override;
@@ -63,7 +47,12 @@ public:
 		const DescriptorSet::CreateInfo& info) override;
 
 
-	virtual void wait_idle() override { vkDeviceWaitIdle(m_device); };
+	CommandBuffer* begin_single_time_commands();
+
+	void submit_single_time_commands(tgal::CommandBuffer* buffer);
+
+
+	void wait_idle() { vkDeviceWaitIdle(m_device); };
 
 
 	virtual void queue(tgal::CommandBuffer* commands) override;
@@ -109,6 +98,13 @@ public:
 private:
 	void create_command_pools();
 	void create_sync_objects();
+
+	Swapchain* create_swapchain();
+
+	RenderPass* create_render_pass();
+
+	Framebuffer* create_framebuffer();
+
 
 private:
 	PhysicalDevice* p_physical_device;

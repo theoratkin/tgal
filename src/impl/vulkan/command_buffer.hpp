@@ -29,7 +29,7 @@ public:
 	virtual void begin() override;
 	virtual void end() override;
 
-	virtual void begin_render_pass(const RenderPass::BeginInfo& info) override;
+	virtual void begin_render_pass() override;
 	virtual void end_render_pass() override;
 
 	virtual void bind_pipeline(tgal::Pipeline* pipeline) override;

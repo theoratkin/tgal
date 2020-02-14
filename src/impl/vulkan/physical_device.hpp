@@ -3,8 +3,6 @@
 #include <string>
 #include <vulkan/vulkan.h>
 
-#include "interface/physical_device.hpp"
-
 namespace tgal {
 namespace vulkan {
 
@@ -20,7 +18,7 @@ struct QueueFamilyIndices {
 	}
 };
 
-class PhysicalDevice : public tgal::PhysicalDevice {
+class PhysicalDevice {
 public:
 	PhysicalDevice(
 		PhysicalDeviceSelector* selector,
@@ -28,9 +26,9 @@ public:
 		const VkPhysicalDevice& device
 	);
 
-	virtual tgal::Device* create_device() override;
+	Device* create_device();
 
-	virtual const char* name() const override { return m_name.c_str(); }
+	const char* name() const { return m_name.c_str(); }
 
 	VkPhysicalDevice vk_object() const { return m_physical_device; }
 	QueueFamilyIndices queue_families() const { return m_queue_families; }

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "interface/swapchain.hpp"
-
 namespace tgal {
 namespace vulkan {
 
@@ -9,7 +7,7 @@ class Swapchain;
 
 class SwapchainDependant {
 public:
-	SwapchainDependant(tgal::Swapchain* swapchain);
+	SwapchainDependant(Swapchain* swapchain);
 
 	virtual ~SwapchainDependant();
 
