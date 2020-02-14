@@ -2,7 +2,6 @@
 
 #include "../enum_flag_operators.hpp"
 #include "types.hpp"
-#include "swapchain.hpp"
 
 namespace tgal {
 
@@ -20,7 +19,6 @@ public:
 		MemoryAccess access;
 		uint32_t size;
 		const void* data = nullptr;
-		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~Buffer() {}

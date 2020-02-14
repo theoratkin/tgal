@@ -4,9 +4,7 @@
 
 #include "types.hpp"
 #include "shader.hpp"
-#include "swapchain.hpp"
 #include "descriptor_set_layout.hpp"
-#include "render_pass.hpp"
 #include "vertex_input.hpp"
 
 namespace tgal {
@@ -74,8 +72,6 @@ public:
 		Rasterization rasterization;
 		// Pipeline layout.
 		PipelineLayout layout;
-		// Render pass.
-		RenderPass* render_pass;
 
 		CreateInfo() {}
 	};

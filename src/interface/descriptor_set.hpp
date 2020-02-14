@@ -3,7 +3,6 @@
 #include <vector>
 #include "buffer.hpp"
 #include "image.hpp"
-#include "swapchain.hpp"
 #include "descriptor_set_layout.hpp"
 
 namespace tgal {
@@ -52,7 +51,6 @@ struct DescriptorSet {
 	struct CreateInfo {
 		DescriptorSetLayout* layout;
 		std::vector<DescriptorWrite> writes;
-		Swapchain* swapchain = nullptr;
 	};
 
 	virtual ~DescriptorSet() {}

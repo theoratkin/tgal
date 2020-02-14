@@ -3,10 +3,10 @@
 
 #include "driver_selector.hpp"
 
-#include "impl/vulkan/instance.hpp"
+#include "impl/vulkan/device.hpp"
 #include "impl/vulkan/window.hpp"
 
-#include "impl/opengl/instance.hpp"
+#include "impl/opengl/device.hpp"
 #include "impl/opengl/window.hpp"
 
 namespace tgal {
@@ -34,14 +34,14 @@ Window* DriverSelector::create_window(
 	throw std::runtime_error("Unknown backend selected.");
 }
 
-Instance* DriverSelector::create_instance(
-	const Instance::CreateInfo& info) const
+Device* DriverSelector::create_device(
+	const Device::CreateInfo& info) const
 {
 	switch (m_type) {
 		case DriverType::Vulkan:
-			return new tgal::vulkan::Instance(info);
+			return new tgal::vulkan::Device(info);
 		case DriverType::OpenGL:
-			return new tgal::opengl::Instance(info);
+			return new tgal::opengl::Device(info);
 	}
 
 	throw std::runtime_error("Unknown backend selected.");
