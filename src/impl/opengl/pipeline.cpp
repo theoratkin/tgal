@@ -71,8 +71,10 @@ void Pipeline::bind_index_buffer(Buffer* buffer, IndexType index_type)
 	switch (index_type) {
 		case IndexType::UInt16:
 			m_index_type = GL_UNSIGNED_SHORT;
+			break;
 		case IndexType::UInt32:
 			m_index_type = GL_UNSIGNED_INT;
+			break;
 	}
 }
 
