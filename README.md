@@ -13,3 +13,9 @@ suffice:
 `scons shared=1`
 
 You can also specify jobs count using the `-j` option.
+
+## Demo
+
+![Screenshot](screenshot.jpg)
+
+House from [vulkan-tutorial.com](https://vulkan-tutorial.com/) rendered by tgal.
